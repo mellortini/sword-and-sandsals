@@ -100,7 +100,8 @@ function rookieEnemy(): PreFightFighter {
 
 /**
  * `?view=prefight[&tier=N]`: the saved gladiator (or a random one) before a bout: a league bout picked on the ladder,
- * else a waiting nemesis, else a random opponent. Fight → arena with the same two gladiators; back → town for a saved
+ * else a waiting nemesis, else a random opponent (`&foe=random`, the ladder's "Arena bout", skips the nemesis).
+ * Fight → arena with the same two gladiators; back → town for a saved
  * gladiator, the title for a random one.
  */
 export async function showPreFight(context: SceneContext): Promise<SceneUpdate> {
@@ -126,7 +127,8 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
     const back = saved ? 'Town' : 'Menu';
     // a league bout chosen on the ladder (#58) comes first, then a waiting nemesis (#209)
     const bout = saved && context.params.get('bout') ? findBout(saved, context.params.get('bout')!) : undefined;
-    const nemesis: NemesisMemory | undefined = bout ? undefined : saved?.nemesis;
+    const ordinary = context.params.get('foe') === 'random';
+    const nemesis: NemesisMemory | undefined = bout || ordinary ? undefined : saved?.nemesis;
     // a gladiator fresh from the creator starts against a rookie; an asked-for tier skips it
     const rookie = !bout && !nemesis && !tp && !!saved && isFirstBout(saved);
     let enemy: PreFightFighter;

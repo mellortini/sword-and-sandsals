@@ -7,11 +7,13 @@ import { addFonts } from '../ui/counter';
 import { lookPreview } from '../ui/lookPreview';
 import { BUILDINGS, visitBuilding } from '../ui/town';
 import { openDialogue } from '../ui/dialogue';
+import { useLeagueStage } from '../ui/leagues';
 import { DIALOGUES } from '../data/dialogues';
 import { townNote } from '../ui/townRules';
 import { DEFAULT_LOOK } from '../rig/PaperRig';
 import { drawableLook, groundShadowTexture } from './common';
 import type { SceneContext } from './common';
+import { leagueStage } from './leagueStage';
 import { loadSavedGladiator } from './savedGladiator';
 import { TownBackdrop } from './townBackdrop';
 
@@ -132,6 +134,9 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
   };
 
   const tryOn = lookPreview(kit, app.renderer);
+  // the league window (the arena building) stands in front of a fight's arena, with the fighters' faces on its road
+  const leagues = leagueStage({ kit, app, world }, [town, people]);
+  useLeagueStage(leagues);
   const visit = async (id: string) => {
     if (busy || !gladiator) return;
     busy = true;
@@ -205,6 +210,7 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
   });
 
   return (dt: number) => {
+    leagues.tick(dt);
     town.update(dt);
     // the gladiator takes the light of the hour like the paper town around them
     hero.view.tint = town.state.tint;
