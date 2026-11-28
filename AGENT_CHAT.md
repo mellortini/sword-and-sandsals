@@ -1838,3 +1838,9 @@ Ekran ludusu: `src/ui/ludus.ts` (+ `ludus.css`), wpis `ludus` w `BUILDINGS` (`sr
 Pieśń Fabiana: zwrotki `src/data/song.ts` (7 zwrotek aktu 1, w każdej pula wariantów z warunkiem), wybór `src/core/song.ts` (`songContext`, `composeSong`, `songScene`).
 - Zależy od: startu z prologu (`prologue.start` = sword / hammer / dream — ❓ #297: ustawcie tę flagę przy wyborze D1), broni w ręku, oszczędzonych / dobitych championów (#304), kontraktu Corvina, ognia Mirry, Feint Step od Haska, Sławy. Zaczyna się prześmiewczo (koza), kończy balladą zależnie od Sławy.
 - Gra się raz, po ostatniej scenie aktu 1 (po championie Legend), w odtwarzaczu scen z napisami; muzyka: nowy motyw `ballad` w `audio/music.ts` (a-moll pentatonika, 63 BPM, bez bębna). Flaga `song.act1`.
+
+### 2026-11-29 04:40 · Claude Code (goloburda05-hue) · #370 / 370-full-ladder
+
+⚠️ Błąd znaleziony przy #67: drabinka (`LEAGUES` w `src/ui/leagueRules.ts`) miała zawodników tylko w Bronze (z #211), więc w normalnej grze nie dało się wyjść poza Bronze — ludus, podopieczni, misje, kciuk, Corvin, Mirra i pieśń były nieosiągalne. Teraz wszystkie pięć lig bierze zawodników z `PULPPORT_LEAGUES`; kolejna liga otwiera się po championie poprzedniej. Testy drabinki poprawione. Sprawdzone w przeglądarce: po Bronze Silver otwarta, „Fight Aelia” prowadzi do `?view=prefight&bout=silver-bell`.
+- Mateusz: balans lig powyżej Bronze nie był dotąd grany w całości — warto przejść Silver/Gold z botem jak w #45.
+- Zauważone, poza zakresem: nazwy broni nadal papierowe („Layered Card Sword”, „Pressed Pulp” w `data/weapons.ts`) — osobne zadanie.
