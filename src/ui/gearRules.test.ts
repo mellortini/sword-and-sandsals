@@ -46,7 +46,7 @@ describe('gear rules', () => {
     expect(wearProblem(base, 'hammer9')).toBe('needs level 25');
     expect(wear(base, 'hammer9')).toMatchObject({ ok: false, problem: 'needs level 25' });
     expect(wearProblem(base, 'glue-tonic')).toBe('not wearable');
-    expect(gearItem('sword2^+1~fire~1')).toMatchObject({ name: 'Pressed Pulp Sword +1 (fire 1)', slot: 'hand' });
+    expect(gearItem('sword2^+1~fire~1')).toMatchObject({ name: 'Rough Iron Sword +1 (fire 1)', slot: 'hand' });
   });
 
   it('round-trips when nothing changes', () => {

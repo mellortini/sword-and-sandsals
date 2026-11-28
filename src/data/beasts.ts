@@ -10,14 +10,14 @@ export const BEAST_OPPONENTS = {
   'paper-lion': {
     profile: 'lion',
     setup: {
-      name: 'Paper Lion', level: 18,
+      name: 'Menagerie Lion', level: 18,
       attributes: { might: 12, agility: 15, precision: 12, guard: 7, vitality: 11, stamina: 14 },
     },
   },
   'cardboard-bear': {
     profile: 'bear',
     setup: {
-      name: 'Cardboard Bear', level: 22,
+      name: 'Menagerie Bear', level: 22,
       attributes: { might: 18, agility: 5, precision: 10, guard: 14, vitality: 17, stamina: 12 },
     },
   },
