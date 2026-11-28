@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { SavedCharacter } from '../core/save';
 import { PULPPORT_BRONZE, PULPPORT_LEAGUES } from '../data/leagues';
+import { KRAGMOOR_LADDER } from '../data/regions';
 import { boutLook, findBout, ladderNote, leagueStandings, nextBout, recordLeagueWin } from './leagueRules';
 
 const ids = PULPPORT_BRONZE.map(({ id }) => id);
 const hero = (leagueWins?: string[]) => ({ leagueWins } as SavedCharacter);
 
 describe('league ladder', () => {
-  it('starts with the first Bronze fighter next and the other four leagues locked (#370)', () => {
+  it('starts with the first Bronze fighter next and the other leagues locked (#370), Kragmoor last (#67)', () => {
     const [bronze, ...rest] = leagueStandings(hero());
     expect(bronze).toMatchObject({ state: 'open', won: 0 });
     expect(bronze.bouts.map(({ state }) => state)).toEqual(['next', ...ids.slice(1).map(() => 'waiting')]);
-    expect(rest.map(({ league, state }) => [league.id, state])).toEqual([['silver', 'locked'], ['gold', 'locked'], ['champion', 'locked'], ['legend', 'locked']]);
+    expect(rest.map(({ league, state }) => [league.id, state])).toEqual([['silver', 'locked'], ['gold', 'locked'], ['champion', 'locked'], ['legend', 'locked'], ['kragmoor', 'locked']]);
     expect(rest.every(({ league }) => league.bouts.length > 0)).toBe(true);
     expect(nextBout(hero())?.bout.id).toBe(ids[0]);
   });
@@ -23,7 +24,7 @@ describe('league ladder', () => {
     // the Bronze champion's fall opens Silver
     expect(nextBout(hero(ids))?.bout.id).toBe(PULPPORT_LEAGUES.silver[0].id);
     expect(leagueStandings(hero(ids))[1].state).toBe('open');
-    const all = Object.values(PULPPORT_LEAGUES).flat().map(({ id }) => id);
+    const all = [...Object.values(PULPPORT_LEAGUES).flat(), ...KRAGMOOR_LADDER].map(({ id }) => id);
     expect(nextBout(hero(all))).toBeUndefined();
     expect(ladderNote(hero(all))).toBe('every league with fighters cleared');
     expect(ladderNote(hero(ids.slice(0, 2)))).toBe('Bronze · 2 / 6');

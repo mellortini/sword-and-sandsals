@@ -1,13 +1,15 @@
 import type { League } from '../core/leagues';
 import type { SavedCharacter } from '../core/save';
 import { PULPPORT_BRONZE, PULPPORT_LEAGUES } from '../data/leagues';
+import { KRAGMOOR_LADDER } from '../data/regions';
 import { DEFAULT_LOOK } from '../rig/PaperRig';
 import type { Look } from '../rig/PaperRig';
 
 type Bout = (typeof PULPPORT_BRONZE)[number];
 
 export interface LeagueInfo {
-  readonly id: League;
+  /** a Brackwater league, or the northern region's ladder (#67) */
+  readonly id: League | 'kragmoor';
   readonly name: string;
   /** fighters in the order they are met; the last one is the champion. Empty while the league's fighters are unwritten (#58). */
   readonly bouts: readonly Bout[];
@@ -20,6 +22,8 @@ export const LEAGUES: readonly LeagueInfo[] = [
   { id: 'gold', name: 'Gold', bouts: PULPPORT_LEAGUES.gold },
   { id: 'champion', name: 'Champion', bouts: PULPPORT_LEAGUES.champion },
   { id: 'legend', name: 'Legend', bouts: PULPPORT_LEAGUES.legend },
+  // region 2 (#67): opens after the Legend champion, like the next league up
+  { id: 'kragmoor', name: 'Kragmoor', bouts: KRAGMOOR_LADDER },
 ];
 
 export type BoutState = 'won' | 'next' | 'waiting';

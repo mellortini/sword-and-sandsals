@@ -16,6 +16,7 @@
 .league-banner[data-league="2"] { left: 562px; }
 .league-banner[data-league="3"] { left: 740px; }
 .league-banner[data-league="4"] { left: 918px; }
+.league-banner[data-league="5"] { left: 1096px; }
 .league-banner--open::before, .league-banner--cleared::before { background: #7d4a34; }
 .league-banner[aria-pressed="true"] { height: 148px; }
 .league-banner[aria-pressed="true"]::before { background: #9d2f20; }
