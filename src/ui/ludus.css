@@ -11,3 +11,5 @@
 .ludus__wall { margin: 6px 4px 0; color: #e8d3b0; letter-spacing: 0.04em; }
 .ludus__empty { color: #e8d3b0; }
 @media (max-width: 760px) { .ludus__wards, .ludus__rooms { grid-template-columns: 1fr 1fr; } }
+.ludus__magpie { display: block; margin-top: 2px; font-style: italic; opacity: 0.8; }
+.ludus-room__cook { font-size: 12px; color: #6b4a2e; }

@@ -2,6 +2,7 @@
  * The tavern (#65), its rules without any screen: rumours, side tasks checked after every bout of the career, and
  * Adi the Odds' bets on bouts between other gladiators, fought out by the combat core and the AI.
  */
+import { TAVERN_TOAST } from '../data/cameos';
 import { ENEMY_EPITHETS, ENEMY_NAMES } from '../data/names';
 import { chooseAction } from './ai';
 import type { AiProfile } from './ai';
@@ -126,6 +127,7 @@ export function recordQuestBout(character: SavedCharacter, bout: BoutTally): { c
 
 // ------------------------------------------------------------------ rumours
 
+
 /**
  * What the tavern talks about ("Seventh Step", docs/SCENARIUSZ.md): the Order and its last Masters, the songs about
  * the First Step, and later the Grey Hand. `wins` = league bouts won (about six a league), `act` = the story's act.
@@ -134,6 +136,8 @@ const RUMOURS: readonly { readonly wins: number; readonly act: number; readonly 
   { wins: 0, act: 0, text: 'They sing that the First Step, the old Master from Kamionka, took a seventh step nobody ever saw. The drunk in the corner says he saw it twice.' },
   { wins: 0, act: 0, text: 'Adi the Odds is giving three to one against the new fighter from the villages. "Trust Adi," he says.' },
   { wins: 0, act: 0, text: 'The harbour watch fished another sword out of the canals. No owner, no blood, a good blade.' },
+  // a cameo of the crew from Kamionka (#311)
+  { wins: 0, act: 0, text: TAVERN_TOAST },
   { wins: 6, act: 0, text: 'Old Hask has not lost a duel in thirty years. He has not paid for a drink in thirty years either.' },
   { wins: 6, act: 0, text: 'The songs have more verses about the Order of the Seventh Step than the Order has Masters left.' },
   { wins: 12, act: 0, text: 'Ser Corvin Lach bought another fighter’s contract tonight. Eleven champions, he says. Nobody asks where they went.' },

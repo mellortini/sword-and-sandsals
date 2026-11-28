@@ -10,3 +10,8 @@
 .trophy.medal-node { --size: 6.3vh; }
 .trophy .medal-card__text { font-size: calc(max(11px, 1.6vh) * var(--text-scale, 1)); }
 .trophy .medal-card__name { font-size: calc(max(12px, 2vh) * var(--text-scale, 1)); }
+/* the First Step's tablet, first in the Hall of Fame (#311) */
+.trophies__tablet { margin: 4px 0 10px; padding: 8px 14px; border: 2px solid #8b5a2b; border-radius: 4px; background: rgba(241, 223, 184, 0.9); color: #3b2416; }
+.trophies__tablet h4 { margin: 0 0 4px; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.06em; }
+.trophies__tablet p { margin: 2px 0; font-size: 14px; }
+.trophies__plinth { opacity: 0.85; }

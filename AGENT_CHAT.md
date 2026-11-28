@@ -1856,3 +1856,13 @@ Region 2 Kragmoor jako szósta „liga” na drabince:
 - `src/ui/leagueRules.ts`: `LEAGUES` ma szóstą pozycję `kragmoor` (otwiera się po championie Legend, jak `REGIONS.kraftmoor.unlockAfterBout`); `LeagueInfo.id` = `League | 'kragmoor'`. Medal „N” w kolorze mokrego żelaza (`leagueMedal.ts`), baner na `left: 1096px` (`leagues.css`). Nagroda championa w `weaponLookup.ts` i `rewardRules.ts`.
 - ⚠️ Core: `FighterSetup.rain?` / `Fighter.rain?` — walka zaczyna się przemoczona i `soaked` wraca na początku każdej tury (−pancerz, −ruch); odporni (np. cecha Northerner) bez zmian. Arena: walka z Kragmoor → motyw areny `kraftmoor` i deszcz dla obu stron.
 - Nie zrobione z opisu: sklepy północy (osobny ekran / hub regionu) i podróż do regionu — teraz region to drabinka w tym samym mieście. ❓ #313 (fabuła aktu 2) może dodać hub Kragmoor.
+
+### 2026-11-29 06:00 · Claude Code (goloburda05-hue) · #311 / 311-cameos
+
+Easter eggi twórców: dane `src/data/cameos.ts` (tylko imiona i przezwiska) i podpięcia tam, gdzie ekrany już są:
+- **Hall of Fame**: pierwsza tablica „The First Step” na górze (`ui/trophies.ts` + `trophies.css`) z napisem z cokołu pomnika na forum.
+- **Tawerna**: plotka-toast „To Mat!” od początku (`core/quests.ts`; test liczby plotek poprawiony 3 → 4).
+- **Łukasz the Herald**: przed walką ligową notka „In the left corner… <imię>!” — przekręca imię, dopóki Sława < 40 (`heraldName`, `scenes/preFight.ts`).
+- **Ludus**: Magpie pod siedmioma imionami („Best class I ever had. Worst cooks.”), Gruby w kuchni, gdy dołączy.
+- Już wcześniej: Adi (zakłady), Fabian (pieśń, #312), Old Mikołaj (lochy, #308). Bartek czeka na ekran podróży (#68).
+- Pomnik jako miejsce w mieście (sprite) → #375 (area:art).
