@@ -14,6 +14,9 @@ import type { Attributes, FighterStats } from './types';
 export const RARITY_IDS = ['common', 'fine', 'rare', 'epic', 'legendary'] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
 
+/** what a shop pays for gear of each rarity, times the plain item's price (#342) */
+export const RARITY_PRICE: Readonly<Record<RarityId, number>> = { common: 1, fine: 1.5, rare: 2.5, epic: 4, legendary: 6 };
+
 export interface RolledAffix {
   readonly affix: Affix;
   readonly value: number;

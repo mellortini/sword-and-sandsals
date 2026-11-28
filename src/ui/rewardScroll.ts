@@ -7,6 +7,7 @@
 import type { FightReward } from '../core/rewards';
 import type { Weapon } from '../data/weapons';
 import { addFonts } from './counter';
+import { lootView } from './lootRules';
 import { materialsLine } from './rewardRules';
 import './rewardScroll.css';
 
@@ -16,12 +17,22 @@ export function openRewardScroll(reward: FightReward, offer?: Weapon): Promise<b
     const backdrop = document.createElement('div');
     backdrop.className = 'reward';
     const materials = materialsLine(reward.forgeMaterials);
+    // dropped gear (#342): already in the backpack, shown with its rarity and affixes
+    const loot = reward.loot ? lootView(reward.loot) : undefined;
     backdrop.innerHTML = `
       <div class="reward__scroll" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
         <h3 id="rewardTitle">Spoils</h3>
         <p class="reward__gold">+${reward.gold} gold</p>
         <p class="reward__line">+${reward.experience} XP</p>
         ${materials ? `<p class="reward__line">${materials}</p>` : ''}
+        ${loot ? `<div class="reward__loot" style="--rarity:${loot.color}">
+          <p class="reward__rarity">${loot.rarityLabel} find</p>
+          ${loot.image ? `<img src="${import.meta.env.BASE_URL}${loot.image}" alt="">` : ''}
+          <p class="reward__name">${loot.name}</p>
+          <p class="reward__line">${loot.stat}</p>
+          ${loot.affixes.length ? `<ul class="reward__affixes">${loot.affixes.map((a) => `<li>${a}</li>`).join('')}</ul>` : ''}
+          <p class="reward__note">Added to your pack</p>
+        </div>` : ''}
         ${offer ? `<div class="reward__prize">
           <img src="${import.meta.env.BASE_URL}ui/weapons/${offer.family}${offer.tier}.png" alt="">
           <p class="reward__name">${offer.name}</p>

@@ -11,6 +11,7 @@ import { LEAGUE_MAX_TIER } from './leagues';
 import type { League } from './leagues';
 import { shopDiscount } from './stats';
 import type { Attributes } from './types';
+import { RARITY_PRICE, readLootId } from './lootId';
 
 export type Shop = 'armourer' | 'weaponsmith';
 export type ShopItem = Readonly<Item> | Weapon | Shield;
@@ -62,10 +63,12 @@ export function buyItem(customer: ShopCustomer, shop: Shop, league: League, id: 
 export function sellItem(customer: ShopCustomer, shop: Shop, id: string): Transaction {
   const index = customer.inventory.backpack.indexOf(id);
   if (index === -1) return { ok: false, customer, reason: 'not-owned' };
-  const item = CATALOGUE[shop].find((entry) => entry.id === id);
+  // gear with affixes (#342) sells as its plain piece, times its rarity; forged and enchanted pieces still do not sell
+  const loot = readLootId(id);
+  const item = CATALOGUE[shop].find((entry) => entry.id === loot.id);
   if (!item) return { ok: false, customer, reason: 'wrong-shop' };
 
-  const price = shopPrices(item, customer.attributes.charm).sell;
+  const price = Math.round(shopPrices(item, customer.attributes.charm).sell * RARITY_PRICE[loot.rarity]);
   const gold = customer.gold + price;
   if (!Number.isSafeInteger(gold)) return { ok: false, customer, reason: 'gold-limit' };
 

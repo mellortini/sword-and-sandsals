@@ -1657,3 +1657,11 @@ Sprzęt z afiksami, krok 1 z `docs/BUILDY.md` 7 (sam core, bez UI):
 - ⚠️ **Format id przedmiotu**: `<id>|<rarity>|<afiks><wartość>,…`, np. `armor5^+2|rare|bull2,ox2` — część z `|` jest NA ZEWNĄTRZ kuźni (`^+n`) i zaklinania (`~el~moc`). `readWeaponEnchantment` i `findShield` zdejmują ją same, więc `readForgedItem`, `combatWeapon`, `equipmentLoadout` działają bez zmian. Kto porównuje id z `ITEMS` wprost (`ITEMS.find(i => i.id === id)`), niech najpierw zrobi `stripLoot(id)` (`core/lootId.ts`).
 - `data/affixes.ts`: 13 nowych afiksów (atrybuty + krytyk/blok/unik/HP/energia), `slots`, `affixFits`, `affixScale` (tier 1–3 ×1 … 9–10 ×4), `affixValue`. `rollLoot` losuje tylko afiksy pasujące do slotu; `lootItemId(loot)` daje id.
 - `EquipmentLoadout.loot` (suma z `equipmentLoadout`); `deriveStats` dodaje atrybuty z afiksów przed wyliczeniem statystyk, potem statystyki. Walka: `fighter.attributes` też je zawiera.
+
+### 2026-11-28 19:42 · Claude Code (Mateusz) · #342 / 342-fight-loot
+
+Łup po walce (krok 2 z `docs/BUILDY.md` 7):
+- ⚠️ `FightReward.loot?: string` — id przedmiotu z afiksami. `getFightReward`: wygrana → 35% (`LOOT_CHANCE`), champion zawsze i min. Rare (`rollLoot(seed, level, minRarity)`). Seed z `rngState` walki + `fightId`, więc ta sama walka zawsze daje to samo. `applyFightReward` wkłada łup do plecaka sam (bez wyboru weź/zostaw).
+- `rollLoot`: jeden afiks danego efektu na przedmiot; regeneracja i on-hit na razie nie wypadają (nic nie robią w walce).
+- Sklep skupuje przedmioty z afiksami: cena zwykłej sztuki × `RARITY_PRICE` (1 / 1,5 / 2,5 / 4 / 6). Ulepszone i zaklęte dalej nie.
+- UI: zwój nagrody ma kartę łupu w kolorze rzadkości (`ui/lootRules.ts` → `lootView`), `gearItem().stat` dopisuje rzadkość i afiksy (plecak, sprzedaż).

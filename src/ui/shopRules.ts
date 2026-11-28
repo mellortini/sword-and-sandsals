@@ -7,6 +7,7 @@ import { ITEMS } from '../data/equipment';
 import { WEAPONS } from '../data/weapons';
 import { findShield } from '../data/shields';
 import { applyInventory, gearItem, savedInventory, wear, weaponBase } from './gearRules';
+import { RARITY_PRICE, readLootId } from '../core/lootId';
 
 export const SHOP_NAMES: Readonly<Record<Shop, string>> = { armourer: 'Armourer', weaponsmith: 'Weaponsmith' };
 
@@ -58,8 +59,10 @@ export function saleOffers(c: SavedCharacter, shop: Shop): SaleOffer[] {
   return c.inventory.flatMap((id, index) => {
     const info = gearItem(id);
     if (!info || (shop === 'weaponsmith') !== (info.slot === 'hand')) return [];
-    const plain = goods.find((g) => g.id === id);
-    return [{ index, id, name: info.name, stat: info.stat, price: plain ? shopPrices(plain, c.attributes.charm).sell : undefined }];
+    const loot = readLootId(id);
+    const plain = goods.find((g) => g.id === loot.id);
+    const price = plain ? Math.round(shopPrices(plain, c.attributes.charm).sell * RARITY_PRICE[loot.rarity]) : undefined;
+    return [{ index, id, name: info.name, stat: info.stat, price }];
   });
 }
 

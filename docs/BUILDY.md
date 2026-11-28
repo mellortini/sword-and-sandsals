@@ -210,7 +210,7 @@ Dzięki temu słabszy komplet bywa lepszy niż mieszanka mocniejszych części, 
 
 ### 7.7 Kolejność (każdy krok = osobne Issue, od razu merge do main)
 1. ✅ Afiksy liczbowe + zapis w id + `deriveStats` (#339). Jeszcze bez: Crowd-pleasing, Gilded (przyjdą z łupem, krok 2), regeneracja i on-hit w walce (krok 6); świątynia leczy do max HP bez sprzętu
-2. Łup po walce na zwoju nagrody + plecak (UI)
+2. ✅ Łup po walce na zwoju nagrody + plecak + skup w sklepie ×rzadkość (#342). Na razie nie wypadają afiksy bez działania w walce (regeneracja, on-hit) i nie ma dwóch afiksów tego samego rodzaju na jednym przedmiocie
 3. Ramka rzadkości i tooltip w sklepie/ekwipunku
 4. Bonusy kompletów 3/5
 5. Towar dnia u płatnerza i kowala
