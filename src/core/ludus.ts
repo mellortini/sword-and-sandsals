@@ -62,6 +62,12 @@ export interface LudusState {
   readonly missed: number;
   /** the story day of the next Ledger Day */
   readonly nextLedger: number;
+  /** the last school day whose ward bouts are settled (#303) */
+  readonly lastDay?: number;
+  /** the wards' purses since the last Ledger Day, paid on it (#303) */
+  readonly weekWinnings?: number;
+  /** Ironman (#303): a ward beaten to the sand may die; without it the ludus is safe */
+  readonly ironman?: boolean;
 }
 
 /** what the rest of the game tells a Ledger Day about the week (the wards are #301) */
@@ -200,7 +206,7 @@ export function settleLudus(character: SavedCharacter, context: LedgerContext): 
 
 export function isLudusState(value: unknown): value is LudusState {
   if (typeof value !== 'object' || value === null) return false;
-  const { rooms, debt, missed, nextLedger } = value as Record<string, unknown>;
+  const { rooms, debt, missed, nextLedger, lastDay, weekWinnings, ironman } = value as Record<string, unknown>;
   return typeof rooms === 'object' && rooms !== null
     && LUDUS_ROOMS.every((r) => {
       const level = (rooms as Record<string, unknown>)[r];
@@ -208,5 +214,8 @@ export function isLudusState(value: unknown): value is LudusState {
     })
     && Number.isSafeInteger(debt) && (debt as number) >= 0
     && Number.isSafeInteger(missed) && (missed as number) >= 0
-    && Number.isSafeInteger(nextLedger);
+    && Number.isSafeInteger(nextLedger)
+    && (lastDay === undefined || Number.isSafeInteger(lastDay))
+    && (weekWinnings === undefined || (Number.isSafeInteger(weekWinnings) && (weekWinnings as number) >= 0))
+    && (ironman === undefined || typeof ironman === 'boolean');
 }

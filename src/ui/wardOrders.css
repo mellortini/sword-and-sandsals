@@ -1,0 +1,9 @@
+/* The orders to a watched ward (#303, scenes/aiFight.ts): three buttons in the top bar, the one in force pressed. */
+.ward-orders { display: inline-flex; gap: 6px; }
+.ward-orders button {
+  font: inherit; font-size: 14px; font-weight: bold; padding: 6px 14px; border: 0; border-radius: 3px; cursor: pointer;
+  background: #6b4a2e; color: #f3e6d6; opacity: 0.75;
+}
+.ward-orders button[aria-pressed='true'] { background: #9a6a2e; opacity: 1; outline: 2px solid #f3e6d6; outline-offset: 1px; }
+.ward-orders button[data-order='yield'] { background: #7a2f22; }
+.ward-orders button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
