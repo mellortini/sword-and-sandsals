@@ -130,7 +130,7 @@ export type ShopMoment = 'hello' | 'bought' | 'sold' | 'poor' | 'refused';
 
 const LINES: Readonly<Record<Shop, Readonly<Record<ShopMoment, readonly string[]>>>> = {
   weaponsmith: {
-    hello: ['Pressed carton, folded forty times. Nothing in Pulpport cuts cleaner.', 'Mind your fingers. Everything on that rack is sharp.'],
+    hello: ['Pressed carton, folded forty times. Nothing in Brackwater cuts cleaner.', 'Mind your fingers. Everything on that rack is sharp.'],
     bought: ['Mind the edge. It remembers every fold.', 'A good blade. Bring it back dented and I’ll press it flat.'],
     sold: ['I’ll smooth the creases out of this one.', 'Fair trade. It’ll find a new hand.'],
     poor: ['Come back with more coin, friend.', 'That one costs more than your purse holds.'],

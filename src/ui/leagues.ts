@@ -57,7 +57,7 @@ export function openLeagues(character: SavedCharacter): Promise<SavedCharacter> 
     </div>`);
   stage.setAttribute('role', 'dialog');
   stage.setAttribute('aria-modal', 'true');
-  stage.setAttribute('aria-label', 'Leagues of Pulpport');
+  stage.setAttribute('aria-label', 'Leagues of Brackwater');
 
   const part = (cls: string) => stage.querySelector<HTMLElement>(`.${cls}`)!;
   const road = part('league-road');

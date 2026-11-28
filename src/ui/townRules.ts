@@ -11,5 +11,5 @@ export function townNote(c: SavedCharacter): string {
     (c.attributePoints ?? 0) > 0 ? plural(c.attributePoints!, 'attribute point') : '',
     (c.skillPoints ?? 0) > 0 ? plural(c.skillPoints!, 'skill point') : '',
   ].filter(Boolean);
-  return todo.length ? todo.join(' · ') : 'gear, forge, temple, trainer…';
+  return todo.length ? todo.join(' · ') : 'gear, forge, hospice, trainer…';
 }

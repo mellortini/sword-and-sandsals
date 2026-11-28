@@ -9,7 +9,7 @@ interface ChampionDialogue {
 export const CHAMPION_DIALOGUE = {
   bronze: {
     before: [
-      'Pulpport has heard your name. Now show us what it is worth.',
+      'Brackwater has heard your name. Now show us what it is worth.',
       "The quay takes wagers in copper. The scribes take names in ink. Let's see who leaves with yours.",
     ],
     after: {

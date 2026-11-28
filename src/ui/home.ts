@@ -21,7 +21,7 @@ export function openHome(character: SavedCharacter, save: (character: SavedChara
         <div class="temple__heal-line" id="hmLine"></div>
         <button type="button" data-act="sleep">Sleep</button>
       </section>
-      <div class="forge__hint">A night in your own bed is free and takes one day · the Glue Temple mends at once, for gold</div>
+      <div class="forge__hint">A night in your own bed is free and takes one day · the Hospice of St. Lumen mends at once, for gold</div>
       <div class="forge__problem" id="hmProblem" role="status"></div>
       <div class="forge__actions">
         <button type="button" data-act="leave">Leave</button>

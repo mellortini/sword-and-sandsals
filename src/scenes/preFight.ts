@@ -23,6 +23,9 @@ import { buildArenaStage } from './arenaStage';
 import { addFighterPair } from './fighterPair';
 import { liveCrowd } from './liveCrowd';
 import { ENEMY_NAMES } from './opponents';
+import { findMaster, trialOpponent } from '../data/masters';
+import { storyOf } from '../core/story';
+import type { AiProfile } from '../core/ai';
 
 export interface PreFightFighter extends ComparedFighter {
   readonly look: Look;
@@ -101,6 +104,7 @@ function rookieEnemy(): PreFightFighter {
 /**
  * `?view=prefight[&tier=N]`: the saved gladiator (or a random one) before a bout: a league bout picked on the ladder,
  * else a waiting nemesis, else a random opponent (`&foe=random`, the ladder's "Arena bout", skips the nemesis).
+ * `&trial=<master>` is a Master's trial (#296, #299): its opponent in gear of the gladiator's weapon tier.
  * Fight → arena with the same two gladiators; back → town for a saved
  * gladiator, the title for a random one.
  */
@@ -127,13 +131,27 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
     const back = saved ? 'Town' : 'Menu';
     // a league bout chosen on the ladder (#58) comes first, then a waiting nemesis (#209)
     const bout = saved && context.params.get('bout') ? findBout(saved, context.params.get('bout')!) : undefined;
-    const ordinary = context.params.get('foe') === 'random';
+    // a Master's trial (#299): the arena applies its rules; here the poster and its opponent
+    const master = findMaster(context.params.get('trial') ?? '');
+    const foe = master && trialOpponent(master, player.level, saved ? storyOf(saved) : undefined);
+    const ordinary = context.params.get('foe') === 'random' || !!foe;
     const nemesis: NemesisMemory | undefined = bout || ordinary ? undefined : saved?.nemesis;
     // a gladiator fresh from the creator starts against a rookie; an asked-for tier skips it
-    const rookie = !bout && !nemesis && !tp && !!saved && isFirstBout(saved);
+    const rookie = !bout && !nemesis && !foe && !tp && !!saved && isFirstBout(saved);
     let enemy: PreFightFighter;
     let labels: PreFightLabels = { back };
-    if (bout) {
+    let foeGear: { equipment: EquipmentLoadout; profile: AiProfile } | undefined;
+    if (foe && master) {
+      // the same weapon tier as the gladiator's, so the trial measures the rule, not the gear
+      const heroWeapon = saved ? careerLoadout(saved).weapon : undefined;
+      const gearTier = Math.min(10, Math.max(1, Number(heroWeapon?.match(/\d+$/)?.[0] ?? tp ?? 1)));
+      const look = { ...randomLook(gearTier), weapon: `${foe.family}${gearTier}` };
+      const equipment = { ...loadoutFromLook(look), weapon: look.weapon };
+      enemy = preFightFighter(foe.name, foe.level, look, foe.attributes, equipment);
+      foeGear = { equipment, profile: foe.profile };
+      // the rule goes under the opponent's name: the quote bubble is the opponent speaking
+      labels = { back, title: `Trial of ${master.name}`, enemyNote: `${master.trial} ${master.name} is watching.` };
+    } else if (bout) {
       enemy = preFightFighter(bout.name, bout.level, boutLook(bout), bout.setup.attributes, bout.setup.equipment);
       const champion = bout.champion;
       labels = champion ? {
@@ -159,6 +177,7 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
       {
         look: enemy.look, name: enemy.name, attributes: enemy.attributes, level: enemy.level, nemesis,
         ...(bout && { bout: { id: bout.id, profile: bout.profile }, equipment: bout.setup.equipment }),
+        ...foeGear,
         // "Next opponent" after the rookie is an ordinary one, not another near-rookie
         ...(rookie && { profile: 'defender' as const, successor: randomEnemy(tier) }),
       },
