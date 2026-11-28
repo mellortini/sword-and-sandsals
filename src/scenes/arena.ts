@@ -43,6 +43,8 @@ import { boutUrl } from '../ui/leagues';
 import { sceneAfter } from '../data/story';
 import type { StoryScene } from '../data/story';
 import { playStory } from '../ui/storyPlayer';
+import { championBout, crowdThumb, decideThumb, joinChance } from '../core/thumb';
+import { openThumb } from '../ui/thumb';
 import { openDialogue } from '../ui/dialogue';
 import { DIALOGUES } from '../data/dialogues';
 import type { NemesisMemory } from '../core/nemesis';
@@ -299,6 +301,21 @@ export async function showArena(
         showAchievements([...fought.unlocked, ...leveled.unlocked]);
         // the bar still shows the XP if saving fails; the next fight starts from it again
         await saveGame(career).catch(() => undefined);
+        // a champion beaten for the first time kneels: the crowd shows its thumb, the hero spares or finishes (#304)
+        const champion = leagueWon !== feud.character ? championBout(enemy.bout?.id) : undefined;
+        if (champion) {
+          const fame = storyOf(career).reputation.fame;
+          const thumb = crowdThumb(fame, outcome.state.fighters.player.crowd.favour, Math.random());
+          const choice = await openThumb(champion.bout.name, thumb, joinChance(career, champion.bout, thumb));
+          const decided = decideThumb(career, champion.bout.id, choice, thumb, Math.random(),
+            { id: fightId, seed, state: outcome.state, events: outcome.events });
+          if (decided) {
+            career = decided.character;
+            progress = { ...progress, after: career };
+            showNotice('The thumb', decided.notice.title, decided.notice.text);
+            await saveGame(career).catch(() => undefined);
+          }
+        }
       }
       if (trialWon) showNotice(`Trial of ${master!.name}`, `Technique learned: ${TECHNIQUE_RULES[trial!.technique].name}`, master!.trial);
       if (story) {

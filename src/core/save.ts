@@ -67,6 +67,8 @@ export interface SavedCharacter {
   ludus?: LudusState;
   /** the ludus's wards (#301); story recruits joined by a dialogue flag are added by `wardsOf` */
   wards?: Ward[];
+  /** champions spared by the hero who agreed to join (#304): the list of recruits, waiting for room in the barracks */
+  spared?: Ward[];
 }
 
 type DecodeFailure = 'invalid' | 'unsupported';
@@ -161,7 +163,8 @@ function isCharacter(value: unknown): value is SavedCharacter {
     && (value.tavern === undefined || isTavernState(value.tavern))
     && (value.duelBook === undefined || isDuelBookState(value.duelBook))
     && (value.ludus === undefined || isLudusState(value.ludus))
-    && (value.wards === undefined || (Array.isArray(value.wards) && value.wards.length <= 12 && value.wards.every(isWard)));
+    && (value.wards === undefined || (Array.isArray(value.wards) && value.wards.length <= 12 && value.wards.every(isWard)))
+    && (value.spared === undefined || (Array.isArray(value.spared) && value.spared.length <= 12 && value.spared.every(isWard)));
 }
 
 export function serializeSave(character: SavedCharacter): string {
