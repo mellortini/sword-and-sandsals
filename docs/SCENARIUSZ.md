@@ -13,11 +13,11 @@ teksty w grze po angielsku (kwestie niżej w EN), opis po polsku; imiona robocze
 
 ## 1. Premisa
 
-Sto lat temu z wioski **Kamionka** wyszedł **Fredi of Kamionka** — najsłynniejszy Mistrz **Zakonu Siódmego Kroku**.
+Sto lat temu z wioski **Kamionka** wyszedł **Pierwszy Krok** (w grze: *the First Step*) — najsłynniejszy Mistrz **Zakonu Siódmego Kroku**.
 O Mistrzach śpiewa się, że w pojedynku robią **siódmy krok — ten, którego nikt nie widzi**. W Kamionce stoi jego krzywy pomnik,
 a w tawernie każdy zna pieśń o nim.
 
-**Ty** jesteś pomocnikiem szewca w Kamionce i chcesz być drugim Fredim. Zakon przyjmuje tylko tych, którzy przyniosą
+**Ty** jesteś pomocnikiem szewca w Kamionce i chcesz być drugim Pierwszym Krokiem. Zakon przyjmuje tylko tych, którzy przyniosą
 **Księgę Pojedynków**: sto uczciwych walk poświadczonych przez świadków. Najszybciej zbiera się je na arenie.
 Sprzedajesz więc rodzinną kozę, Bartek wiezie cię wozem do portu, a Adi przyjmuje zakłady — przeciw tobie.
 
@@ -27,7 +27,7 @@ Sprzedajesz więc rodzinną kozę, Bartek wiezie cię wozem do portu, a Adi przy
 | 1 | Zakon istnieje głównie w pieśniach: zostało czterech starych Mistrzów rozsianych po królestwie. Pierwszy z nich to pijak z portowej tawerny. |
 | 2 | Ktoś zabija Mistrzów po kolei i zabiera ich zwoje technik. Magpie był kiedyś uczniem Zakonu — wyrzucono go, bo w ważnej walce stchórzył i zginął przez to jego przyjaciel. |
 | 3 | Zabójca w masce, **Szara Ręka**, to **Ser Corvin Lach** — sławny pojedynkowicz i patron rywalnego ludusu. Wierzy, że sześć technik złożonych razem odsłania siódmy krok; chce być jedynym Mistrzem i sprzedawać tytuły. |
-| 4 | Ostatni zwój Frediego leży w jego grobowcu pod Kamionką. Jest na nim jedno zdanie: *“The seventh step is the one you take after the other six have failed.”* Siódmego kroku nikt nie daje — trzeba go wypracować. |
+| 4 | Ostatni zwój Pierwszego Kroku leży w jego grobowcu pod Kamionką. Jest na nim jedno zdanie: *“The seventh step is the one you take after the other six have failed.”* Siódmego kroku nikt nie daje — trzeba go wypracować. |
 
 ---
 
@@ -45,10 +45,10 @@ Sprzedajesz więc rodzinną kozę, Bartek wiezie cię wozem do portu, a Adi przy
 ### Do zrobienia
 | lokacja | rodzaj | po co |
 |---|---|---|
-| **Kamionka — wioska** | scena-diorama (prolog) + krótki hub (akt 4) | start gry, pomnik Frediego, powrót przed finałem |
-| **Grobowiec Frediego** pod Kamionką | loch (finałowy) | ostatni zwój, próba bez technik |
+| **Kamionka — wioska** | scena-diorama (prolog) + krótki hub (akt 4) | start gry, pomnik Pierwszego Kroku, powrót przed finałem |
+| **Grobowiec Pierwszego Kroku** pod Kamionką | loch (finałowy) | ostatni zwój, próba bez technik |
 | **Ludus Magpiego** | budynek w Brackwater + scena placu | szkoła, podopieczni, rozbudowa pomieszczeń |
-| **Tawerna „Pod Krzywym Fredim”** | wnętrze (do #65) | Old Hask, Adi, Fabian, plotki, zakłady |
+| **Tawerna „Pod Krzywym Krokiem”** | wnętrze (do #65) | Old Hask, Adi, Fabian, plotki, zakłady |
 | **Kanały portu** | loch, akt 1 | przemytnicy, pierwszy loch |
 | **Kragmoor — miasto** | hub (tło + budynki) | sklepy północy, ludus filii |
 | **Kuźnia Branna w górach** | scena-diorama | próba i śmierć Mistrza Branna |
@@ -96,7 +96,7 @@ Nikt w grze nie mówi, kim są. Imiona i przezwiska — bez nazwisk (poza „Kam
 Pomysł: **cała paczka jest z rodzinnej Kamionki bohatera.**
 | kto | w grze | gdzie |
 |---|---|---|
-| **Mateusz** (Mat, Fredi Kamionka) | **Fredi of Kamionka** — legendarny Mistrz, idol bohatera | pomnik w Kamionce i na forum Brackwater, pierwsza tablica w Hall of Fame, grobowiec (finałowy loch), toast „To Mat!” w tawernie |
+| **Mateusz** (Mat, Fredi Kamionka) | **the First Step** (Pierwszy Krok) — legendarny Mistrz, idol bohatera | pomnik w Kamionce i na forum Brackwater, pierwsza tablica w Hall of Fame, grobowiec (finałowy loch), toast „To Mat!” w tawernie |
 | **Adrian** (Adi) | **Adi the Odds** — bukmacher z Kamionki | zakłady w tawernie; na początku stawia przeciw tobie, z czasem coraz bardziej za; *“Trust Adi.”* |
 | **Bartek** | **Bartek the Carter** — woźnica | prolog (wiezie cię do portu) i ekran podróży; *“Second trip's cheaper.”* |
 | **Piotr** (Gruby) | **Piotr “Gruby”** — kucharz-olbrzym | kuchnia ludusu + rzadki rekrut (cecha Glutton, ogromna Vitality, młot-chochla); ksywka zostaje po polsku |
@@ -114,7 +114,7 @@ Magpie: *“Best class I ever had. Worst cooks.”*
 **D** = decyzja (flaga w `story.flags`). Skrót skutków: `Fa` Sława, `Or` szacunek Zakonu, `Co` Gildia Lanistów, `Un` półświatek, `Lo` lojalność.
 
 ### Prolog — Kamionka
-Festyn w wiosce. Fabian śpiewa o Fredim, Gruby piecze świnię, Mikołaj sprzedaje „prawdziwy ząb Frediego”. Pokonujesz w bójce
+Festyn w wiosce. Fabian śpiewa o Pierwszym Kroku, Gruby piecze świnię, Mikołaj sprzedaje „prawdziwy ząb Pierwszego Kroku”. Pokonujesz w bójce
 wioskowego osiłka — pierwsza walka (samouczek). Sprzedajesz kozę, Bartek zabiera cię wozem, Adi przyjmuje zakłady.
 **D1 — z czym jedziesz?** stary miecz dziadka (start: miecz) / ojcowski młot szewski (start: młot) / „tylko z marzeniem” (więcej złota na start, `Fa +5`).
 
@@ -150,13 +150,13 @@ wioskowego osiłka — pierwsza walka (samouczek). Sprzedajesz kozę, Bartek zab
   Równolegle twój ludus walczy w **Turnieju Szkół** z Ludus Lach.
 - **Lord Hale** proponuje fortunę za przegranie półfinału. Przyjmij / odrzuć / [z Sorrel jako podwójnym agentem] użyj tego przeciw Corvinowi.
 - **Krypty Pod Areną**: dowody zbrodni Corvina (dają wariant zakończenia, w którym Corvin trafia przed sąd).
-- **Powrót do Kamionki** przed finałem: Grobowiec Frediego — loch, w którym **nie działają techniki Mistrzów** (tylko twój Rytm). Ostatni zwój.
+- **Powrót do Kamionki** przed finałem: Grobowiec Pierwszego Kroku — loch, w którym **nie działają techniki Mistrzów** (tylko twój Rytm). Ostatni zwój.
 - **Finał z Corvinem**: zna sześć technik; co kilka tur używa jednej z nich. W finale Rytm może sięgnąć Siódmego Kroku po raz pierwszy w pełni.
 
 ### Zakończenia
 | zakończenie | warunek | co się dzieje |
 |---|---|---|
-| **The Old Order** | wygrany finał, `Or ≥ 30` | Mistrzowie przyjmują cię do Zakonu; ratujesz go, jaki był. Pomnik obok Frediego |
+| **The Old Order** | wygrany finał, `Or ≥ 30` | Mistrzowie przyjmują cię do Zakonu; ratujesz go, jaki był. Pomnik obok pomnika Pierwszego Kroku |
 | **The New Order** | wygrany finał, ludus poziom 3, 3+ podopiecznych z `Lo ≥ 80` | **twój ludus staje się nowym Zakonem**: uczysz każdego, kto przyjdzie — także chłopców z wiosek. Najlepsze, „pełne” zakończenie (Magpie wraca do Zakonu, jeśli wybaczony) |
 | **The Free Blade** | wygrany finał, odrzucasz tytuł | zostajesz legendą na własny rachunek; Fabian kończy pieśń inaczej |
 | **The Grey Hand** | zabrane zwoje Corvina po finale (wybór w ostatniej scenie) | przejmujesz jego metodę — mroczny epilog, Kamionka cię nie poznaje |
@@ -203,7 +203,7 @@ werbunek, przemyt (ogień grecki dla Mirry), sabotaż Ludus Lach, odbicie pojman
 Mapa węzłów (8–14 pokoi), pokoje: walka 1v1 (tło lochu, bez tłumu), elita, boss, pułapka (test atrybutu %), skrzynia, kapliczka (odpoczynek),
 wydarzenie, **Old Mikołaj** (handel + prezent), skarb. Drużyna: gracz + do 2 podopiecznych; przed walką wybierasz, kto wychodzi, reszta daje aurę.
 HP przechodzi między pokojami. Wyjście z łupem w każdej chwili; przegrana = połowa łupu. Otoczenie: ciemność, woda (Kragmoor), wiatr (Red Sands).
-Lochy: Kanały portu, Zalane Kopalnie, Grobowce Pod Wydmą, Krypty Pod Areną, Grobowiec Frediego, postgame: nieskończone Doły.
+Lochy: Kanały portu, Zalane Kopalnie, Grobowce Pod Wydmą, Krypty Pod Areną, Grobowiec Pierwszego Kroku, postgame: nieskończone Doły.
 
 ### 5.7 Próby i techniki Mistrzów
 Próba = walka lub loch ze **specjalną zasadą** (bez cofania się, bez leczenia, w burzy, z ogniem raniącym obie strony).
@@ -256,7 +256,7 @@ W ramie `Counter` albo w scenie-dioramie. Opcja: **wymaganie** (`[Charm 8]`, `[O
 > - **“I'll run the ludus from now on.”**
 > - **“Then help me catch the man who's killing them.”** → przynęta
 
-### 6.6 Grobowiec Frediego
+### 6.6 Grobowiec Pierwszego Kroku
 > *Kamienna skrzynia, a w niej zwój i drewniana łyżka.*
 > **Zwój:** *“The seventh step is the one you take after the other six have failed. — F.”*
 > **Magpie** *(jeśli jest z tobą)*: ...He was a cobbler too, you know.
@@ -303,7 +303,7 @@ Zadania #288–#317 (milestone F6/F7/F8). Wolne od razu (`ready`): #288 dokument
 | ludus | #300 core/ludus, #301 podopieczni, #302 scena ludusu, #303 walki podopiecznych, #304 kciuk tłumu |
 | misje i lochy | #305 Stół map, #307 core/dungeon, #308 scena lochu, #309 Kanały portu |
 | postacie i klimat | #310 popiersia, #311 easter eggi, #312 Pieśń Fabiana |
-| akty 2–4 i finał | #313 Kragmoor, #314 Red Sands, #315 Aurelon, #316 Grobowiec Frediego i finał, #317 zakończenia |
+| akty 2–4 i finał | #313 Kragmoor, #314 Red Sands, #315 Aurelon, #316 Grobowiec Pierwszego Kroku i finał, #317 zakończenia |
 Stare zadania: #70, #71, #72, #86 zamknięte (zastąpione przez #315–#317 i #300–#304); #60, #61, #67, #68, #69 przepisane na nowy świat
 (bestie, boss z drugą fazą, mechanika regionów Kragmoor i Red Sands, mapa z wozem Bartka) — akty #313 i #314 od nich zależą.
 

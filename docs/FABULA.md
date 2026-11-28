@@ -10,11 +10,11 @@ Pełny scenariusz — lokacje, postacie, akty z rozgałęzieniami, dialogi, zako
 podopieczni, misje, lochy, próby Mistrzów) i easter eggi twórców: **`SCENARIUSZ.md`** („Siódmy Krok”).
 
 ## W skrócie
-- **Ty**: pomocnik szewca z wioski **Kamionka**, który chce zostać Mistrzem **Zakonu Siódmego Kroku**, jak legendarny Fredi of Kamionka.
+- **Ty**: pomocnik szewca z wioski **Kamionka**, który chce zostać Mistrzem **Zakonu Siódmego Kroku**, jak legendarny Pierwszy Krok (the First Step) z Kamionki.
 - Zakon przyjmuje tylko z **Księgą Pojedynków** — sto poświadczonych walk. Najszybciej na arenie.
 - Lanista **Magpie** (dawny uczeń Zakonu) bierze cię do ludusu, który razem odbudowujecie.
 - Czterech ostatnich Mistrzów uczy po jednej technice. Ktoś ich zabija: **Szara Ręka** = **Ser Corvin Lach**, patron rywalnej szkoły.
-- **Akty**: prolog Kamionka → 1. Brackwater (port) → 2. Kragmoor (góry) → 3. Red Sands (pustynia) → 4. Aurelon (stolica, Wielki Turniej, grobowiec Frediego).
+- **Akty**: prolog Kamionka → 1. Brackwater (port) → 2. Kragmoor (góry) → 3. Red Sands (pustynia) → 4. Aurelon (stolica, Wielki Turniej, grobowiec Pierwszego Kroku).
 - **Zakończenia**: Old Order / New Order (twój ludus jako nowy Zakon) / Free Blade / Grey Hand.
 
 ## Jak fabuła wchodzi do gry

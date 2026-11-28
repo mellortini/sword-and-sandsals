@@ -128,10 +128,10 @@ export function recordQuestBout(character: SavedCharacter, bout: BoutTally): { c
 
 /**
  * What the tavern talks about ("Seventh Step", docs/SCENARIUSZ.md): the Order and its last Masters, the songs about
- * Fredi, and later the Grey Hand. `wins` = league bouts won (about six a league), `act` = the story's act.
+ * the First Step, and later the Grey Hand. `wins` = league bouts won (about six a league), `act` = the story's act.
  */
 const RUMOURS: readonly { readonly wins: number; readonly act: number; readonly text: string }[] = [
-  { wins: 0, act: 0, text: 'They sing that Fredi of Kamionka took a seventh step nobody ever saw. The drunk in the corner says he saw it twice.' },
+  { wins: 0, act: 0, text: 'They sing that the First Step, the old Master from Kamionka, took a seventh step nobody ever saw. The drunk in the corner says he saw it twice.' },
   { wins: 0, act: 0, text: 'Adi the Odds is giving three to one against the new fighter from the villages. "Trust Adi," he says.' },
   { wins: 0, act: 0, text: 'The harbour watch fished another sword out of the canals. No owner, no blood, a good blade.' },
   { wins: 6, act: 0, text: 'Old Hask has not lost a duel in thirty years. He has not paid for a drink in thirty years either.' },

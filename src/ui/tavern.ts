@@ -13,7 +13,7 @@ import './tavern.css';
 const family = (weapon: string) => weapon.replace(/\d+$/, '');
 
 /**
- * The tavern "The Crooked Fredi" (#65, docs/SCENARIUSZ.md): rumours, three side tasks (taken here, done in the arena, paid here) and bets on
+ * The tavern "The Crooked Step" (#65, docs/SCENARIUSZ.md): rumours, three side tasks (taken here, done in the arena, paid here) and bets on
  * tonight's bout between two other gladiators, fought out at once by the combat core. Every choice is saved at once:
  * a lost bet cannot be taken back by leaving, so the screen has only Leave (and Escape).
  */
@@ -23,7 +23,7 @@ export function openTavern(character: SavedCharacter, save: (character: SavedCha
   backdrop.innerHTML = `
     <div class="forge__panel tavern__panel" role="dialog" aria-modal="true" aria-labelledby="tvTitle">
       <div class="forge__head">
-        <h3 id="tvTitle">The Crooked Fredi</h3>
+        <h3 id="tvTitle">The Crooked Step</h3>
         <div class="forge__name">${escapeHtml(character.name)} · level ${character.level}</div>
         <div class="tavern__gold">Gold <b id="tvGold"></b></div>
       </div>
