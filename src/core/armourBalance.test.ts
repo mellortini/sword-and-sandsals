@@ -20,4 +20,4 @@ it('prints the full 12,000-bout report for adjacent and mixed armour', () => {
   const report = simulateArmourBalance();
   console.log(JSON.stringify(report, null, 2));
   expect(report.reduce((sum, row) => sum + row.adjacent.fights + row.mixed.fights + row.setBonus.fights + row.weightOnly.fights, 0)).toBe(12_000);
-});
+}, 120_000);   // the thinking AI (#360) takes longer per bout

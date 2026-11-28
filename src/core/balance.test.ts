@@ -18,4 +18,4 @@ it('prints the full 4,000-bout balance report', () => {
   const report = simulateBalance();
   console.log(JSON.stringify(report, null, 2));
   expect(report.reduce((sum, row) => sum + row.profiles.fights + row.armour.fights, 0)).toBe(4_000);
-});
+}, 120_000);   // the thinking AI (#360) takes longer per bout
