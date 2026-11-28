@@ -14,6 +14,8 @@ import { resolveAttributes } from './stats';
 import { isStoryState } from './story';
 import { isDuelBookState } from './duelBook';
 import { isLudusState } from './ludus';
+import { isWard } from './wards';
+import type { Ward } from './wards';
 import type { LudusState } from './ludus';
 import type { DuelBookState } from './duelBook';
 import type { StoryState } from './story';
@@ -63,6 +65,8 @@ export interface SavedCharacter {
   duelBook?: DuelBookState;
   /** Magpie's ludus (#300): rooms, Mother Vesk's debt and the next Ledger Day; missing until the Silver champion falls */
   ludus?: LudusState;
+  /** the ludus's wards (#301); story recruits joined by a dialogue flag are added by `wardsOf` */
+  wards?: Ward[];
 }
 
 type DecodeFailure = 'invalid' | 'unsupported';
@@ -156,7 +160,8 @@ function isCharacter(value: unknown): value is SavedCharacter {
     && (value.story === undefined || isStoryState(value.story))
     && (value.tavern === undefined || isTavernState(value.tavern))
     && (value.duelBook === undefined || isDuelBookState(value.duelBook))
-    && (value.ludus === undefined || isLudusState(value.ludus));
+    && (value.ludus === undefined || isLudusState(value.ludus))
+    && (value.wards === undefined || (Array.isArray(value.wards) && value.wards.length <= 12 && value.wards.every(isWard)));
 }
 
 export function serializeSave(character: SavedCharacter): string {
