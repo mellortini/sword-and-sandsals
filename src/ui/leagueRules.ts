@@ -1,6 +1,6 @@
 import type { League } from '../core/leagues';
 import type { SavedCharacter } from '../core/save';
-import { PULPPORT_BRONZE } from '../data/leagues';
+import { PULPPORT_BRONZE, PULPPORT_LEAGUES } from '../data/leagues';
 import { DEFAULT_LOOK } from '../rig/PaperRig';
 import type { Look } from '../rig/PaperRig';
 
@@ -13,13 +13,13 @@ export interface LeagueInfo {
   readonly bouts: readonly Bout[];
 }
 
-/** The five leagues of Pulpport in climbing order (#58). Only Bronze has fighters so far; the rest open when the data does. */
+/** The five leagues of Brackwater in climbing order (#58), with their fighters from `data/leagues.ts` (#370). */
 export const LEAGUES: readonly LeagueInfo[] = [
-  { id: 'bronze', name: 'Bronze', bouts: PULPPORT_BRONZE },
-  { id: 'silver', name: 'Silver', bouts: [] },
-  { id: 'gold', name: 'Gold', bouts: [] },
-  { id: 'champion', name: 'Champion', bouts: [] },
-  { id: 'legend', name: 'Legend', bouts: [] },
+  { id: 'bronze', name: 'Bronze', bouts: PULPPORT_LEAGUES.bronze },
+  { id: 'silver', name: 'Silver', bouts: PULPPORT_LEAGUES.silver },
+  { id: 'gold', name: 'Gold', bouts: PULPPORT_LEAGUES.gold },
+  { id: 'champion', name: 'Champion', bouts: PULPPORT_LEAGUES.champion },
+  { id: 'legend', name: 'Legend', bouts: PULPPORT_LEAGUES.legend },
 ];
 
 export type BoutState = 'won' | 'next' | 'waiting';
