@@ -29,7 +29,7 @@ export const SANDSTORM_PENALTY = 15;
 
 export const TRIAL_RULE_TEXT: Readonly<Record<TrialRule, { readonly name: string; readonly text: string }>> = {
   no_retreat: { name: 'No Retreat', text: 'You may not step back.' },
-  no_healing: { name: 'No Healing', text: 'No tonics, no staples, no bouquets. Your wounds go with you to the next bout.' },
+  no_healing: { name: 'No Healing', text: 'No draughts, no bandages, no stitches, no bouquets. Your wounds go with you to the next bout.' },
   sandstorm: { name: 'Sandstorm', text: `Every blow lands ${SANDSTORM_PENALTY}% less often, yours and theirs.` },
   own_fire: { name: 'Burning Blade', text: 'Each blow you land sets your opponent alight, and you with it.' },
 };

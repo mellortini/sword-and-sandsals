@@ -283,7 +283,7 @@ NPCS = [
     ('old_crease', 'Old Crease', 'Weaponsmith', old_crease),
     ('armourer', 'The Armourer', 'Armourer', armourer),
     ('mirra', 'Mirra Inkwell', 'Enchantress', mirra),
-    ('brother_tape', 'Brother Tape', 'Priest of the Glue', brother_tape),
+    ('brother_tape', 'Brother Tobiah', 'Monk-healer of St. Lumen', brother_tape),
     ('magpie', 'Magpie', 'Lanista and trainer', magpie),
 ]
 

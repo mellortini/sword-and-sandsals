@@ -13,9 +13,9 @@ const character: SavedCharacter = {
 describe('temple screen rules', () => {
   it('lists the three remedies with price, owned count and whether the gold is enough', () => {
     expect(remedyRows(character)).toEqual([
-      expect.objectContaining({ id: 'glue-tonic', name: 'Glue Tonic', price: 6, owned: 2, affordable: true }),
-      expect.objectContaining({ id: 'repair-tape', name: 'Repair Tape', price: 10, owned: 0, affordable: true }),
-      expect.objectContaining({ id: 'staples', name: 'Staples', price: 14, owned: 0, affordable: false }),
+      expect.objectContaining({ id: 'glue-tonic', name: 'Healing Draught', price: 6, owned: 2, affordable: true }),
+      expect.objectContaining({ id: 'repair-tape', name: 'Bandages', price: 10, owned: 0, affordable: true }),
+      expect.objectContaining({ id: 'staples', name: 'Stitches', price: 14, owned: 0, affordable: false }),
     ]);
   });
 

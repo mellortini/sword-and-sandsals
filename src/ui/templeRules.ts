@@ -17,8 +17,8 @@ export interface RemedyRow {
 
 const EFFECT: Readonly<Record<TempleRemedy, string>> = {
   'glue-tonic': 'Restores 12 health in a fight.',
-  'repair-tape': 'Tapes you up against the next blows.',
-  staples: 'Restores 4 health and closes a tear.',
+  'repair-tape': 'Binds your wounds: health comes back over the next turns.',
+  staples: 'Restores 4 health and closes a bleeding cut.',
 };
 
 export function remedyRows(character: SavedCharacter): RemedyRow[] {
