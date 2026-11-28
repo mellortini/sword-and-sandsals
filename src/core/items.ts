@@ -1,4 +1,5 @@
 import { AFFIXES, affixFits, affixValue } from '../data/affixes';
+import type { GearKind } from '../data/affixes';
 import type { Affix } from '../data/affixes';
 import { ITEMS } from '../data/equipment';
 import type { Item } from '../data/equipment';
@@ -48,17 +49,24 @@ export function rollLoot(seed: number, level: number, minRarity: Rarity = 'commo
   const percentile = low + sample() * (100 - low);
   const rarity = RARITIES.find(({ cutoff }) => percentile < cutoff)!;
 
-  const kind = 'family' in base ? 'weapon' : base.slot;
-  // regeneration and on-hit statuses do nothing in a bout yet (they come with the rules, docs/BUILDY.md 7.7): not dropped
+  const affixes = pickAffixes('family' in base ? 'weapon' : base.slot, rarity.affixCount, sample);
+  return { item: { base, rarity: rarity.id, affixes }, rngState };
+}
+
+/**
+ * `count` different affixes that may roll on this kind of gear, drawn with `sample` (loot #342, the shops' daily
+ * special #353). Regeneration and on-hit statuses do nothing in a bout yet (they come with the rules,
+ * docs/BUILDY.md 7.7), so they are left out; one affix of each effect per item (never Jagged and Tempered together).
+ */
+export function pickAffixes(kind: GearKind, count: number, sample: () => number): Affix[] {
   const candidates = AFFIXES.filter((affix) => affixFits(affix, kind) && affix.modifier.kind !== 'regeneration' && affix.modifier.kind !== 'on-hit');
   const affixes: Affix[] = [];
-  for (let i = 0; i < rarity.affixCount && candidates.length; i++) {
+  for (let i = 0; i < count && candidates.length; i++) {
     const [picked] = candidates.splice(Math.floor(sample() * candidates.length), 1);
     affixes.push(picked);
-    // one affix of each effect per item: Jagged and Tempered, Reinforced and Laminated never come together (#342)
     for (let j = candidates.length - 1; j >= 0; j--) if (effectOf(candidates[j]) === effectOf(picked)) candidates.splice(j, 1);
   }
-  return { item: { base, rarity: rarity.id, affixes }, rngState };
+  return affixes;
 }
 
 const effectOf = ({ modifier: m }: Affix) => (m.kind === 'attribute' || m.kind === 'stat' ? `${m.kind}:${m.key}` : m.kind === 'on-hit' ? `hit:${m.status}` : m.kind);

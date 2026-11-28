@@ -213,5 +213,5 @@ Dzięki temu słabszy komplet bywa lepszy niż mieszanka mocniejszych części, 
 2. ✅ Łup po walce na zwoju nagrody + plecak + skup w sklepie ×rzadkość (#342). Na razie nie wypadają afiksy bez działania w walce (regeneracja, on-hit) i nie ma dwóch afiksów tego samego rodzaju na jednym przedmiocie
 3. ✅ Ramka rzadkości, afiksy i porównanie z założonym na ekranie Gear, karty i opis sprzedawcy w zakładce Sell (#346). Przy okazji: założona zbroja trzyma afiksy w `SavedCharacter.armourLoot`
 4. ✅ Bonusy kompletów 3/5 (#349): `data/sets.ts`, `core/sets.ts`; ekran Gear pokazuje komplet i co da następna część, porównanie mówi, czy przedmiot domknie albo rozbije komplet. Przeciwnicy też je dostają
-5. Towar dnia u płatnerza i kowala
+5. ✅ Towar dnia u płatnerza i kowala (#353): zakładka „Today” w sklepie, `dailySpecial` w `core/shop.ts` (dzień z `story.day`, Fine 60% / Rare 30% / Epic 10%, cena ×1,5 / 2,5 / 4)
 6. Afiksy-reguły (wymaga `core/triggers.ts`)

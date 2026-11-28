@@ -13,7 +13,8 @@ import type { LookPreview } from './lookPreview';
 import { MANNEQUIN_CROP, MANNEQUIN_PARTS, itemPicture } from './shopPictures';
 import { SHOP_NAMES, buyAndWear, compareWorn, ownedOfFamily, saleOffers, sell, shopLeague, shopOffers, vendorLine } from './shopRules';
 import type { SaleOffer } from './shopRules';
-import { lootView } from './lootRules';
+import { gearChange, lootView } from './lootRules';
+import { buySpecial, todaysSpecial } from './shopRules';
 import type { ShopMoment, ShopOffer } from './shopRules';
 
 const REASON_TEXT: Readonly<Record<string, string>> = {
@@ -76,12 +77,12 @@ export function openShop(
 ): Promise<SavedCharacter> {
   const counter = new Counter({
     building: shop, title: SHOP_NAMES[shop], gold: character.gold,
-    tabs: [{ id: 'buy', label: 'Buy' }, { id: 'sell', label: 'Sell' }],
+    tabs: [{ id: 'buy', label: 'Buy' }, { id: 'today', label: 'Today' }, { id: 'sell', label: 'Sell' }],
   });
   const board = counter.board;
   const title = counter.root.querySelector<HTMLElement>('.counter__title')!;
   let draft = character;
-  let tab: 'buy' | 'sell' = 'buy';
+  let tab: 'buy' | 'sell' | 'today' = 'buy';
   /** open wall section / mannequin part; null = the wall or the mannequin itself */
   let open: string | null = null;
   let busy = false;
@@ -155,7 +156,33 @@ export function openShop(
     counter.setGold(draft.gold);
     counter.selectTab(tab);
     const offers = new Map(shopOffers(draft, shop).map((o) => [o.id, o]));
-    if (tab === 'sell') {
+    if (tab === 'today') {
+      // today's special (#353): one piece with affixes, new every day
+      title.innerHTML = `Today's special <small>one piece, a new one tomorrow</small>`;
+      const special = todaysSpecial(draft, shop);
+      const view = special && lootView(special.id);
+      if (!special || !view) {
+        board.innerHTML = `<p class="counter__empty">Nothing special today. Come back tomorrow.</p>`;
+      } else {
+        const change = gearChange(draft, special.id);
+        const cmp = change?.changes.length
+          ? `<p class="special__cmp">${change.worn ? `against your ${change.worn}` : 'you wear nothing there'}: ${change.changes
+            .map((c) => `<i class="${c.better ? 'up' : 'down'}">${c.text}</i>`).join(' ')}</p>` : '';
+        board.innerHTML = `<div class="special" style="--rarity:${view.color}">
+          <span class="special__rarity">${view.rarityLabel}</span>
+          <span class="special__pic">${pic(special.id)}</span>
+          <div class="special__text">
+            <p class="special__name">${view.name}</p>
+            <p class="special__stat">${view.stat}</p>
+            <ul class="special__affixes">${view.affixes.map((a) => `<li>${a}</li>`).join('')}</ul>
+            ${cmp}
+            <button type="button" class="special__buy${special.owned ? ' owned' : special.affordable ? '' : ' poor'}" data-special="1"${special.owned ? ' aria-disabled="true"' : ''}>${
+              special.owned ? '✓ Yours' : `Buy for ${special.price} gold`}</button>
+          </div>
+        </div>`;
+        for (const img of board.querySelectorAll<HTMLImageElement>('.special__pic img.blade')) standUp(img, 0.95, 0.9);
+      }
+    } else if (tab === 'sell') {
       title.innerHTML = `Sell <small>what the ${SHOP_NAMES[shop].toLowerCase()} buys back</small>`;
       const sales = saleOffers(draft, shop);
       board.innerHTML = sales.length
@@ -245,7 +272,23 @@ export function openShop(
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
       if (!b || busy) return;
       if (b.dataset.act === 'exit') void close();
-      else if (b.dataset.tab) { tab = b.dataset.tab as 'buy' | 'sell'; open = null; render(); }
+      else if (b.dataset.tab) {
+        tab = b.dataset.tab as typeof tab; open = null; render();
+        if (tab === 'today' && todaysSpecial(draft, shop)) counter.say(shop === 'armourer' ? 'Came in this morning. Only the one.' : 'Just off the anvil today. There is only one.', true);
+      } else if (b.dataset.special) {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        const result = buySpecial(draft, shop);
+        if (!result.ok) {
+          say(result.reason === 'insufficient-gold' ? 'poor' : 'refused');
+          if (result.reason !== 'insufficient-gold') counter.say(REASON_TEXT[result.reason] ?? 'Not possible.');
+          return;
+        }
+        draft = result.character;
+        render('[data-special]');
+        counter.say(`${vendorLine(shop, 'bought', said.bought ?? 0)}
+It’s in your pack. Put it on under Gear.`, true);
+        said.bought = (said.bought ?? 0) + 1;
+      }
       else if (b.dataset.act === 'back') { const was = open; open = null; render(`[data-open="${was}"]`); }
       else if (b.dataset.open) { open = open === b.dataset.open && shop === 'armourer' ? null : b.dataset.open; render(open ? '[data-ware]' : undefined); }
       else if (b.dataset.ware || b.dataset.sell) {

@@ -1732,3 +1732,10 @@ Akt 1 pod „Siódmy Krok” (bez Kodeksu, Redacta, Pustych):
 - ⚠️ Zapis: nowe `SavedCharacter.ludus?` (walidowane w `save.ts`); `ludusOf(character)` tworzy ludus od dnia, w którym go pierwszy raz potrzeba, jeśli `silver-champion` pokonany.
 - Nie podpiąłem jeszcze `settleLudus` pod upływ czasu — bez ekranu ludusu gracz nie zobaczyłby raportu. ❓ Kto robi ekran ludusu / podopiecznych (#301): wywołajcie `settleLudus` po `passTime` z `LedgerContext { fame, wards, wardWinnings, otherIncome }` i pokażcie `reports`.
 - `docs/BALANS.md` → „Ludus i Ledger Day”: bez podopiecznych ludus to −30…−50 złota/tydzień; żeby dojść do 30–40% przychodu, #301 musi dać ok. 250–450 złota tygodniowo.
+
+### 2026-11-28 20:03 · Claude Code (Mateusz) · #353 / 353-daily-special
+
+Towar dnia (krok 5 z `docs/BUILDY.md` 7):
+- `core/shop.ts`: `dailySpecial(shop, league, day, level)` — jeden przedmiot z afiksami na dzień i sklep (seed z dnia i sklepu), z dwóch najlepszych tierów ligi, które gracz już może używać; Fine 60% / Rare 30% / Epic 10%. `specialPrice` = cena zakupu × `SPECIAL_MARKUP` (1,5/2,5/4), `buyDailySpecial` (raz: posiadanie liczone po dokładnym id).
+- `core/items.ts`: wydzielone `pickAffixes(kind, count, sample)` (łup i sklep losują tak samo; `rollLoot` daje te same wyniki co wcześniej).
+- UI: sklep ma zakładkę „Today” z kartą w kolorze rzadkości, afiksami, porównaniem z założonym i przyciskiem kupna (`todaysSpecial`, `buySpecial` w `ui/shopRules.ts`). Dzień bierze się z `storyOf(c).day`, więc zmienia się po noclegu / walce, która mija dzień.

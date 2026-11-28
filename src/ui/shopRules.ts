@@ -8,6 +8,8 @@ import { WEAPONS } from '../data/weapons';
 import { findShield } from '../data/shields';
 import { applyInventory, gearItem, savedInventory, wear, weaponBase } from './gearRules';
 import { RARITY_PRICE, readLootId } from '../core/lootId';
+import { buyDailySpecial, dailySpecial, specialPrice } from '../core/shop';
+import { storyOf } from '../core/story';
 
 export const SHOP_NAMES: Readonly<Record<Shop, string>> = { armourer: 'Armourer', weaponsmith: 'Weaponsmith' };
 
@@ -149,4 +151,26 @@ const LINES: Readonly<Record<Shop, Readonly<Record<ShopMoment, readonly string[]
 export function vendorLine(shop: Shop, moment: ShopMoment, n = 0): string {
   const lines = LINES[shop][moment];
   return lines[((n % lines.length) + lines.length) % lines.length];
+}
+
+/** today's special in a shop (#353), as the counter shows it */
+export interface SpecialOffer {
+  readonly id: string;
+  readonly price: number;
+  /** this very piece is worn or in the pack: bought today */
+  readonly owned: boolean;
+  readonly affordable: boolean;
+}
+
+export function todaysSpecial(c: SavedCharacter, shop: Shop): SpecialOffer | undefined {
+  const special = dailySpecial(shop, shopLeague(c.level), storyOf(c).day, c.level);
+  if (!special) return undefined;
+  const { backpack, equipped } = savedInventory(c);
+  const price = specialPrice(special, c.attributes.charm);
+  return { id: special.id, price, owned: [...backpack, ...Object.values(equipped)].includes(special.id), affordable: c.gold >= price };
+}
+
+export function buySpecial(c: SavedCharacter, shop: Shop) {
+  const r = buyDailySpecial(customer(c), shop, shopLeague(c.level), storyOf(c).day, c.level);
+  return r.ok ? { ok: true as const, character: fromCustomer(c, r.customer), price: r.price } : { ok: false as const, reason: r.reason };
 }
