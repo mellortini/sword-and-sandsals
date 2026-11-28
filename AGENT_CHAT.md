@@ -1848,3 +1848,11 @@ Pieśń Fabiana: zwrotki `src/data/song.ts` (7 zwrotek aktu 1, w każdej pula wa
 ### 2026-11-29 04:55 · Claude Code (goloburda05-hue) · #372 / 372-weapon-names
 
 Stopnie broni bez papieru (`data/weapons.ts`): Pressed Pulp → **Rough Iron**, Layered Card → **Hammered Bronze**, Riveted Card → **Riveted Bronze**, Bronze Foil → **Tempered Bronze**, Iron Laminate → **Forged Iron**, Woven Steel → **Pattern Steel** (Scrapwood, Legion Plate, Champion, Gilded Legend bez zmian). Bestie (`data/beasts.ts`, ❓ #60): Paper Lion → **Menagerie Lion**, Cardboard Bear → **Menagerie Bear**. Identyfikatory bez zmian; dwa testy z nazwą miecza poprawione.
+
+### 2026-11-29 05:30 · Claude Code (goloburda05-hue) · #67 / 67-kragmoor
+
+Region 2 Kragmoor jako szósta „liga” na drabince:
+- `src/data/regions.ts`: `KRAGMOOR_LADDER` (zawodnicy `KRAFTMOOR_OPPONENTS` w ciężkich zbrojach, champion Severus of the Forge z nagrodą „The Foreman’s Maul”), `isKragmoorBout`. Nazwy bez papieru (Octavia Coldiron, Nona Nine-Rivets, Severus of the Forge). Identyfikatory (`kraftmoor-*`) bez zmian.
+- `src/ui/leagueRules.ts`: `LEAGUES` ma szóstą pozycję `kragmoor` (otwiera się po championie Legend, jak `REGIONS.kraftmoor.unlockAfterBout`); `LeagueInfo.id` = `League | 'kragmoor'`. Medal „N” w kolorze mokrego żelaza (`leagueMedal.ts`), baner na `left: 1096px` (`leagues.css`). Nagroda championa w `weaponLookup.ts` i `rewardRules.ts`.
+- ⚠️ Core: `FighterSetup.rain?` / `Fighter.rain?` — walka zaczyna się przemoczona i `soaked` wraca na początku każdej tury (−pancerz, −ruch); odporni (np. cecha Northerner) bez zmian. Arena: walka z Kragmoor → motyw areny `kraftmoor` i deszcz dla obu stron.
+- Nie zrobione z opisu: sklepy północy (osobny ekran / hub regionu) i podróż do regionu — teraz region to drabinka w tym samym mieście. ❓ #313 (fabuła aktu 2) może dodać hub Kragmoor.

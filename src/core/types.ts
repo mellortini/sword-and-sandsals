@@ -54,6 +54,8 @@ export interface FighterSetup {
   trialRules?: readonly TrialRule[];
   /** a scout watched this opponent (#306): blows land `SCOUT_BONUS` points more often */
   intel?: boolean;
+  /** fights in steady rain (#67, Kragmoor): soaked again at the start of each turn, unless resistant */
+  rain?: boolean;
   skills?: readonly SkillId[];
   position?: number;
 }
@@ -116,6 +118,8 @@ export interface Fighter {
   trialRules?: readonly TrialRule[];
   /** percentage points the fighter's blows gain from scouting the opponent (#306) */
   intel?: number;
+  /** in steady rain (#67): soaked again at the start of each turn */
+  rain?: boolean;
   crowd: CrowdStanding;
   statuses: readonly StatusEffect[];
   statusResistances: StatusResistances;

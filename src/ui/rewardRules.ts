@@ -3,6 +3,7 @@ import { applyFightReward, ownsWeapon } from '../core/rewards';
 import type { FightReward } from '../core/rewards';
 import type { SavedCharacter } from '../core/save';
 import { PULPPORT_LEAGUES } from '../data/leagues';
+import { KRAGMOOR_LADDER } from '../data/regions';
 import type { Weapon } from '../data/weapons';
 import type { FightProgress } from './levelUpRules';
 import { MATERIAL_NAMES, materialAmount } from './forgeRules';
@@ -10,7 +11,7 @@ import type { ForgeMaterial } from './forgeRules';
 
 /** The prize weapon of the league champion fought in this bout; undefined for every other bout. */
 export function championPrizeId(boutId?: string): string | undefined {
-  return Object.values(PULPPORT_LEAGUES).flat().find(({ id }) => id === boutId)?.champion?.weapon.id;
+  return [...Object.values(PULPPORT_LEAGUES).flat(), ...KRAGMOOR_LADDER].find(({ id }) => id === boutId)?.champion?.weapon.id;
 }
 
 export interface FightPayout {

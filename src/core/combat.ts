@@ -144,8 +144,10 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
     ...(setup.rhythm !== false && setup.techniques?.length && { techniques: techniquesInOrder(setup.techniques) }),
     ...(setup.trialRules?.length && { trialRules: [...new Set(setup.trialRules)] }),
     ...(setup.intel && { intel: SCOUT_BONUS }),
+    ...(setup.rain && { rain: true }),
     crowd: { ...crowd, favour: Math.min(100, crowd.favour + bonuses.rules.crowdStart + set.rules.crowdStart) },
-    statuses: [],
+    // in Kragmoor's rain (#67) the bout starts wet
+    statuses: setup.rain ? applyStatus([], 'soaked', statusResistances) : [],
     statusResistances,
     skillRules: { ...bonuses.rules, moveDiscount: bonuses.rules.moveDiscount + set.rules.moveDiscount },
     // a full set's rules in the bout (#349); left out when the set gives none, so other fighters stay as they were
@@ -552,6 +554,8 @@ function startNextTurn(
     // the techniques' stances (#295) last until the fighter's own next turn, like the guard
     if (fighter.stoneGuard) fighter.stoneGuard = false;
     if (fighter.veiled) fighter.veiled = false;
+    // Kragmoor's rain (#67) never lets up: soaked again before the turn (a resistant fighter shrugs it off)
+    if (fighter.rain && !fighter.statuses.some((s) => s.kind === 'soaked')) fighter.statuses = applyStatus(fighter.statuses, 'soaked', fighter.statusResistances);
     const tick = tickStatuses(fighter.statuses, fighter.health, fighter.stats.maxHealth);
     fighter.health = tick.health;
     for (const effect of tick.ticks) events.push({ type: 'status', fighter: active, ...effect });

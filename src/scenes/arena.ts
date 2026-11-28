@@ -47,6 +47,7 @@ import { championBout, crowdThumb, decideThumb, joinChance } from '../core/thumb
 import { SCOUT_BONUS, hasIntel, intentText, rivalIntent, scoutReport, spendIntel } from '../core/intel';
 import { openThumb } from '../ui/thumb';
 import { showDungeon } from './dungeon';
+import { isKragmoorBout } from '../data/regions';
 import { SONG_FLAG, songScene } from '../core/song';
 import { openDialogue } from '../ui/dialogue';
 import { DIALOGUES } from '../data/dialogues';
@@ -117,7 +118,10 @@ export async function showArena(
   // a dungeon run (#308) is fought on its own floor: `?view=arena&dungeon=<id>`
   if (!fighters && params.has('dungeon')) return (await showDungeon(context)) ?? (() => undefined);
   const askedArena = params.get('arena');
-  const themeId: ArenaId = options.arena ?? (isArenaId(askedArena) ? askedArena : 'pulpport');
+  // a Kragmoor league bout (#67) is fought in the Kragmoor arena
+  const themeId: ArenaId = options.arena ?? (isArenaId(askedArena) ? askedArena : isKragmoorBout(fighters?.[1].bout?.id) ? 'kraftmoor' : 'pulpport');
+  // and in its steady rain (soaked every turn), like a direct visit to that arena
+  const rain = themeId === 'kraftmoor';
   const arena = new Container();
   world.addChild(arena);
   // the painted stands come alive (#52): over the backdrop, under the fighters
@@ -234,10 +238,12 @@ export async function showArena(
           ...(trial && { trialRules: trial.rules }),
           ...(trialRun?.health !== undefined && { health: trialRun.health }),
           ...(scouted && { intel: true }),
+          ...(rain && { rain: true }),
         },
         {
           name: enemy.name, attributes: enemy.attributes, level: enemy.level, equipment: enemy.equipment ?? devLoadout(enemy.look, 'eweapon'),
           techniques: enemy.techniques ?? (career ? [] : parseTechniques(params.get('etechniques'))),
+          ...(rain && { rain: true }),
         });
       presenter.reset(start);
       if (scouted) {

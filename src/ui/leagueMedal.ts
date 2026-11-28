@@ -1,17 +1,19 @@
 /** The paper medals on the league banners (src/ui/leagues.ts), as SVG; a closed league's is grey with a padlock. */
 import type { League } from '../core/leagues';
 
-const METAL: Readonly<Record<League, { dark: string; light: string; ribbon: string; numeral: string }>> = {
+const METAL: Readonly<Record<League | 'kragmoor', { dark: string; light: string; ribbon: string; numeral: string }>> = {
   bronze: { dark: '#c08046', light: '#e6b57c', ribbon: '#6b140c', numeral: 'I' },
   silver: { dark: '#aab4bc', light: '#e3e8ec', ribbon: '#2c486c', numeral: 'II' },
   gold: { dark: '#e0ac38', light: '#f8df8a', ribbon: '#2c5020', numeral: 'III' },
   champion: { dark: '#7a4a9a', light: '#b98fd8', ribbon: '#45215e', numeral: 'IV' },
   legend: { dark: '#e0ac38', light: '#fff0b8', ribbon: '#44285f', numeral: 'V' },
+  // the northern region (#67): rain-dark iron
+  kragmoor: { dark: '#5d6a72', light: '#a9b7bf', ribbon: '#23323a', numeral: 'N' },
 };
 
 const point = (angle: number, radius: number) => `${(50 + radius * Math.cos(angle)).toFixed(1)},${(62 + radius * Math.sin(angle)).toFixed(1)}`;
 
-export function leagueMedal(league: League, size: number, locked: boolean): string {
+export function leagueMedal(league: League | 'kragmoor', size: number, locked: boolean): string {
   const metal = locked ? { dark: '#8d8478', light: '#b3aa9c', ribbon: '#6e655a', numeral: '' } : METAL[league];
   const teeth = Array.from({ length: 32 }, (_, k) => point((Math.PI * k) / 16, k % 2 ? 33 : 38)).join(' ');
   const leaves = [1, -1].flatMap((side) => [-35, -8, 19, 46, 72].map((degrees) => {
