@@ -18,7 +18,8 @@ function rarityStyle(id: string): string {
 function statHtml(id: string, fallback: string): string {
   const view = lootView(id);
   if (!view || view.rarity === 'common') return fallback;
-  return `${view.stat}<span class="gear-rarity">${view.rarityLabel}</span>${view.affixes.map((a) => `<span class="gear-affix">${a}</span>`).join('')}`;
+  return `${view.stat}<span class="gear-rarity">${view.rarityLabel}</span>${view.affixes.map((a) => `<span class="gear-affix">${a}</span>`).join('')}`
+    + (view.rule ? `<span class="gear-rule">${view.rule}</span>` : '');
 }
 
 /**

@@ -18,6 +18,7 @@ import { SANDSTORM_PENALTY } from './trials';
 import { carriesNet, combatWeapon, leavesHandForShield, weaponMove, weaponReach } from './weapons';
 import { findShield } from '../data/shields';
 import { NO_SET_RULES } from '../data/sets';
+import type { GearRule } from '../data/affixes';
 import type { SetRules } from '../data/sets';
 import { setTotals } from './sets';
 import type {
@@ -136,6 +137,8 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
     tauntPenalty: 0,
     consecutiveMisses: 0,
     ...(setup.rhythm !== false && { rhythm: 0 }),
+    // the rules, regeneration and on-hit statuses of the worn gear (#356)
+    ...(setup.equipment?.loot && (setup.equipment.loot.rules || setup.equipment.loot.regeneration || setup.equipment.loot.onHit) && { gear: setup.equipment.loot }),
     // the Masters' techniques (#295) are paid with Rhythm: no Rhythm, no techniques
     ...(setup.rhythm !== false && setup.techniques?.length && { techniques: techniquesInOrder(setup.techniques) }),
     ...(setup.trialRules?.length && { trialRules: [...new Set(setup.trialRules)] }),
@@ -208,7 +211,9 @@ export function getActionOptions(state: CombatState): ActionOption[] {
   for (const action of ACTIONS) {
     const counter = action === 'quick' && fighter.counterReady;
     const movement = action === 'step_forward' || action === 'step_back' || action === 'jump' || action === 'charge';
-    const energyCost = counter ? 0 : Math.max(0, ENERGY_COSTS[action] - (movement ? fighter.skillRules.moveDiscount : 0));
+    // Featherstep (#356): a jump costs nothing
+    const featherstep = action === 'jump' && hasRule(fighter, 'featherstep');
+    const energyCost = counter || featherstep ? 0 : Math.max(0, ENERGY_COSTS[action] - (movement ? fighter.skillRules.moveDiscount : 0));
     if (energyCost > fighter.energy || !isInRange(action, active, fighter.position, distance, meleeRange, movementMultiplier)) continue;
     if (action === 'net' && !fighter.net) continue;
     // Old Hask's trial (#296): not one step back, nor the Sand Veil's half step
@@ -373,6 +378,8 @@ export function performAction(state: CombatState, command: CombatAction | Target
       break;
     case 'step_back':
       move(side, fighter, action, fighter.position - direction * STEP_DISTANCE * movementMultiplier, events);
+      // Coiled Spring (#356): the step back loads the next blow
+      if (hasRule(fighter, 'coiled_spring')) fighter.coiled = true;
       break;
     case 'jump':
       move(side, fighter, action, fighter.position + direction * Math.min(fighter.stats.jumpDistance * movementMultiplier, distance), events);
@@ -393,6 +400,8 @@ export function performAction(state: CombatState, command: CombatAction | Target
     case 'taunt':
       opponent.tauntPenalty = fighter.stats.tauntPenalty;
       events.push({ type: 'taunt', actor: side, target: other, penalty: opponent.tauntPenalty });
+      // Showboat (#356): playing to the crowd gives the taunter a second wind
+      if (hasRule(fighter, 'showboat')) changeEnergy(side, fighter, 4, events);
       break;
     case 'net': {
       // one net a bout (#258): thrown, caught or not, it is gone and the trident fights alone
@@ -426,8 +435,10 @@ export function performAction(state: CombatState, command: CombatAction | Target
     const traits = weaponMove(strike, fighter.weapon);
     const veiled = opponent.veiled === true;
     attack = resolveAttack(strike, side, fighter, opponent, traits, roll, zone);
-    // the Studded Hide's poise (#349) is spent on the first blow after the dodge
+    // the Studded Hide's poise (#349) and the Coiled Spring (#356) are spent on the first blow after them
     if (fighter.poised) fighter.poised = false;
+    if (fighter.coiled) fighter.coiled = false;
+    gearAfterAttack(fighter, opponent, attack, roll);
     fighter.consecutiveMisses = attack.hit ? 0 : Math.min(MAX_PROTECTED_MISSES, fighter.consecutiveMisses + 1);
     if (option.counter) attack.counter = true;
     if (isTechnique(action)) attack.technique = action;
@@ -542,7 +553,8 @@ function startNextTurn(
     for (const effect of tick.ticks) events.push({ type: 'status', fighter: active, ...effect });
     if (fighter.health === 0) return finishCombat(fighters, opposingSide(active), rngState, events);
     // Padded Linen in full (#349): a little health back every turn
-    const regeneration = fighter.setRules?.regeneration ?? 0;
+    // and the gear's regeneration affixes (#356)
+    const regeneration = (fighter.setRules?.regeneration ?? 0) + (fighter.gear?.regeneration ?? 0);
     if (regeneration > 0) fighter.health = Math.min(fighter.stats.maxHealth, fighter.health + regeneration);
     // Keep effects with zero turns through this action so their modifiers still apply.
     fighter.statuses = advanceStatusDurations(fighter.statuses);
@@ -597,7 +609,10 @@ function resolveAttack(
       * (kind === 'charge' ? 1 + attacker.skillRules.chargePower / 100 : 1)
       // the full sets (#349): Studded Hide right after a dodge, Champion's Bronze before a roaring crowd
       * (attacker.poised ? 1 + (attacker.setRules?.dodgeStrike ?? 0) / 100 : 1)
-      * (attacker.crowd.favour >= 70 ? 1 + (attacker.setRules?.crowdFury ?? 0) / 100 : 1),
+      * (attacker.crowd.favour >= 70 ? 1 + (attacker.setRules?.crowdFury ?? 0) / 100 : 1)
+      // the gear's rules (#356): Last Stand when nearly down, Coiled Spring after a step back
+      * (hasRule(attacker, 'last_stand') && attacker.health < attacker.stats.maxHealth * 0.3 ? 1.25 : 1)
+      * (attacker.coiled ? 1.2 : 1),
   };
   const defense = {
     ...defender.stats,
@@ -610,6 +625,7 @@ function resolveAttack(
   // the guard as the attack begins (#275): a strike that broke the guard does not count as an unguarded arm
   const guardedAtStart = defender.guarding;
   let severed = false;
+  let reflected = 0;
 
   for (let i = 0; i < traits.strikes && defender.health > 0; i++) {
     const hit = roll() < chance;
@@ -629,8 +645,18 @@ function resolveAttack(
       defender.shield = { ...defender.shield, health: to };
       shield = { from: shield?.from ?? from, to };
     }
-    const crit = hit && !blocked && roll() < attacker.stats.criticalChance;
-    const damage = hit && !blocked ? Math.min(defender.health, attackDamage(kind, offense, defense, crit)) : 0;
+    // Third Time Lucky (#356): the third hit in a row is critical, no roll needed
+    const lucky = hasRule(attacker, 'third_time_lucky') && ((attacker.hitStreak ?? 0) + strikes.filter((s) => s.hit && !s.blocked).length) % 3 === 2;
+    const crit = hit && !blocked && (lucky || roll() < attacker.stats.criticalChance);
+    // Iron Skin (#356): the first blow that lands on its wearer in a bout does nothing
+    const skin = hit && !blocked && hasRule(defender, 'iron_skin') && !defender.skinUsed;
+    if (skin) defender.skinUsed = true;
+    const damage = hit && !blocked && !skin ? Math.min(defender.health, attackDamage(kind, offense, defense, crit)) : 0;
+    if (blocked) {
+      // Mending Guard (#356): the block heals; Spiked Rim: it throws part of the blow back
+      if (hasRule(defender, 'mending_guard')) defender.health = Math.min(defender.stats.maxHealth, defender.health + 4);
+      if (hasRule(defender, 'spiked_rim')) reflected += Math.round(attackDamage(kind, offense, defense, false) * 0.3);
+    }
     defender.health -= damage;
     // a heavy blow on an unguarded shield arm may take it off (#275); no roll at all when there is no chance,
     // so every other bout draws exactly the same numbers as before
@@ -661,5 +687,34 @@ function resolveAttack(
     ...(zone ? { zone } : {}),
     ...(shield ? { shield } : {}),
     ...(severed ? { severed: true as const } : {}),
+    ...(reflected > 0 ? { reflected } : {}),
   };
+}
+
+/** does this fighter's gear carry that rule (#356)? */
+function hasRule(fighter: Readonly<Fighter>, rule: GearRule): boolean {
+  return fighter.gear?.rules?.includes(rule) === true;
+}
+
+/**
+ * What the gear does once a blow has been struck (#356): the streak for Third Time Lucky, the blocks thrown back by a
+ * Spiked Rim, the attacker's Thirsty Edge, Stunning Blows and on-hit statuses, Butcher's Due on the felling blow, and
+ * the defender's Sore Loser.
+ */
+function gearAfterAttack(fighter: Fighter, opponent: Fighter, attack: Extract<CombatEvent, { type: 'attack' }>, roll: () => number) {
+  const heal = (who: Fighter, amount: number) => { who.health = Math.min(who.stats.maxHealth, who.health + Math.max(0, Math.round(amount))); };
+  fighter.hitStreak = attack.damage > 0 ? (fighter.hitStreak ?? 0) + 1 : 0;
+  if (attack.reflected) fighter.health = Math.max(0, fighter.health - attack.reflected);
+  if (attack.damage > 0 && fighter.health > 0) {
+    if (hasRule(fighter, 'thirsty_edge')) heal(fighter, attack.damage * 0.15);
+    if (opponent.health > 0) {
+      if (attack.crit && hasRule(fighter, 'stunning_blows')) opponent.statuses = applyStatus(opponent.statuses, 'stunned', opponent.statusResistances);
+      for (const { status, chance } of fighter.gear?.onHit ?? []) {
+        if (roll() < chance) opponent.statuses = applyStatus(opponent.statuses, status, opponent.statusResistances);
+      }
+    } else if (hasRule(fighter, 'butchers_due')) heal(fighter, fighter.stats.maxHealth * 0.25);
+  }
+  if (attack.crit && attack.damage > 0 && hasRule(opponent, 'sore_loser') && fighter.health > 0) {
+    fighter.statuses = applyStatus(fighter.statuses, 'torn', fighter.statusResistances);
+  }
 }

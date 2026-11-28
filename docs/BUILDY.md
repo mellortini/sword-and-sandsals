@@ -214,4 +214,4 @@ Dzięki temu słabszy komplet bywa lepszy niż mieszanka mocniejszych części, 
 3. ✅ Ramka rzadkości, afiksy i porównanie z założonym na ekranie Gear, karty i opis sprzedawcy w zakładce Sell (#346). Przy okazji: założona zbroja trzyma afiksy w `SavedCharacter.armourLoot`
 4. ✅ Bonusy kompletów 3/5 (#349): `data/sets.ts`, `core/sets.ts`; ekran Gear pokazuje komplet i co da następna część, porównanie mówi, czy przedmiot domknie albo rozbije komplet. Przeciwnicy też je dostają
 5. ✅ Towar dnia u płatnerza i kowala (#353): zakładka „Today” w sklepie, `dailySpecial` w `core/shop.ts` (dzień z `story.day`, Fine 60% / Rare 30% / Epic 10%, cena ×1,5 / 2,5 / 4)
-6. Afiksy-reguły (wymaga `core/triggers.ts`)
+6. ✅ Afiksy-reguły (#356): 12 reguł z 7.4 w `data/affixes.ts` (`GEAR_RULES`), Epic 50% / Legendary zawsze; działają w `combat.ts` (`hasRule`, `gearAfterAttack`) bez osobnego `triggers.ts`. Wróciły regeneracja i on-hit

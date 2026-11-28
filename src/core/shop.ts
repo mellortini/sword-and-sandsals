@@ -12,7 +12,7 @@ import type { League } from './leagues';
 import { shopDiscount } from './stats';
 import type { Attributes } from './types';
 import { RARITY_PRICE, readLootId, writeLootId } from './lootId';
-import { RARITIES, pickAffixes } from './items';
+import { rollAffixes } from './items';
 import { nextRandom } from './rng';
 import { affixValue } from '../data/affixes';
 
@@ -113,8 +113,7 @@ export function dailySpecial(shop: Shop, league: League, day: number, level: num
   const r = sample();
   const rarity = r < 0.6 ? 'fine' : r < 0.9 ? 'rare' : 'epic';
   const kind = 'family' in base ? 'weapon' : 'health' in base ? 'shield' : base.slot;
-  const count = RARITIES.find(({ id }) => id === rarity)!.affixCount;
-  const affixes = pickAffixes(kind, count, sample).map((affix) => ({ affix, value: affixValue(affix, base.tier) }));
+  const affixes = rollAffixes(kind, rarity, sample).map((affix) => ({ affix, value: affixValue(affix, base.tier) }));
   return { id: writeLootId(base.id, rarity, affixes), base, rarity };
 }
 

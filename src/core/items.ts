@@ -1,4 +1,4 @@
-import { AFFIXES, affixFits, affixValue } from '../data/affixes';
+import { AFFIXES, affixFits, affixValue, isRuleAffix } from '../data/affixes';
 import type { GearKind } from '../data/affixes';
 import type { Affix } from '../data/affixes';
 import { ITEMS } from '../data/equipment';
@@ -49,17 +49,29 @@ export function rollLoot(seed: number, level: number, minRarity: Rarity = 'commo
   const percentile = low + sample() * (100 - low);
   const rarity = RARITIES.find(({ cutoff }) => percentile < cutoff)!;
 
-  const affixes = pickAffixes('family' in base ? 'weapon' : base.slot, rarity.affixCount, sample);
+  const affixes = rollAffixes('family' in base ? 'weapon' : base.slot, rarity.id, sample);
   return { item: { base, rarity: rarity.id, affixes }, rngState };
 }
 
 /**
- * `count` different affixes that may roll on this kind of gear, drawn with `sample` (loot #342, the shops' daily
- * special #353). Regeneration and on-hit statuses do nothing in a bout yet (they come with the rules,
- * docs/BUILDY.md 7.7), so they are left out; one affix of each effect per item (never Jagged and Tempered together).
+ * The affixes of a piece of this rarity (loot #342, the shops' daily special #353): as many as the rarity has, and on
+ * an Epic piece half the time, on a Legendary one always, one of them is a rule (#356, docs/BUILDY.md 7.4).
+ */
+export function rollAffixes(kind: GearKind, rarity: Rarity, sample: () => number): Affix[] {
+  const count = RARITIES.find(({ id }) => id === rarity)!.affixCount;
+  const wantsRule = rarity === 'legendary' || (rarity === 'epic' && sample() < 0.5);
+  const rules = wantsRule ? AFFIXES.filter((affix) => isRuleAffix(affix) && affixFits(affix, kind)) : [];
+  const rule = rules.length ? rules[Math.floor(sample() * rules.length)] : undefined;
+  const numbers = pickAffixes(kind, count - (rule ? 1 : 0), sample);
+  return rule ? [...numbers, rule] : numbers;
+}
+
+/**
+ * `count` different affixes (no rules) that may roll on this kind of gear, drawn with `sample`;
+ * one affix of each effect per item (never Jagged and Tempered together).
  */
 export function pickAffixes(kind: GearKind, count: number, sample: () => number): Affix[] {
-  const candidates = AFFIXES.filter((affix) => affixFits(affix, kind) && affix.modifier.kind !== 'regeneration' && affix.modifier.kind !== 'on-hit');
+  const candidates = AFFIXES.filter((affix) => affixFits(affix, kind) && !isRuleAffix(affix));
   const affixes: Affix[] = [];
   for (let i = 0; i < count && candidates.length; i++) {
     const [picked] = candidates.splice(Math.floor(sample() * candidates.length), 1);
@@ -69,7 +81,8 @@ export function pickAffixes(kind: GearKind, count: number, sample: () => number)
   return affixes;
 }
 
-const effectOf = ({ modifier: m }: Affix) => (m.kind === 'attribute' || m.kind === 'stat' ? `${m.kind}:${m.key}` : m.kind === 'on-hit' ? `hit:${m.status}` : m.kind);
+const effectOf = ({ modifier: m }: Affix) =>
+  (m.kind === 'attribute' || m.kind === 'stat' || m.kind === 'rule' ? `${m.kind}:${m.key}` : m.kind === 'on-hit' ? `hit:${m.status}` : m.kind);
 
 /** the item id that carries this loot's rarity and affixes, values rolled for the item's tier (#339) */
 export function lootItemId(loot: LootItem): string {

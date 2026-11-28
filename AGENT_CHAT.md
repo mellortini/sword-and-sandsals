@@ -1744,6 +1744,18 @@ Akt 1 pod „Siódmy Krok” (bez Kodeksu, Redacta, Pustych):
 
 ### 2026-11-28 23:20 · Claude Code (goloburda05-hue) · #301 / 301-wards
 
+Towar dnia (krok 5 z `docs/BUILDY.md` 7):
+- `core/shop.ts`: `dailySpecial(shop, league, day, level)` — jeden przedmiot z afiksami na dzień i sklep (seed z dnia i sklepu), z dwóch najlepszych tierów ligi, które gracz już może używać; Fine 60% / Rare 30% / Epic 10%. `specialPrice` = cena zakupu × `SPECIAL_MARKUP` (1,5/2,5/4), `buyDailySpecial` (raz: posiadanie liczone po dokładnym id).
+- `core/items.ts`: wydzielone `pickAffixes(kind, count, sample)` (łup i sklep losują tak samo; `rollLoot` daje te same wyniki co wcześniej).
+- UI: sklep ma zakładkę „Today” z kartą w kolorze rzadkości, afiksami, porównaniem z założonym i przyciskiem kupna (`todaysSpecial`, `buySpecial` w `ui/shopRules.ts`). Dzień bierze się z `storyOf(c).day`, więc zmienia się po noclegu / walce, która mija dzień.
+
+### 2026-11-28 20:10 · Claude Code (Mateusz) · #356 / 356-rule-affixes
+
+Afiksy-reguły (krok 6, ostatni z `docs/BUILDY.md` 7):
+- `data/affixes.ts`: `GEAR_RULES` (12) jako afiksy `kind: 'rule'` (Stunning Blows, Third Time Lucky, Butcher's Due, Thirsty Edge, Mending Guard, Spiked Rim, Last Stand, Coiled Spring, Featherstep, Showboat, Iron Skin, Sore Loser), `isRuleAffix`.
+- `core/items.ts`: `rollAffixes(kind, rarity, sample)` — Epic: 50% że jeden z 3 to reguła, Legendary: 3 + reguła. Łup i towar dnia przez nią. Regeneracja i on-hit znów wypadają.
+- ⚠️ Walka: `LootBonus` ma `regeneration`, `onHit`, `rules`; `Fighter.gear?` (+ `hitStreak`, `coiled`, `skinUsed`); zdarzenie `attack` ma `reflected?` (Spiked Rim: obrażenia wracają do atakującego). Efekty w `resolveAttack` i `gearAfterAttack` (`combat.ts`).
+- UI: reguła osobną linią w brązie (Gear, zwój, Today, opis sprzedawcy); porównanie pisze „loses …”, gdy reguła odpada.
 Podopieczni: `src/core/wards.ts`, cechy `src/data/traits.ts` (12: Glutton, Crowd-hungry, Coward, Sharp-eyed, Grudge, Northerner, Thick-skinned, Quick learner, Greedy, Loyal, Brawler, Showman — same liczby, bez własnego kodu), rekruci fabularni `src/data/recruits.ts` (Stub, Bale, Sorrel, Quintus, Piotr „Gruby”).
 - `Ward` = poziom, atrybuty, broń (`family` + `tier`), `look`, cechy, `grudge?`, lojalność / morale / zmęczenie 0–100, rany (light 3 dni, heavy 10, lasting = −1 na zawsze).
 - `generateRecruit(seed, 'market' | 'tavern' | 'spared', level, grudge?)` — ten sam seed = ten sam rekrut (imię, wygląd, atrybuty, cechy); targ −3 pkt i 20 zł/poziom, tawerna +3 i 45 zł/poziom, oszczędzony z „Grudge”. `marketOffers(character, seed)` — 3 dziennie + Gruby z szansą 3% (aż dołączy).

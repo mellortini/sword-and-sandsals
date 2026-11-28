@@ -32,10 +32,13 @@ describe('loot', () => {
       expect(item.affixes).toHaveLength(rules.affixCount);
       expect(new Set(item.affixes.map(({ id }) => id)).size).toBe(rules.affixCount);
       expect(item.affixes.every((a) => affixFits(a, 'slot' in item.base ? item.base.slot : 'weapon'))).toBe(true);
-      // one affix per effect, and none that does nothing in a bout yet (#342)
+      // one affix per effect (#342); a rule only on Epic (sometimes) and Legendary (always), one at most (#356)
       expect(item.affixes.filter(({ id }) => id === 'jagged' || id === 'tempered').length).toBeLessThanOrEqual(1);
       expect(item.affixes.filter(({ id }) => id === 'reinforced' || id === 'laminated').length).toBeLessThanOrEqual(1);
-      expect(item.affixes.some(({ modifier }) => modifier.kind === 'regeneration' || modifier.kind === 'on-hit')).toBe(false);
+      const ruleCount = item.affixes.filter(({ modifier }) => modifier.kind === 'rule').length;
+      expect(ruleCount).toBeLessThanOrEqual(1);
+      if (item.rarity === 'legendary') expect(ruleCount).toBe(1);
+      if (item.rarity !== 'epic' && item.rarity !== 'legendary') expect(ruleCount).toBe(0);
     }
     expect(encountered.size).toBe(RARITIES.length);
     expect(new Set(RARITIES.map(({ frameColor }) => frameColor)).size).toBe(RARITIES.length);

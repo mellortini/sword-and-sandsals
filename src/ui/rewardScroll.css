@@ -42,3 +42,6 @@
 }
 .reward__affixes { list-style: none; margin: 4px 0 0; padding: 0; font-size: 17px; font-weight: 700; color: #3f5a1c; }
 .reward__note { margin: 6px 0 0; font-size: 14px; font-style: italic; opacity: 0.75; }
+
+/* a rule on an Epic or Legendary piece (#356) */
+.reward__rule { margin: 4px 0 0; font-size: 16px; font-weight: 700; font-style: italic; color: #8a4a12; }

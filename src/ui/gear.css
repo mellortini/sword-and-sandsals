@@ -56,3 +56,6 @@
 .gear-set__on, .gear-set__next { display: block; margin-left: 10px; }
 .gear-set__on { color: #3f6a1c; font-weight: bold; }
 .gear-set__next { color: #8b7660; font-style: italic; }
+
+/* a rule on an Epic or Legendary piece (#356): its own line, in the bronze of the old rules */
+.gear-rule { display: block; margin-top: 2px; color: #8a4a12; font-style: italic; font-weight: bold; }

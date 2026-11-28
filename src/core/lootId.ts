@@ -8,7 +8,8 @@
  * An id without `|` is a plain (common) item, as every item was before.
  */
 import { findAffix } from '../data/affixes';
-import type { Affix } from '../data/affixes';
+import type { Affix, GearRule } from '../data/affixes';
+import type { StatusKind } from './status';
 import type { Attributes, FighterStats } from './types';
 
 export const RARITY_IDS = ['common', 'fine', 'rare', 'epic', 'legendary'] as const;
@@ -59,11 +60,20 @@ export function writeLootId(id: string, rarity: RarityId, affixes: readonly Roll
 export interface LootBonus {
   readonly attributes: Partial<Attributes>;
   readonly stats: Partial<FighterStats>;
+  /** health back at the start of each own turn (#356) */
+  readonly regeneration?: number;
+  /** statuses a landed blow may cause, chance in % (#356) */
+  readonly onHit?: readonly { readonly status: StatusKind; readonly chance: number }[];
+  /** the rules of Epic and Legendary pieces (#356) */
+  readonly rules?: readonly GearRule[];
 }
 
 export function lootBonus(ids: Iterable<string | undefined>): LootBonus | undefined {
   const attributes: Partial<Attributes> = {};
   const stats: Partial<FighterStats> = {};
+  let regeneration = 0;
+  const onHit: { status: StatusKind; chance: number }[] = [];
+  const rules: GearRule[] = [];
   let any = false;
   for (const id of ids) {
     for (const { affix, value } of readLootId(id).affixes) {
@@ -72,10 +82,12 @@ export function lootBonus(ids: Iterable<string | undefined>): LootBonus | undefi
       else if (m.kind === 'stat') stats[m.key] = (stats[m.key] ?? 0) + value;
       else if (m.kind === 'attack') stats.attackPower = (stats.attackPower ?? 0) + value;
       else if (m.kind === 'armour') stats.armour = (stats.armour ?? 0) + value;
-      // regeneration and on-hit statuses have no place in a bout yet: they come with the rules (step 6)
-      else continue;
+      else if (m.kind === 'regeneration') regeneration += value;
+      else if (m.kind === 'on-hit') onHit.push({ status: m.status, chance: value });
+      else if (m.kind === 'rule') { if (!rules.includes(m.key)) rules.push(m.key); } else continue;
       any = true;
     }
   }
-  return any ? { attributes, stats } : undefined;
+  if (!any) return undefined;
+  return { attributes, stats, ...(regeneration && { regeneration }), ...(onHit.length && { onHit }), ...(rules.length && { rules }) };
 }
