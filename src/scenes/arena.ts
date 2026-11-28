@@ -1,7 +1,7 @@
 import { Container, Sprite } from 'pixi.js';
 import type { AiProfile } from '../core/ai';
 import { createCombat, getAttackZoneOptions } from '../core/combat';
-import { passTime, storyOf } from '../core/story';
+import { passTime, setFlag, storyOf } from '../core/story';
 import { TECHNIQUE_RULES, learnedTechniques, parseTechniques } from '../core/techniques';
 import { TRIAL_RULE_TEXT, afterTrialBout, startTrial, trialStatus, winTrial } from '../core/trials';
 import type { Trial, TrialRun } from '../core/trials';
@@ -43,6 +43,14 @@ import { boutUrl } from '../ui/leagues';
 import { sceneAfter } from '../data/story';
 import type { StoryScene } from '../data/story';
 import { playStory } from '../ui/storyPlayer';
+import { championBout, crowdThumb, decideThumb, joinChance } from '../core/thumb';
+import { SCOUT_BONUS, hasIntel, intentText, rivalIntent, scoutReport, spendIntel } from '../core/intel';
+import { openThumb } from '../ui/thumb';
+import { FirstBoutCoach } from '../ui/tutorial';
+import { isFirstBout } from '../ui/rookieRules';
+import { showDungeon } from './dungeon';
+import { isKragmoorBout } from '../data/regions';
+import { SONG_FLAG, songScene } from '../core/song';
 import { openDialogue } from '../ui/dialogue';
 import { DIALOGUES } from '../data/dialogues';
 import type { NemesisMemory } from '../core/nemesis';
@@ -109,8 +117,13 @@ export async function showArena(
   context: SceneContext, fighters?: readonly [ArenaFighter, ArenaFighter], options: ArenaOptions = {},
 ): Promise<SceneUpdate> {
   const { world, params, ui, add, rigs } = context;
+  // a dungeon run (#308) is fought on its own floor: `?view=arena&dungeon=<id>`
+  if (!fighters && params.has('dungeon')) return (await showDungeon(context)) ?? (() => undefined);
   const askedArena = params.get('arena');
-  const themeId: ArenaId = options.arena ?? (isArenaId(askedArena) ? askedArena : 'pulpport');
+  // a Kragmoor league bout (#67) is fought in the Kragmoor arena
+  const themeId: ArenaId = options.arena ?? (isArenaId(askedArena) ? askedArena : isKragmoorBout(fighters?.[1].bout?.id) ? 'kraftmoor' : 'pulpport');
+  // and in its steady rain (soaked every turn), like a direct visit to that arena
+  const rain = themeId === 'kraftmoor';
   const arena = new Container();
   world.addChild(arena);
   // the painted stands come alive (#52): over the backdrop, under the fighters
@@ -184,8 +197,14 @@ export async function showArena(
     resolve?.(action);
   });
   arena.on('destroyed', () => menu.destroy());
+  // Magpie's lessons in a new gladiator's first bout (#76)
+  let coach: FirstBoutCoach | undefined;
   const playerPicker: ActionPicker = (state, options, slots) => new Promise((resolve) => {
-    choose = resolve;
+    coach?.show(options);
+    choose = (picked) => {
+      coach?.took(typeof picked === 'string' ? picked : 'action' in picked ? picked.action : undefined);
+      resolve(picked);
+    };
     // aimed attacks (#195): the zone chances of this turn and the opponent's armour per zone
     const zones = (['quick', 'normal', 'power'] as const).flatMap((a) => getAttackZoneOptions(state, a));
     menu.open(options, slots, { zones, armour: state.fighters.enemy.armourByZone }, state.fighters.player.net === true,
@@ -207,6 +226,10 @@ export async function showArena(
   leaveFightOnEscape(() => fighting);
   void (async () => {
     for (;;) {
+      // a scout's report on this league rival (#306): +5% to hit, the rival known, its first move shown
+      // a direct visit may ask for it: `&intel`
+      const scouted = career ? !!(enemy.bout && hasIntel(career)) : params.has('intel');
+      const rivalProfile: AiProfile = enemy.bout?.profile ?? enemy.profile ?? profile;
       const start = createCombat(seed,
         {
           name: player.name, attributes: career?.attributes ?? player.attributes,
@@ -222,24 +245,39 @@ export async function showArena(
           // a trial's rules (#296); with no healing the run's bouts carry the health left
           ...(trial && { trialRules: trial.rules }),
           ...(trialRun?.health !== undefined && { health: trialRun.health }),
+          ...(scouted && { intel: true }),
+          ...(rain && { rain: true }),
         },
         {
           name: enemy.name, attributes: enemy.attributes, level: enemy.level, equipment: enemy.equipment ?? devLoadout(enemy.look, 'eweapon'),
           techniques: enemy.techniques ?? (career ? [] : parseTechniques(params.get('etechniques'))),
+          ...(rain && { rain: true }),
         });
       presenter.reset(start);
+      if (scouted) {
+        const report = scoutReport(start.fighters.enemy, rivalProfile);
+        showNotice('Scouted', `${enemy.name} ${report.style}`, `Fights with ${report.weapon}; weakest at the ${report.weakness}. Your blows land ${SCOUT_BONUS}% more often.`);
+        if (!enemy.nemesis) hud.setIntent(`Means: ${intentText(rivalIntent(start, rivalProfile, seed ^ 0x85ebca6b))}`);
+      }
       if (trial && trialRun) {
         const rules = trial.rules.map((r) => TRIAL_RULE_TEXT[r].name).join(' · ');
         showNotice(`Trial of ${master!.name}`, trial.bouts > 1 ? `Bout ${trialRun.won + 1} of ${trial.bouts}` : rules, trial.rules.map((r) => TRIAL_RULE_TEXT[r].text).join(' '));
       }
       menu.setVisible(true);
       fighting = true;
+      if (career && isFirstBout(career)) coach = new FirstBoutCoach();
       const outcome = await runFight(start, {
-        pickers: { player: playerPicker, enemy: enemy.nemesis ? nemesisPicker(enemy.nemesis, seed ^ 0x85ebca6b) : aiPicker(enemy.bout?.profile ?? enemy.profile ?? profile, seed ^ 0x85ebca6b) },
+        pickers: { player: playerPicker, enemy: enemy.nemesis ? nemesisPicker(enemy.nemesis, seed ^ 0x85ebca6b) : aiPicker(rivalProfile, seed ^ 0x85ebca6b) },
         present: (events, after) => presenter.present(events, after),
-        pause: (next: FighterSide) => (next === 'enemy' ? pause(ENEMY_PAUSE) : Promise.resolve()),
+        pause: (next: FighterSide) => {
+          // the rival's intent holds for its first turn only (#306)
+          if (next === 'player') hud.setIntent(null);
+          return next === 'enemy' ? pause(ENEMY_PAUSE) : Promise.resolve();
+        },
       });
       fighting = false;
+      coach?.end();
+      coach = undefined;
       menu.close();
       menu.setVisible(false);
       // let the death and victory poses land before the result covers them
@@ -261,7 +299,8 @@ export async function showArena(
       if (career) {
         // health after the bout and the potions left (#191) go to the save with the XP
         // and a bout takes a day of the story calendar (#291)
-        const afterSand = settleTempleCombat(career, outcome.state.fighters.player);
+        // the scout's report is spent on this bout (#306)
+        const afterSand = { ...settleTempleCombat(career, outcome.state.fighters.player), ...(scouted && { story: spendIntel(storyOf(career)) }) };
         // a defeat leaves half health (#45), so the next bout can always be fought
         const settled = passTime(outcome.state.winner === 'enemy' ? recoverFromDefeat(afterSand) : afterSand, 'fight');
         // achievements (#203): the bout first, then the level it ended on; the result screen keeps working on `after`
@@ -299,6 +338,21 @@ export async function showArena(
         showAchievements([...fought.unlocked, ...leveled.unlocked]);
         // the bar still shows the XP if saving fails; the next fight starts from it again
         await saveGame(career).catch(() => undefined);
+        // a champion beaten for the first time kneels: the crowd shows its thumb, the hero spares or finishes (#304)
+        const champion = leagueWon !== feud.character ? championBout(enemy.bout?.id) : undefined;
+        if (champion) {
+          const fame = storyOf(career).reputation.fame;
+          const thumb = crowdThumb(fame, outcome.state.fighters.player.crowd.favour, Math.random());
+          const choice = await openThumb(champion.bout.name, thumb, joinChance(career, champion.bout, thumb));
+          const decided = decideThumb(career, champion.bout.id, choice, thumb, Math.random(),
+            { id: fightId, seed, state: outcome.state, events: outcome.events });
+          if (decided) {
+            career = decided.character;
+            progress = { ...progress, after: career };
+            showNotice('The thumb', decided.notice.title, decided.notice.text);
+            await saveGame(career).catch(() => undefined);
+          }
+        }
       }
       if (trialWon) showNotice(`Trial of ${master!.name}`, `Technique learned: ${TECHNIQUE_RULES[trial!.technique].name}`, master!.trial);
       if (story) {
@@ -308,6 +362,16 @@ export async function showArena(
         if (talk && career) {
           career = await openDialogue(career, talk, saveGame);
           if (progress) progress = { ...progress, after: career };
+        }
+        // after act 1's last scene Fabian sings what the hero did (#312), once
+        if (story.after === 'legend-champion' && career && storyOf(career).flags[SONG_FLAG] !== true) {
+          music.stop();
+          const lute = startMusic('ballad');
+          await playStory(songScene(career));
+          lute.stop();
+          career = { ...career, story: setFlag(storyOf(career), SONG_FLAG) };
+          if (progress) progress = { ...progress, after: career };
+          await saveGame(career).catch(() => undefined);
         }
         story = undefined;
       }

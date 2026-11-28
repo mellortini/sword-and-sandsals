@@ -52,6 +52,10 @@ export interface FighterSetup {
   techniques?: readonly TechniqueId[];
   /** the special rules of a Master's trial this fighter takes (#296, `core/trials.ts`) */
   trialRules?: readonly TrialRule[];
+  /** a scout watched this opponent (#306): blows land `SCOUT_BONUS` points more often */
+  intel?: boolean;
+  /** fights in steady rain (#67, Kragmoor): soaked again at the start of each turn, unless resistant */
+  rain?: boolean;
   skills?: readonly SkillId[];
   position?: number;
 }
@@ -112,6 +116,10 @@ export interface Fighter {
   veiled?: boolean;
   /** a Master's trial taken in this bout (#296): its rules bind this fighter (a sandstorm blows on both) */
   trialRules?: readonly TrialRule[];
+  /** percentage points the fighter's blows gain from scouting the opponent (#306) */
+  intel?: number;
+  /** in steady rain (#67): soaked again at the start of each turn */
+  rain?: boolean;
   crowd: CrowdStanding;
   statuses: readonly StatusEffect[];
   statusResistances: StatusResistances;

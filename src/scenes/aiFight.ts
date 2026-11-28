@@ -1,5 +1,16 @@
 import { Container, Sprite } from 'pixi.js';
+import { chooseAction } from '../core/ai';
 import type { AiProfile } from '../core/ai';
+import { saveGame } from '../core/save';
+import type { SavedCharacter } from '../core/save';
+import { ORDER_PROFILE, boutResult, naturalOrder, settleWardBout, startWardBout, wardOpponent, wardYields } from '../core/wardFights';
+import type { WardOpponent, WardOrder } from '../core/wardFights';
+import { wardsOf } from '../core/wards';
+import type { Ward } from '../core/wards';
+import { showNotice } from '../ui/achievementToast';
+import '../ui/wardOrders.css';
+import { loadSavedGladiator } from './savedGladiator';
+import type { ActionPicker } from './turnLoop';
 import { createCombat } from '../core/combat';
 import type { FighterSide } from '../core/types';
 import { summarizeFight } from '../ui/fightSummary';
@@ -31,6 +42,8 @@ const profileParam = (v: string | null): AiProfile | undefined => (v === 'aggres
  * `?view=aifight[&tier=N][&seed=S][&player=aggressor|defender][&enemy=…]`: both gladiators are driven by the enemy AI (#6)
  * through the fight loop, animated by CombatPresenter with the HUD; the result screen follows.
  * Fight again → a rematch with new seeds; Leave → title. The arena turn loop (#12) swaps the player's AI for the action bar (#147).
+ * `&ward=<id>` watches a ward of the saved ludus (#303) against a league fighter of its level, with one order at a time:
+ * Press, Hold back or Yield (keys P, H, Y). The result goes to the save like an automatic bout; then the town.
  */
 export async function showAiFight(context: SceneContext): Promise<SceneUpdate> {
   const { world, params, ui, add, rigs } = context;
@@ -41,7 +54,20 @@ export async function showAiFight(context: SceneContext): Promise<SceneUpdate> {
 
   const tp = params.get('tier');
   const tier = tp ? Math.min(10, Math.max(1, +tp)) : undefined;
-  const fighters = {
+  let seed = params.has('seed') ? Math.floor(+params.get('seed')!) : Math.floor(Math.random() * 1e9);
+  // a ward of the saved ludus, watched (#303)
+  let career: SavedCharacter | null = null;
+  let ward: Ward | undefined;
+  let foe: WardOpponent | undefined;
+  if (params.has('ward')) {
+    career = await loadSavedGladiator();
+    ward = career ? wardsOf(career).find((w) => w.id === params.get('ward')) : undefined;
+    foe = ward && wardOpponent(seed >>> 0, ward);
+  }
+  const fighters = ward && foe ? {
+    player: { name: ward.name, look: ward.look },
+    enemy: { name: foe.ward.name, look: foe.ward.look },
+  } : {
     player: { name: 'Crixus', look: randomLook(tier) },
     enemy: { name: 'Varro the Scarred', look: randomLook(tier) },
   };
@@ -84,26 +110,85 @@ export async function showAiFight(context: SceneContext): Promise<SceneUpdate> {
   ui.innerHTML = '<a href="?view=title">title</a> · <a href="?view=aifight&player=aggressor&enemy=defender">aggressor vs defender</a> · '
     + '<a href="?view=aifight&player=aggressor&enemy=aggressor">aggressors</a> · <a href="?view=aifight&player=defender&enemy=defender">defenders</a>';
 
+  // the one order a watched ward takes (#303): Press, Hold back, Yield
+  let order: WardOrder = ward ? naturalOrder(ward) : 'press';
+  let yielded = false;
+  const stop = new AbortController();
+  const ORDERS: readonly (readonly [WardOrder, string, string])[] = [['press', 'Press', 'P'], ['hold', 'Hold back', 'H'], ['yield', 'Yield', 'Y']];
+  const showOrders = () => {
+    const buttons = ORDERS.map(([id, label, key]) =>
+      `<button type="button" data-order="${id}" aria-pressed="${order === id}" title="Key ${key}">${label}</button>`).join(' ');
+    ui.innerHTML = `<span class="ward-orders" role="group" aria-label="Orders to ${ward!.name.replace(/[<>&"]/g, '')}">${buttons}</span>`;
+  };
+  const give = (next: WardOrder) => {
+    if (yielded) return;
+    order = next;
+    showOrders();
+  };
+  if (ward) {
+    showOrders();
+    ui.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-order]');
+      if (b) give(b.dataset.order as WardOrder);
+    });
+    const keys = new AbortController();
+    arena.on('destroyed', () => keys.abort());
+    const KEY_ORDER: Readonly<Record<string, WardOrder>> = { p: 'press', h: 'hold', y: 'yield' };
+    window.addEventListener('keydown', (e) => {
+      const next = KEY_ORDER[e.key.toLowerCase()];
+      if (next) give(next);
+    }, { signal: keys.signal });
+  }
+  /** the ward's AI follows the order; Yield, or a coward's nerve, ends the bout before its next action */
+  const wardPicker = (seedAi: number): ActionPicker => {
+    let rng = seedAi >>> 0;
+    return async (state) => {
+      if (ward && wardYields(state, ward, order)) {
+        yielded = true;
+        stop.abort();
+        return 'rest';
+      }
+      const decision = chooseAction(state, ORDER_PROFILE[order === 'yield' ? 'hold' : order], rng);
+      rng = decision.rngState;
+      return decision.action;
+    };
+  };
+
   const pause = (sec: number) => new Promise<void>((r) => setTimeout(r, sec * 1000));
-  let seed = params.has('seed') ? Math.floor(+params.get('seed')!) : Math.floor(Math.random() * 1e9);
   // Escape asks before leaving, but only while a bout runs: the result screen has its own Escape (Leave)
   let fighting = false;
   leaveFightOnEscape(() => fighting);
   void (async () => {
     for (;;) {
-      const start = createCombat(seed,
+      const start = ward && foe ? startWardBout(seed >>> 0, ward, foe) : createCombat(seed,
         { name: fighters.player.name, equipment: loadoutFromLook(fighters.player.look) },
         { name: fighters.enemy.name, equipment: loadoutFromLook(fighters.enemy.look) });
       presenter.reset(start);
       fighting = true;
       const outcome = await runFight(start, {
-        pickers: { player: aiPicker(profiles.player, seed ^ 0x9e3779b9), enemy: aiPicker(profiles.enemy, seed ^ 0x85ebca6b) },
+        pickers: {
+          player: ward ? wardPicker(seed ^ 0x9e3779b9) : aiPicker(profiles.player, seed ^ 0x9e3779b9),
+          enemy: aiPicker(foe?.profile ?? profiles.enemy, seed ^ 0x85ebca6b),
+        },
         present: (events, after) => presenter.present(events, after),
         pause: () => pause(TURN_PAUSE),
+        signal: stop.signal,
       });
       fighting = false;
       // let the death and victory poses land before the result covers them
       await pause(1.2);
+      if (ward && foe && career) {
+        // the watched bout goes to the save like an automatic one (#303)
+        const settled = settleWardBout(career, boutResult(ward, foe, outcome.state, yielded), Math.random());
+        await saveGame(settled.character).catch(() => undefined);
+        const o = settled.outcome;
+        const title = o.won ? `${o.name} wins · +${o.purse} gold on Ledger Day` : o.yielded ? `${o.name} yields` : `${o.name} is beaten`;
+        const notes = [o.wound && `A ${o.wound} wound.`, o.died && `${o.name} will not fight again.`, o.entry && `Book of Duels: ${o.entry}.`];
+        showNotice('Ludus', title, notes.filter(Boolean).join(' ') || `Against ${o.opponent}.`);
+        await openFightResult(context, { ...fighters, summary: summarizeFight(outcome.events) });
+        location.search = '?view=town';
+        return;
+      }
       const choice = await openFightResult(context, { ...fighters, summary: summarizeFight(outcome.events) });
       if (choice === 'leave') {
         location.search = '?view=title';

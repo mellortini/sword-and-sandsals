@@ -1769,3 +1769,107 @@ Pomiar i strojenie sprzętu z afiksami (wyniki: `docs/BALANS.md` → „Sprzęt 
 - Nowe `tools/gearBalance.ts` + `src/core/gearBalance.test.ts` (w CI tylko mały przebieg; pełny: `GEAR_PAIRS=200 GEAR_KITS=8`). Atrybuty jak w grze (5 pkt/poziom), nie jak w `tools/balance.ts`.
 - ⚠️ Wartości: `affixScale` 1/1/1/1/2/2/2/2/3/3 (było do ×4); Jagged/Tempered/Reinforced/Laminated od +1/+2, rosną o 1 na stopień; regeneracja z afiksu +1; on-hit 15%; Thirsty Edge 10%; Iron Skin = połowa pierwszego ciosu; Beggar's Rags tłum +10; Padded Linen regeneruje tylko poniżej połowy HP; Champion's Bronze +6%.
 - Wniosek: pojedynczy Fine ≈ ¼ poziomu, Rare ≈ ½, Epic/Legendary ≈ 1; komplet Fine ≈ 2–3 poziomy. ❓ Przeciwnicy nie mają afiksów — do decyzji, czy dać im łup w wyższych ligach.
+
+### 2026-11-29 00:10 · Claude Code (goloburda05-hue) · #303 / 303-ward-fights
+
+Walki podopiecznych: `src/core/wardFights.ts`.
+- **Auto**: `settleSchool(character, seed)` rozlicza każdy dzień od `ludus.lastDay` do `story.day`: wypoczęci (zmęczenie < 50, bez ciężkiej rany) walczą raz (`autoWardBout`, AI vs AI, rywal z ligi o poziom wyżej), reszta odpoczywa (−10 zmęczenia). Sakiewka wygranej (55% `victoryGold`) czeka w `ludus.weekWinnings` na Ledger Day; w Ledger Day `wardWeek`, odejścia (lojalność < 10) i `ledgerDay`. Miasto wywołuje to przy wejściu i pokazuje raport wieczorny (`schoolReport` → `showNotice('Ludus', …)`).
+- **Oglądaj**: `?view=aifight&ward=<id>` — rozkazy Press / Hold back / Yield (P, H, Y) zmieniają profil AI w trakcie; Yield (i Coward poniżej 25% HP) kończy walkę bez rany. Wynik idzie do zapisu, potem miasto.
+- **Ironman / bezpieczny ludus**: `LudusState.ironman` (`setIronman`); domyślnie bezpiecznie. W Ironman pokonany do zera może zginąć (10%, Kaplica zmniejsza). ❓ #302: przełącznik na ekranie ludusu.
+- ⚠️ Księga: `DuelBookState.school?` — pierwsza wygrana podopiecznego na każdej randze (Bronze…Legend) = wpis szkoły (`by: 'school'`, +1). **Progi (próby Mistrzów, Wielki Turniej) liczą tylko wpisy gracza** (`playerBookValue`; `bookOpens`, Hask, ekran Księgi). Ogólna wartość Księgi dalej liczy wszystko.
+- ⚠️ `LudusState`: nowe opcjonalne `lastDay`, `weekWinnings`, `ironman`.
+- Balans (`docs/BALANS.md` → „Walki podopiecznych”): ~3 walki na podopiecznego tygodniowo, szkoła daje 29% przychodu na poz. 15 i 40% na 22 — w celu SCENARIUSZA.
+
+### 2026-11-29 00:40 · Claude Code (goloburda05-hue) · #304 / 304-crowd-thumb
+
+Kciuk tłumu po pierwszej wygranej z championem: `src/core/thumb.ts`, okno `src/ui/thumb.ts` (wygląd dialogu, klawisze 1 / 2), wywołanie w `scenes/arena.ts` zaraz po zapisie walki (przed sceną fabuły).
+- Tłum chce litości z szansą `50 + Sława/2 + (przychylność − 50)/2` (10–90%). Zgodnie z tłumem +3 Sławy, wbrew −5.
+- **Oszczędź**: test Charm (trudność 5 + poziom/4, +2 Charm gdy kciuk w górę). Sukces → champion na **liście rekrutów** (`SavedCharacter.spared?`, max 12), do ludusu za darmo przez `recruitSpared` (gdy Koszary mają miejsce). Porażka → wraca jako nemezis (`rememberNemesis(..., spared = true)`, id `champion-<bout>`). Flaga `spared.<bout>`, Or +2.
+- **Dobij**: flaga `finished.<bout>`, Fa +2 / Or −2; Quintus wg scenariusza Fa +10 / Or −10. Quintus oszczędzony = rekrut fabularny `quintus` (trener).
+- ❓ #302 (ekran ludusu): pokażcie `character.spared` jako listę „czekają na miejsce” z przyciskiem `recruitSpared`.
+
+### 2026-11-29 01:20 · Claude Code (goloburda05-hue) · #305 / 305-map-table
+
+Stół map: `src/core/missions.ts`, dane `src/data/missions.ts` (8 misji aktu 1: zwiad, dzik, eskorta lorda Hale’a, werbunek, przemyt dla Mirry, sabotaż Ludus Lach, odbicie z klatki Mother Vesk, trop Szarej Ręki), ekran `src/ui/warTable.ts` (+ `warTable.css`).
+- `missionChance(mission, wards)` — czysta funkcja, 5–95%: najsilniejszy podopieczny w pełni, kolejni po połowie (umiejętności misji + poziom/2 − rany − zmęczenie/25), 50% przy trudności, ±4 pkt za punkt, cecha misji dodaje (Sharp-eyed do zwiadu, Showman do werbunku).
+- `sendMission` pilnuje poziomu Stołu map (#300: 1/2/3 misje naraz), wymagań (flagi fabuły) i tego, kto jest w domu. ⚠️ Zapis: `SavedCharacter.missions?` (max 3). Podopieczni na misji nie walczą (`settleSchool` pomija ich do dnia powrotu).
+- `returnMissions`: rzut przeciw szansie z chwili wysłania, nagroda/koszt (efekty dialogów #292), rany, rekrut na listę `spared` (werbunek, odbicie), +50 do długu przy nieudanym odbiciu; karta zdarzenia jako jednowęzłowy dialog. Miasto przy wejściu: najpierw dni szkoły, potem powroty misji (raport + karty po kolei).
+- Flagi dla innych zadań: `intel.next` (zwiad — ❓ #306 Wywiad: zużyjcie przy następnej walce ligowej), `hale.escorted` / `hale.sponsor`, `lach.sabotaged`, `lach.spy-suspected`, `vesk.angered`, `greyhand.trail` = 1.
+- ❓ #302: wejście do Stołu map z ekranu ludusu (`openWarTable(character, saveGame)`); na razie `?view=town&wartable`.
+
+### 2026-11-29 01:50 · Claude Code (goloburda05-hue) · #306 / 306-scouting-intel
+
+Wywiad po zwiadzie: `src/core/intel.ts`.
+- Udany zwiad (#305) ustawia `intel.next`; następna **walka ligowa** gracza go zużywa (`spendIntel` przy zapisie po walce).
+- ⚠️ Kontrakt core: `FighterSetup.intel?: boolean` → `Fighter.intel` = `SCOUT_BONUS` (5) pkt trafienia dla wszystkich ciosów gracza (także celowanych); procent na przyciskach pokazuje to od razu (po przejściu przez ochronę przed pudłami, więc na przycisku +4…+7).
+- Przed walką notka „Scouted”: styl rywala, broń, najsłabiej opancerzona strefa (`scoutReport`). W 1. turze HUD pokazuje karteczkę nad panelem rywala „Means: a heavy blow” (`CombatHud.setIntent`, przewidywanie z tym samym ziarnem co jego AI — `rivalIntent`); znika po jego pierwszym ruchu.
+- Księga: nowe wyzwanie „Known in Advance” (wygrana po zwiadzie, +2, świadek Stub); `DuelBout.scouted`.
+- Dev: `?view=arena&intel`.
+
+### 2026-11-29 02:20 · Claude Code (goloburda05-hue) · #307 / 307-core-dungeon
+
+Lochy (czysta logika): `src/core/dungeon.ts`, dane `src/data/dungeons.ts` (Port Sewers, Flooded Mines — próba Branna, Tombs Under the Dune, Crypts Under the Arena, Tomb of the First Step — bez technik, The Pits — rosną po każdym przejściu).
+- `generateDungeon(seed, id)`: rzędy od walki przy wejściu, przez 1–3 pokoje w rzędzie (walka, elita, pułapka, skrzynia, kapliczka, wydarzenie, Old Mikołaj, skarb), kapliczka przed bossem, boss; 8–14 pokoi, każdy osiągalny, ten sam seed = ta sama mapa.
+- Przebieg `DungeonRun`: `startRun` → `nextRooms` / `enterRoom` → pokój: `roomFoe` (z `generateEnemy`, elita i boss silniejsi) + `afterRoomFight(run, 'hero' | wardId, won, hpLeft)`, `springTrap` (test atrybutu %), `openChest`, `restAtShrine`, `roomEvent`, `mikolaj` (prezent raz na wyprawę + mikstura za 15 złota z łupu). HP przechodzi między pokojami.
+- Drużyna: do 2 podopiecznych; przed walką wychodzi jeden, reszta daje aurę (`partyAura` = +1 Guard na osobę). Pokonany podopieczny wypada z wyprawy, bohater idzie dalej.
+- `leaveRun` = cały łup; przegrana (`loseRun`) = połowa złota i mikstur, bez nagrody bossa. `settleRun` wnosi łup, mija 1–2 dni, przegrany bohater wraca do 50% HP (jak po przegranej walce), zapamiętuje przejście (`dungeon.<id>.cleared`), a Zalane Kopalnie z rudą (`brann.ore`) zaliczają próbę Branna (#296), jeśli Księga ją otworzyła.
+- ❓ #308 (scena lochu): `noTechniques` → walka z `techniques: []`; otoczenie (`surroundings`: water → `soaked`, wind / dark) do ustalenia w scenie; aura → `attributes.guard + partyAura(run, fighter)`.
+
+### 2026-11-29 03:00 · Claude Code (goloburda05-hue) · #308 / 308-dungeon-scene
+
+Scena lochu: `src/scenes/dungeon.ts`, panele `src/ui/dungeonMap.ts` (+ `dungeonMap.css`).
+- Wejście: `?view=arena&dungeon=<id>` — widok `arena` oddaje scenę lochowi (żeby nie ruszać `main.ts`). ❓ Kto rusza `main.ts` przy okazji: można dodać osobny `?view=dungeon`.
+- Przebieg: wybór do 2 podopiecznych → mapa (rzędy od wejścia na dole do bossa na górze; pokoje przed tobą podświetlone, HP, łup, drużyna) → pokój: walka na ciemnym tle bez tłumu (bohater pasek akcji, podopieczny walczy sam swoim AI; kto wychodzi — okienko; aura +1 Guard), pułapka, skrzynia, kapliczka, wydarzenie, Old Mikołaj (prezent + zakup) → wyjście z łupem albo upadek (połowa) → ekran łupu → miasto. Woda moczy (`soaked`) na starcie walki, grobowiec Pierwszego Kroku bez technik.
+- Opuszczenie strony w trakcie = porzucenie wyprawy (nic się nie zapisuje).
+- Tło to na razie rysowane sklepienie z pochodniami (Graphics) — ❓ obrazki lochów (area:art) mogą je podmienić w `dungeonBackdrop`.
+- Sprawdzone w przeglądarce na tymczasowej postaci (usunięta): Port Sewers od wejścia do bossa (20 → 207 złota, mikstura, +1 dzień, `dungeon.port-sewers.cleared`), mapa i walka bohatera w Flooded Mines.
+- Wejścia do lochów z gry (budynek / mapa regionu) jeszcze nie ma.
+
+### 2026-11-29 03:40 · Claude Code (goloburda05-hue) · #302 / 302-ludus-screen
+
+Ekran ludusu: `src/ui/ludus.ts` (+ `ludus.css`), wpis `ludus` w `BUILDINGS` (`src/ui/town.ts`) i przycisk „Ludus” na pasku miasta (`src/scenes/town.ts`), widoczny po upadku `silver-champion`.
+- Podopieczni narysowani w swoim ekwipunku (kukły przez `lookPreview`), cechy, lojalność / morale / zmęczenie, rany, „Watch a bout” (→ `?view=aifight&ward=<id>`).
+- 7 pomieszczeń z poziomem, wartością i „Raise · N gold” (`upgradeRoom`). Rekruci: lista oszczędzonych championów i rekrutów z misji („Take in”, za darmo) + targ dnia (`marketOffers`). Stół map otwiera się nad ludusem. Przełącznik Ironman / bezpieczny ludus.
+- Siedem imion na ścianie placu (`YARD_WALL`).
+- Render budynku i scena placu wydzielone do #367 (area:art).
+
+### 2026-11-29 04:10 · Claude Code (goloburda05-hue) · #312 / 312-fabian-song
+
+Pieśń Fabiana: zwrotki `src/data/song.ts` (7 zwrotek aktu 1, w każdej pula wariantów z warunkiem), wybór `src/core/song.ts` (`songContext`, `composeSong`, `songScene`).
+- Zależy od: startu z prologu (`prologue.start` = sword / hammer / dream — ❓ #297: ustawcie tę flagę przy wyborze D1), broni w ręku, oszczędzonych / dobitych championów (#304), kontraktu Corvina, ognia Mirry, Feint Step od Haska, Sławy. Zaczyna się prześmiewczo (koza), kończy balladą zależnie od Sławy.
+- Gra się raz, po ostatniej scenie aktu 1 (po championie Legend), w odtwarzaczu scen z napisami; muzyka: nowy motyw `ballad` w `audio/music.ts` (a-moll pentatonika, 63 BPM, bez bębna). Flaga `song.act1`.
+
+### 2026-11-29 04:40 · Claude Code (goloburda05-hue) · #370 / 370-full-ladder
+
+⚠️ Błąd znaleziony przy #67: drabinka (`LEAGUES` w `src/ui/leagueRules.ts`) miała zawodników tylko w Bronze (z #211), więc w normalnej grze nie dało się wyjść poza Bronze — ludus, podopieczni, misje, kciuk, Corvin, Mirra i pieśń były nieosiągalne. Teraz wszystkie pięć lig bierze zawodników z `PULPPORT_LEAGUES`; kolejna liga otwiera się po championie poprzedniej. Testy drabinki poprawione. Sprawdzone w przeglądarce: po Bronze Silver otwarta, „Fight Aelia” prowadzi do `?view=prefight&bout=silver-bell`.
+- Mateusz: balans lig powyżej Bronze nie był dotąd grany w całości — warto przejść Silver/Gold z botem jak w #45.
+- Zauważone, poza zakresem: nazwy broni nadal papierowe („Layered Card Sword”, „Pressed Pulp” w `data/weapons.ts`) — osobne zadanie.
+
+### 2026-11-29 04:55 · Claude Code (goloburda05-hue) · #372 / 372-weapon-names
+
+Stopnie broni bez papieru (`data/weapons.ts`): Pressed Pulp → **Rough Iron**, Layered Card → **Hammered Bronze**, Riveted Card → **Riveted Bronze**, Bronze Foil → **Tempered Bronze**, Iron Laminate → **Forged Iron**, Woven Steel → **Pattern Steel** (Scrapwood, Legion Plate, Champion, Gilded Legend bez zmian). Bestie (`data/beasts.ts`, ❓ #60): Paper Lion → **Menagerie Lion**, Cardboard Bear → **Menagerie Bear**. Identyfikatory bez zmian; dwa testy z nazwą miecza poprawione.
+
+### 2026-11-29 05:30 · Claude Code (goloburda05-hue) · #67 / 67-kragmoor
+
+Region 2 Kragmoor jako szósta „liga” na drabince:
+- `src/data/regions.ts`: `KRAGMOOR_LADDER` (zawodnicy `KRAFTMOOR_OPPONENTS` w ciężkich zbrojach, champion Severus of the Forge z nagrodą „The Foreman’s Maul”), `isKragmoorBout`. Nazwy bez papieru (Octavia Coldiron, Nona Nine-Rivets, Severus of the Forge). Identyfikatory (`kraftmoor-*`) bez zmian.
+- `src/ui/leagueRules.ts`: `LEAGUES` ma szóstą pozycję `kragmoor` (otwiera się po championie Legend, jak `REGIONS.kraftmoor.unlockAfterBout`); `LeagueInfo.id` = `League | 'kragmoor'`. Medal „N” w kolorze mokrego żelaza (`leagueMedal.ts`), baner na `left: 1096px` (`leagues.css`). Nagroda championa w `weaponLookup.ts` i `rewardRules.ts`.
+- ⚠️ Core: `FighterSetup.rain?` / `Fighter.rain?` — walka zaczyna się przemoczona i `soaked` wraca na początku każdej tury (−pancerz, −ruch); odporni (np. cecha Northerner) bez zmian. Arena: walka z Kragmoor → motyw areny `kraftmoor` i deszcz dla obu stron.
+- Nie zrobione z opisu: sklepy północy (osobny ekran / hub regionu) i podróż do regionu — teraz region to drabinka w tym samym mieście. ❓ #313 (fabuła aktu 2) może dodać hub Kragmoor.
+
+### 2026-11-29 06:00 · Claude Code (goloburda05-hue) · #311 / 311-cameos
+
+Easter eggi twórców: dane `src/data/cameos.ts` (tylko imiona i przezwiska) i podpięcia tam, gdzie ekrany już są:
+- **Hall of Fame**: pierwsza tablica „The First Step” na górze (`ui/trophies.ts` + `trophies.css`) z napisem z cokołu pomnika na forum.
+- **Tawerna**: plotka-toast „To Mat!” od początku (`core/quests.ts`; test liczby plotek poprawiony 3 → 4).
+- **Łukasz the Herald**: przed walką ligową notka „In the left corner… <imię>!” — przekręca imię, dopóki Sława < 40 (`heraldName`, `scenes/preFight.ts`).
+- **Ludus**: Magpie pod siedmioma imionami („Best class I ever had. Worst cooks.”), Gruby w kuchni, gdy dołączy.
+- Już wcześniej: Adi (zakłady), Fabian (pieśń, #312), Old Mikołaj (lochy, #308). Bartek czeka na ekran podróży (#68).
+- Pomnik jako miejsce w mieście (sprite) → #375 (area:art).
+
+### 2026-11-29 06:40 · Claude Code (goloburda05-hue) · #76 / 76-first-fight-tutorial
+
+Samouczek pierwszej walki: zasady `src/ui/tutorialRules.ts` (4 lekcje: podejdź, uderz, zablokuj, odpocznij; co podświetlić teraz, kiedy lekcja zaliczona), ekran `src/ui/tutorial.ts` (+ `tutorial.css`).
+- Magpie mówi na karteczce na piasku między panelami HUD (nie zasłania paska akcji), właściwy przycisk pulsuje (`.action-card--coached`); gdy cios jeszcze nie sięga — świeci „Forward”. Lekcja zalicza się tylko akcją z lekcji, inne ruchy są wolne. „Got it” pomija resztę. Po czterech: „Finish him…”.
+- Włącza się w arenie, gdy `isFirstBout(career)` (pierwsza walka nowego gladiatora, z rookie). Gracz wybiera akcje jak zwykle — samouczek tylko podpowiada.
+- Sprawdzone w przeglądarce na nowej tymczasowej postaci (usunięta): cała walka po podświetleniach, wszystkie 4 lekcje.

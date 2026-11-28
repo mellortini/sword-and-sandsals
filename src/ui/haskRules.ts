@@ -5,7 +5,7 @@
  *   until then the book's value against the threshold (`closed`);
  * - the trial won: he tells the truth about the Order once (`truth`, `oldHaskTruth.ts`), then only drinks (`done`).
  */
-import { bookEntries, bookValue, BOOK_THRESHOLDS } from '../core/duelBook';
+import { bookEntries, playerBookValue, BOOK_THRESHOLDS } from '../core/duelBook';
 import type { SavedCharacter } from '../core/save';
 import { flagOf, storyOf } from '../core/story';
 import { trialStatus } from '../core/trials';
@@ -33,7 +33,7 @@ export function haskCorner(character: SavedCharacter): HaskCorner {
   if (offer === undefined || status === 'dead') return { kind: 'talk' };
   if (status === 'closed') {
     const need = BOOK_THRESHOLDS.find((t) => t.id === trial.gate)!.value;
-    return { kind: 'closed', value: bookValue(bookEntries(character)), need };
+    return { kind: 'closed', value: playerBookValue(bookEntries(character)), need };
   }
   return { kind: 'ready', shown: offer === 'shown' };
 }

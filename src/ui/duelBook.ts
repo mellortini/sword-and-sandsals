@@ -1,4 +1,4 @@
-import { BOOK_FULL, BOOK_THRESHOLDS, bookEntries, bookValue } from '../core/duelBook';
+import { BOOK_FULL, BOOK_THRESHOLDS, bookEntries, bookValue, playerBookValue } from '../core/duelBook';
 import type { SavedCharacter } from '../core/save';
 import { DUEL_CHALLENGES } from '../data/duelChallenges';
 import { openTrophies } from './trophies';
@@ -14,6 +14,8 @@ import './duelBook.css';
 export function openDuelBook(character: SavedCharacter): Promise<SavedCharacter> {
   const entries = bookEntries(character);
   const value = bookValue(entries);
+  // the Masters' trials and the Grand Tournament count the hero's own entries, not the school's (#303)
+  const own = playerBookValue(entries);
   const signed = new Set(entries.map((e) => e.id));
   const open = DUEL_CHALLENGES.filter((c) => !signed.has(`challenge.${c.id}`));
   const backdrop = document.createElement('div');
@@ -38,8 +40,8 @@ export function openDuelBook(character: SavedCharacter): Promise<SavedCharacter>
         </section>
         <section class="duel-book__page" aria-label="Open challenges" tabindex="0">
           <h4>What the book opens</h4>
-          <ul class="duel-book__gates">${BOOK_THRESHOLDS.map((t) => `<li class="${value >= t.value ? 'is-open' : ''}">
-            <span>${escapeHtml(t.name)}</span><b>${value >= t.value ? 'open' : t.value}</b></li>`).join('')}</ul>
+          <ul class="duel-book__gates">${BOOK_THRESHOLDS.map((t) => `<li class="${own >= t.value ? 'is-open' : ''}">
+            <span>${escapeHtml(t.name)}</span><b>${own >= t.value ? 'open' : t.value}</b></li>`).join('')}</ul>
           <h4>Challenges not yet met</h4>
           <ul class="duel-book__open">${open.map((c) => `<li>
             <span class="duel-book__entry">${escapeHtml(c.title)}</span><span class="duel-book__worth">${c.value}</span>

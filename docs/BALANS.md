@@ -304,3 +304,16 @@ poniżej połowy zdrowia; Champion's Bronze +6% (było +10%).
 
 **Otwarte**: przeciwnicy nie mają afiksów, więc gracz z łupem będzie z czasem odjeżdżał drabince ligi.
 Do decyzji: dać przeciwnikom z wyższych lig afiksy (np. Fine od Silver, Rare od Gold) albo przyspieszyć ich poziomy.
+
+### Walki podopiecznych (#303)
+Podopieczny walczy raz dziennie, gdy zmęczenie < 50 (walka +25, dzień odpoczynku −10, tydzień w ludusie −40) i nie ma ciężkiej rany:
+ok. **3 walki tygodniowo**. Rywal: zawodnik ligi o poziom wyżej (`wardOpponent`). Wygrana = 55% wypłaty gracza za ten poziom
+(`WARD_PURSE_SHARE`), wypłacana w Ledger Day. Symulacja 4 tygodni × 6 przebiegów, rekruci z targu:
+
+| poziom | podopieczni | pomieszczenia / Sława | wygrane | sakiewki / tydzień | Ledger netto / tydzień | walki gracza / tydzień | udział szkoły |
+|---:|---:|---|---:|---:|---:|---:|---:|
+| 10 | 2 | 1 / 10 | 34% | 100 | +52 | 505 | 9% |
+| 15 | 4 | 2 / 30 | 38% | 330 | +288 | 715 | 29% |
+| 22 | 6 | 3 / 50 | 37% | 709 | +680 | 1035 | 40% |
+
+Cel z SCENARIUSZ 5.3 (30–40% w środku gry, nigdy więcej niż walki gracza) spełniony od poziomu ~15. Test pilnuje widełek (`wardFights.test.ts`).
