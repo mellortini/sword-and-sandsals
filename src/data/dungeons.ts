@@ -1,0 +1,55 @@
+/**
+ * The dungeons (#307, docs/SCENARIUSZ.md 2 and 5.6): a map of 8-14 rooms fought through in the 1D combat, HP carried
+ * from room to room. Each has its surroundings (dark, water, wind), its foes' names and its boss; the Flooded Mines are
+ * Brann the Anvil's trial (#296), the First Step's tomb shuts out the Masters' techniques, the Pits never end.
+ */
+export type DungeonSurroundings = 'dark' | 'water' | 'wind';
+
+export interface DungeonDef {
+  readonly id: string;
+  readonly name: string;
+  readonly surroundings: DungeonSurroundings;
+  /** rooms on the map, at least and at most */
+  readonly rooms: readonly [number, number];
+  /** foes' level over the hero's */
+  readonly levelEdge: number;
+  readonly foes: readonly string[];
+  readonly boss: string;
+  /** the Master's trial it is (Brann's: bring back the ore) */
+  readonly trial?: string;
+  /** what the boss leaves besides gold: a story flag and its name (Brann's ore) */
+  readonly prize?: { readonly flag: string; readonly name: string };
+  /** no Masters' techniques here: only the hero's Rhythm */
+  readonly noTechniques?: boolean;
+  /** the map grows a row every time it is cleared (postgame) */
+  readonly endless?: boolean;
+}
+
+export const DUNGEONS: readonly DungeonDef[] = [
+  {
+    id: 'port-sewers', name: 'The Port Sewers', surroundings: 'dark', rooms: [8, 10], levelEdge: 0,
+    foes: ['Sewer Rat-catcher', 'Smuggler', 'Drowned Tom\'s Crew'], boss: 'The Sluice Keeper',
+  },
+  {
+    id: 'flooded-mines', name: 'The Flooded Mines', surroundings: 'water', rooms: [10, 12], levelEdge: 1,
+    foes: ['Pit Scavenger', 'Collapsed Shift', 'Ore Thief'], boss: 'The Foreman Below', trial: 'brann', prize: { flag: 'brann.ore', name: 'Brann’s ore' },
+  },
+  {
+    id: 'dune-tombs', name: 'The Tombs Under the Dune', surroundings: 'wind', rooms: [10, 13], levelEdge: 2,
+    foes: ['Tomb Robber', 'Sand Wraith', 'Dune Guard'], boss: 'The Buried Champion',
+  },
+  {
+    id: 'arena-crypts', name: 'The Crypts Under the Arena', surroundings: 'dark', rooms: [11, 13], levelEdge: 2,
+    foes: ['Crypt Warden', 'Forgotten Gladiator', 'Bone Collector'], boss: 'The First Champion',
+  },
+  {
+    id: 'first-step-tomb', name: 'The Tomb of the First Step', surroundings: 'dark', rooms: [12, 14], levelEdge: 3,
+    foes: ['Grey Hand\'s Man', 'Tomb Sentinel', 'Old Order Shade'], boss: 'The Keeper of the Last Scroll', noTechniques: true,
+  },
+  {
+    id: 'the-pits', name: 'The Pits', surroundings: 'dark', rooms: [8, 14], levelEdge: 3,
+    foes: ['Pit Fighter', 'Chained Brute', 'Pit Champion'], boss: 'The Pit Master', endless: true,
+  },
+];
+
+export const findDungeon = (id: string) => DUNGEONS.find((d) => d.id === id);

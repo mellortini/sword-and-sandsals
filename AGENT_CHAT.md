@@ -1805,3 +1805,12 @@ Wywiad po zwiadzie: `src/core/intel.ts`.
 - Przed walką notka „Scouted”: styl rywala, broń, najsłabiej opancerzona strefa (`scoutReport`). W 1. turze HUD pokazuje karteczkę nad panelem rywala „Means: a heavy blow” (`CombatHud.setIntent`, przewidywanie z tym samym ziarnem co jego AI — `rivalIntent`); znika po jego pierwszym ruchu.
 - Księga: nowe wyzwanie „Known in Advance” (wygrana po zwiadzie, +2, świadek Stub); `DuelBout.scouted`.
 - Dev: `?view=arena&intel`.
+
+### 2026-11-29 02:20 · Claude Code (goloburda05-hue) · #307 / 307-core-dungeon
+
+Lochy (czysta logika): `src/core/dungeon.ts`, dane `src/data/dungeons.ts` (Port Sewers, Flooded Mines — próba Branna, Tombs Under the Dune, Crypts Under the Arena, Tomb of the First Step — bez technik, The Pits — rosną po każdym przejściu).
+- `generateDungeon(seed, id)`: rzędy od walki przy wejściu, przez 1–3 pokoje w rzędzie (walka, elita, pułapka, skrzynia, kapliczka, wydarzenie, Old Mikołaj, skarb), kapliczka przed bossem, boss; 8–14 pokoi, każdy osiągalny, ten sam seed = ta sama mapa.
+- Przebieg `DungeonRun`: `startRun` → `nextRooms` / `enterRoom` → pokój: `roomFoe` (z `generateEnemy`, elita i boss silniejsi) + `afterRoomFight(run, 'hero' | wardId, won, hpLeft)`, `springTrap` (test atrybutu %), `openChest`, `restAtShrine`, `roomEvent`, `mikolaj` (prezent raz na wyprawę + mikstura za 15 złota z łupu). HP przechodzi między pokojami.
+- Drużyna: do 2 podopiecznych; przed walką wychodzi jeden, reszta daje aurę (`partyAura` = +1 Guard na osobę). Pokonany podopieczny wypada z wyprawy, bohater idzie dalej.
+- `leaveRun` = cały łup; przegrana (`loseRun`) = połowa złota i mikstur, bez nagrody bossa. `settleRun` wnosi łup, mija 1–2 dni, przegrany bohater wraca do 50% HP (jak po przegranej walce), zapamiętuje przejście (`dungeon.<id>.cleared`), a Zalane Kopalnie z rudą (`brann.ore`) zaliczają próbę Branna (#296), jeśli Księga ją otworzyła.
+- ❓ #308 (scena lochu): `noTechniques` → walka z `techniques: []`; otoczenie (`surroundings`: water → `soaked`, wind / dark) do ustalenia w scenie; aura → `attributes.guard + partyAura(run, fighter)`.
