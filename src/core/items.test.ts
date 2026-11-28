@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AFFIXES } from '../data/affixes';
+import { AFFIXES, affixFits } from '../data/affixes';
 import { ITEMS } from '../data/equipment';
 import { WEAPONS } from '../data/weapons';
 import { equipmentTotals } from './inventory';
@@ -31,7 +31,7 @@ describe('loot', () => {
       const rules = RARITIES.find((rarity) => rarity.id === item.rarity)!;
       expect(item.affixes).toHaveLength(rules.affixCount);
       expect(new Set(item.affixes.map(({ id }) => id)).size).toBe(rules.affixCount);
-      expect(item.affixes.every(({ fits }) => fits === ('slot' in item.base ? 'armour' : 'weapon'))).toBe(true);
+      expect(item.affixes.every((a) => affixFits(a, 'slot' in item.base ? item.base.slot : 'weapon'))).toBe(true);
     }
     expect(encountered.size).toBe(RARITIES.length);
     expect(new Set(RARITIES.map(({ frameColor }) => frameColor)).size).toBe(RARITIES.length);

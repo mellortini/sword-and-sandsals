@@ -3,6 +3,7 @@ import { findShield } from '../data/shields';
 import type { WeaponFamily } from '../data/weapons';
 import { readWeaponEnchantment } from './enchant';
 import { readForgedItem } from './forge';
+import { lootBonus } from './lootId';
 import type { EquipmentLoadout, EquipmentSlot, HandSlot } from './types';
 import { findWeapon } from './weapons';
 
@@ -72,6 +73,8 @@ export function equipmentLoadout(equipped: Inventory['equipped']): EquipmentLoad
   }
   if (equipped.weapon !== undefined) loadout.weapon = equipped.weapon;
   if (equipped.offHand !== undefined) loadout.offHand = equipped.offHand;
+  const loot = lootBonus(Object.values(equipped));
+  if (loot) loadout.loot = loot;
   return loadout;
 }
 

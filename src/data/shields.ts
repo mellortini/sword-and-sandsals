@@ -5,6 +5,7 @@
  * rest of the bout. Health is back to full after the fight.
  * First-pass balance: a shield takes about four normal blows of a same-tier opponent.
  */
+import { stripLoot } from '../core/lootId';
 import { ITEMS, SET_NAMES } from './equipment';
 
 export interface Shield {
@@ -40,5 +41,7 @@ export const SHIELDS: readonly Shield[] = NAMES.map((name, i) => {
 });
 
 export function findShield(id?: string): Shield | undefined {
-  return id === undefined ? undefined : SHIELDS.find((shield) => shield.id === id);
+  // a shield with affixes (#339) is still that shield
+  const base = stripLoot(id);
+  return base === undefined ? undefined : SHIELDS.find((shield) => shield.id === base);
 }

@@ -1,10 +1,11 @@
-import { AFFIXES } from '../data/affixes';
+import { AFFIXES, affixFits, affixValue } from '../data/affixes';
 import type { Affix } from '../data/affixes';
 import { ITEMS } from '../data/equipment';
 import type { Item } from '../data/equipment';
 import { WEAPONS } from '../data/weapons';
 import type { Weapon } from '../data/weapons';
 import { equipmentTotals } from './inventory';
+import { writeLootId } from './lootId';
 import { nextRandom } from './rng';
 import type { EquipmentLoadout } from './types';
 
@@ -43,8 +44,8 @@ export function rollLoot(seed: number, level: number): { item: LootItem; rngStat
   const percentile = sample() * 100;
   const rarity = RARITIES.find(({ cutoff }) => percentile < cutoff)!;
 
-  const fits = 'family' in base ? 'weapon' : 'armour';
-  const candidates = AFFIXES.filter((affix) => affix.fits === fits);
+  const kind = 'family' in base ? 'weapon' : base.slot;
+  const candidates = AFFIXES.filter((affix) => affixFits(affix, kind));
   const affixes: Affix[] = [];
   for (let i = 0; i < rarity.affixCount; i++) {
     const [picked] = candidates.splice(Math.floor(sample() * candidates.length), 1);
@@ -53,11 +54,16 @@ export function rollLoot(seed: number, level: number): { item: LootItem; rngStat
   return { item: { base, rarity: rarity.id, affixes }, rngState };
 }
 
+/** the item id that carries this loot's rarity and affixes, values rolled for the item's tier (#339) */
+export function lootItemId(loot: LootItem): string {
+  return writeLootId(loot.base.id, loot.rarity, loot.affixes.map((affix) => ({ affix, value: affixValue(affix, loot.base.tier) })));
+}
+
 export function lootModifiers(loot: LootItem): { attack: number; armour: number; regeneration: number; onHit: readonly HitModifier[] } {
   const stats = { attack: 0, armour: 0, regeneration: 0, onHit: [] as HitModifier[] };
   for (const { modifier } of loot.affixes) {
     if (modifier.kind === 'on-hit') stats.onHit.push(modifier);
-    else stats[modifier.kind] += modifier.value;
+    else if (modifier.kind === 'attack' || modifier.kind === 'armour' || modifier.kind === 'regeneration') stats[modifier.kind] += modifier.value;
   }
   return stats;
 }

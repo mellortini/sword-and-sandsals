@@ -209,7 +209,7 @@ Dzięki temu słabszy komplet bywa lepszy niż mieszanka mocniejszych części, 
 - Balans: symulator z `BALANS.md` puszcza drabinkę ligi z łupem włączonym; cel: Legendary to ~+20–25% siły, nie +100%.
 
 ### 7.7 Kolejność (każdy krok = osobne Issue, od razu merge do main)
-1. Afiksy liczbowe + zapis w id + `deriveStats` (core, testy)
+1. ✅ Afiksy liczbowe + zapis w id + `deriveStats` (#339). Jeszcze bez: Crowd-pleasing, Gilded (przyjdą z łupem, krok 2), regeneracja i on-hit w walce (krok 6); świątynia leczy do max HP bez sprzętu
 2. Łup po walce na zwoju nagrody + plecak (UI)
 3. Ramka rzadkości i tooltip w sklepie/ekwipunku
 4. Bonusy kompletów 3/5
