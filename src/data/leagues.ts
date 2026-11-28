@@ -30,7 +30,7 @@ const championBlade = weapon('sword', 3);
 if (!championBlade) throw new Error('Bronze champion requires the tier-three catalogue sword.');
 
 export const PULPPORT_CHAMPION_WEAPON: Weapon = {
-  ...championBlade, id: 'pulpport-laureate', name: 'Pulpport Laureate', damage: 10, minMight: 3,
+  ...championBlade, id: 'pulpport-laureate', name: 'Brackwater Laureate', damage: 10, minMight: 3,
 };
 
 export const PULPPORT_BRONZE: readonly PulpportBout[] = [

@@ -10,7 +10,7 @@ const c: SavedCharacter = {
 
 describe('town note', () => {
   it('names what needs attention, or the places when nothing does', () => {
-    expect(townNote(c)).toBe('gear, forge, temple, trainer…');
+    expect(townNote(c)).toBe('gear, forge, hospice, trainer…');
     expect(townNote({ ...c, health: 3, attributePoints: 1, skillPoints: 2 })).toBe('wounded · 1 attribute point · 2 skill points');
   });
 });

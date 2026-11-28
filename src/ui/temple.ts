@@ -13,7 +13,7 @@ const REASON_TEXT = {
 } as const;
 
 /**
- * The Glue Temple (#191, logic in core #39): mend wounds for gold and buy remedies for the fight. Each kind of
+ * The Hospice of St. Lumen, once the Glue Temple (#191, logic in core #39): mend wounds for gold and buy remedies for the fight. Each kind of
  * remedy fills a combat slot and shows up as a card on the action bar. Changes stay in a draft; Keep saves,
  * Later (or Escape) closes without paying. Uses the forge's panel styles (forge.css) so the town screens match.
  */
@@ -23,7 +23,7 @@ export function openTemple(character: SavedCharacter, save: (character: SavedCha
   backdrop.innerHTML = `
     <div class="forge__panel temple__panel" role="dialog" aria-modal="true" aria-labelledby="tpTitle">
       <div class="forge__head">
-        <h3 id="tpTitle">Glue Temple</h3>
+        <h3 id="tpTitle">Hospice of St. Lumen</h3>
         <div class="forge__name">${escapeHtml(character.name)} · level ${character.level}</div>
         <div class="temple__gold">Gold <b id="tpGold"></b></div>
       </div>

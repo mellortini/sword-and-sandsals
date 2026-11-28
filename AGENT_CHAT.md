@@ -1667,3 +1667,10 @@ Old Hask w tawernie i jego próba:
 - `src/scenes/preFight.ts`: `&trial=<master>` — plakat „Trial of Old Hask”, przeciwnik próby w sprzęcie tieru broni gracza, zasada pod imieniem przeciwnika.
 - `src/data/masters.ts`: przeciwnikiem w próbie Haska jest **Gerro** (jak w SCENARIUSZ 6.3), Hask tylko patrzy. `easier`: wybór „Show me first” (`hask.trial = 'shown'`) obniża `edge` z 1,08 do 1,02. `trialOpponent(master, level, story)` — wspólne dla areny i plakatu.
 - `rumour.grey-hood` — ❓ lkaelek/Mateusz: plotka o mężczyźnie w szarym kapturze może z tego korzystać.
+
+### 2026-11-28 21:15 · Claude Code (goloburda05-hue) · #289 / 289-place-names
+
+Nazwy miejsc bez papieru w tekstach gry: Pulpport → **Brackwater** (miasto, ligi, region, kwestie championów, sklep, „Brackwater Laureate”), Kraftmoor → **Kragmoor** (`REGIONS`), Folio → **Aurelon** (scena „Aurelon Calls”), Glue Temple → **Hospice of St. Lumen** (`BUILDINGS`, ekran, podpowiedź w domu i na pasku miasta: „gear, forge, hospice, trainer…”).
+- Identyfikatory zostają (`pulpport`, `kraftmoor`, `temple`, `act1-folio-calls`, `pulpport-laureate`, `brother_tape`, `PULPPORT_*`), więc stare zapisy wczytują się bez migracji.
+- Nazwa w dymku budynku pochodzi z `assets/bg/town.json` — zmieniona tam i w generatorze `blender/town.py` (bez renderu, obrazki bez zmian).
+- Poza zakresem (#290): Glue Tonic, Repair Tape, afiks „Glued”, materiał „Glue”, broń „Pressed Pulp”. Imiona rywali („Flamma Pulp”, „Crixus Fold”) i teksty scen aktu 1 („the Codex”, „the Blank”) zostawiłem — to raczej #298.
