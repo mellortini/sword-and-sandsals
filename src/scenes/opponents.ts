@@ -3,7 +3,7 @@ import type { Attributes } from '../core/types';
 import { EQUIP_SLOTS } from '../rig/PaperRig';
 import type { Look } from '../rig/PaperRig';
 
-export const ENEMY_NAMES = ['Crixus Fold', 'Varro the Creased', 'Spiculus', 'Flamma Pulp', 'Tetraites', 'Priscus Vellum'];
+export const ENEMY_NAMES = ['Crixus', 'Varro the Scarred', 'Spiculus', 'Flamma', 'Tetraites', 'Priscus'];
 
 /** At most this much stronger than the opponent just fought, counted on the sum of attributes (#187). */
 export const NEXT_MAX_GAIN = 0.05;

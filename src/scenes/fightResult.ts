@@ -187,7 +187,7 @@ export async function showFightResult(context: SceneContext): Promise<SceneUpdat
   const tier = tp ? Math.min(10, Math.max(1, +tp)) : 1 + Math.floor(Math.random() * 10);
   const want = params.get('outcome');
   const player = { name: 'Player', look: randomLook(tier) };
-  const enemy = { name: 'Varro the Creased', look: randomLook(tier) };
+  const enemy = { name: 'Varro the Scarred', look: randomLook(tier) };
   // the arena itself now runs a live fight, so the preview only shows its backdrop
   context.world.addChild(new Sprite(context.bgTex));
   context.ui.innerHTML = '<a href="?view=arena">arena</a> · <a href="?view=prefight">przed walką</a> · '

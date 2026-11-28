@@ -43,6 +43,8 @@ import { boutUrl } from '../ui/leagues';
 import { sceneAfter } from '../data/story';
 import type { StoryScene } from '../data/story';
 import { playStory } from '../ui/storyPlayer';
+import { openDialogue } from '../ui/dialogue';
+import { DIALOGUES } from '../data/dialogues';
 import type { NemesisMemory } from '../core/nemesis';
 import { loadoutFromLook } from './preFight';
 import { aiPicker, nemesisPicker, runFight } from './turnLoop';
@@ -301,6 +303,12 @@ export async function showArena(
       if (trialWon) showNotice(`Trial of ${master!.name}`, `Technique learned: ${TECHNIQUE_RULES[trial!.technique].name}`, master!.trial);
       if (story) {
         await playStory(story);
+        // a scene may end in a choice (#298: Corvin's contract, Mirra's fire); it is saved as it is made
+        const talk = story.dialogue ? DIALOGUES[story.dialogue] : undefined;
+        if (talk && career) {
+          career = await openDialogue(career, talk, saveGame);
+          if (progress) progress = { ...progress, after: career };
+        }
         story = undefined;
       }
       // a won fight shows its spoils; a defeat pays no gold, so it goes straight to the result
