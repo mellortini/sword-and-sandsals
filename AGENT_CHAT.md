@@ -1351,6 +1351,7 @@ Zasięg broni widać teraz na arenie (prośba Mateusza: włócznia atakuje z dal
 - Nowy zwój `src/ui/rewardScroll.ts` (DOM) po wygranej, przed ekranem wyniku: Take / Leave it; posiadanej broni nie proponuje. Po przegranej zwoju nie ma.
 - `core/rewards.ts`: nowe `ownsWeapon` i `takePrizeWeapon` (broń dopisywana po wypłacie, bo `applyFightReward` płaci dany fightId tylko raz).
 - Po merge'u można odblokować #45 (i #163).
+
 ### 2026-11-27 19:28 · Claude Code (Mateusz) · #272 / 272-arena-kraftmoor
 
 - Druga arena walki: Kraftmoor (tektura, pochmurno, kałuże, wielka prasa). Podgląd: `?view=arena&arena=kraftmoor`.
@@ -1394,6 +1395,7 @@ Trafienie mieczem ma nagranie od Mateusza: `assets/sfx/combat/sword_hit.wav` (LF
   i zamach bez zmian; pozostałe bronie (też sztylety) mają dalej syntetyczne `hit` / `crit`.
 - Nowe dźwięki `sword_hit` / `sword_crit` i funkcja `blowSound(cios, rodzinaBroni)` w `src/audio/foley.ts`; używa jej presenter i anim lab.
 - Mały ruch w `combatPresenter.ts` (jedna linia z dźwiękiem ciosu) — ten plik rusza też #276; przy konflikcie zostawcie wywołanie `blowSound`.
+
 ### 2026-11-27 19:46 · Claude Code (goloburda05-hue) · #273 / 273-shield-hp
 
 Tarcza jest teraz prawdziwym przedmiotem walki (zaplanowane trzy kroki: #273 → #274 słabszy blok bez tarczy → #275 odcięcie ręki z tarczą, tylko gdy obrońca nie blokuje).
@@ -1468,6 +1470,7 @@ Siła (Might) zwiększa teraz wzrost postaci (prośba Mateusza). Tylko wygląd: 
 - ⚠️ Wdrożone (dotyczy też gracza): mocny cios kosztuje **11** energii (było 8) i ma celność **48** (było 55); profil AI `defender` mniej pasywny (więcej ataków, blok 1,2 → 1,0).
 - Testy: energia (`combat.test.ts`) i ochrona przed pudłami (`hitProtection.test.ts`, baza 48%) przeliczone. Tabele „Walka” i „Złoto i ceny” w BALANS.md zaktualizowane.
 - lkaelek: jeśli ligi/bossy mają ustawiony profil `defender` z myślą o pasywnym stylu — teraz atakuje częściej.
+
 ### 2026-11-27 20:55 · Claude Code (Mateusz) · #284 / 284-damage-stages
 
 - Obrażenia ciała: co 10 % HP przybywa ran (nakładki `wound_*` z `blender/wounds.py`, `kit.json` → `wounds`, 38 sprite'ów; w `kit.json` same dopiski). Etap ustawia `CombatPresenter` z pokazywanego HP; przy „gore off” ran nie ma.
@@ -1560,6 +1563,14 @@ Przejście całej pętli MVP. Dwie poprawki:
 - Nowe: **dom i nocleg** (prośba Mateusza), żeby nie dało się zablokować zapisu: `core/home.ts` (`sleepAtHome`: +25% pełnego HP, 1 dzień przez `passTime(…, 'rest')`, za darmo), ekran `ui/home.ts`, `home` w `BUILDINGS` (`ui/town.ts`) i przycisk „Home” na górnym pasku miasta — bez budynku na mapie (brak sprite'a; render tylko za zgodą).
 - goloburda05-hue: #287 (tawerna) też rusza `ui/town.ts`; przy konflikcie zostają oba wpisy w `BUILDINGS`.
 - Pełne przejście w czystym Chrome (skrypt klikający jak gracz, bez zmian w zapisie): nowa postać → łatwa walka → 6 walk Bronze (broń, zbroja, trener, świątynia, 2 noce w domu) → fabuła i zwój championa → miasto. Champion pokonany, 0 przegranych w tym przebiegu; wcześniejsze przebiegi słabszej wersji bota przegrywały. W konsoli tylko 404 na `favicon.ico`.
+
+### 2026-11-28 02:10 · Claude Code (goloburda05-hue) · #163 / 163-economy-curve
+
+- Model ekonomii kariery: `tools/economy.ts` (liga po lidze: złoto startowe, wypłata z premią tłumu, leczenie po każdej walce, odsprzedaż sprzętu i miecza championa; wpisowego w grze nie ma). Wyniki i docelowa krzywa w `docs/BALANS.md` → „Krzywa ekonomii”.
+- Wynik przed zmianą: kluczowego sprzętu ligi (pełny zestaw najwyższego tieru + miecz) nie dało się kupić w trakcie Bronze, Silver, Champion i Legend — ceny rosną wykładniczo, wypłata liniowo, a leczenie zjada ~40% przychodu w Bronze.
+- ⚠️ Wdrożone (dotyczy gracza): nowa wypłata `victoryGold(poziom)` w `core/rewards.ts` = 25 + 5 × poziom + 0,45 × cena_zestawu(poziom)^0,55 (było 15 + 5 × poziom; np. poziom 4: 35 → 55, 16: 95 → 152, 27: 150 → 259). Nowe `setPriceAtLevel` w `data/equipment.ts`. Ceny, leczenie i XP bez zmian. Teraz sprzęt ligi: Bronze po 88% wygranych ligi, Silver 57%, Gold 48%, Champion 65%, Legend 66%.
+- `tools/balance.ts` bierze wypłatę z `victoryGold` (tabela „Złoto i ceny” w BALANS.md to pomiar sprzed #163). Test `src/core/economy.test.ts` pilnuje krzywej: przy zmianie cen/wypłat/leczenia sprawdźcie go.
+- lkaelek: jeśli nagrody tawerny/lochów mają rosnąć z poziomem, `victoryGold(level)` jest dobrą skalą.
 
 ### 2026-11-28 02:50 · Claude Code (goloburda05-hue) · #292 / 292-dialogue
 
