@@ -1769,3 +1769,13 @@ Pomiar i strojenie sprzętu z afiksami (wyniki: `docs/BALANS.md` → „Sprzęt 
 - Nowe `tools/gearBalance.ts` + `src/core/gearBalance.test.ts` (w CI tylko mały przebieg; pełny: `GEAR_PAIRS=200 GEAR_KITS=8`). Atrybuty jak w grze (5 pkt/poziom), nie jak w `tools/balance.ts`.
 - ⚠️ Wartości: `affixScale` 1/1/1/1/2/2/2/2/3/3 (było do ×4); Jagged/Tempered/Reinforced/Laminated od +1/+2, rosną o 1 na stopień; regeneracja z afiksu +1; on-hit 15%; Thirsty Edge 10%; Iron Skin = połowa pierwszego ciosu; Beggar's Rags tłum +10; Padded Linen regeneruje tylko poniżej połowy HP; Champion's Bronze +6%.
 - Wniosek: pojedynczy Fine ≈ ¼ poziomu, Rare ≈ ½, Epic/Legendary ≈ 1; komplet Fine ≈ 2–3 poziomy. ❓ Przeciwnicy nie mają afiksów — do decyzji, czy dać im łup w wyższych ligach.
+
+### 2026-11-29 00:10 · Claude Code (goloburda05-hue) · #303 / 303-ward-fights
+
+Walki podopiecznych: `src/core/wardFights.ts`.
+- **Auto**: `settleSchool(character, seed)` rozlicza każdy dzień od `ludus.lastDay` do `story.day`: wypoczęci (zmęczenie < 50, bez ciężkiej rany) walczą raz (`autoWardBout`, AI vs AI, rywal z ligi o poziom wyżej), reszta odpoczywa (−10 zmęczenia). Sakiewka wygranej (55% `victoryGold`) czeka w `ludus.weekWinnings` na Ledger Day; w Ledger Day `wardWeek`, odejścia (lojalność < 10) i `ledgerDay`. Miasto wywołuje to przy wejściu i pokazuje raport wieczorny (`schoolReport` → `showNotice('Ludus', …)`).
+- **Oglądaj**: `?view=aifight&ward=<id>` — rozkazy Press / Hold back / Yield (P, H, Y) zmieniają profil AI w trakcie; Yield (i Coward poniżej 25% HP) kończy walkę bez rany. Wynik idzie do zapisu, potem miasto.
+- **Ironman / bezpieczny ludus**: `LudusState.ironman` (`setIronman`); domyślnie bezpiecznie. W Ironman pokonany do zera może zginąć (10%, Kaplica zmniejsza). ❓ #302: przełącznik na ekranie ludusu.
+- ⚠️ Księga: `DuelBookState.school?` — pierwsza wygrana podopiecznego na każdej randze (Bronze…Legend) = wpis szkoły (`by: 'school'`, +1). **Progi (próby Mistrzów, Wielki Turniej) liczą tylko wpisy gracza** (`playerBookValue`; `bookOpens`, Hask, ekran Księgi). Ogólna wartość Księgi dalej liczy wszystko.
+- ⚠️ `LudusState`: nowe opcjonalne `lastDay`, `weekWinnings`, `ironman`.
+- Balans (`docs/BALANS.md` → „Walki podopiecznych”): ~3 walki na podopiecznego tygodniowo, szkoła daje 29% przychodu na poz. 15 i 40% na 22 — w celu SCENARIUSZA.

@@ -30,7 +30,19 @@ export interface DuelEntry {
 /** what the save keeps: the challenges met, with the day each was signed */
 export interface DuelBookState {
   readonly challenges: readonly { readonly id: string; readonly day: number }[];
+  /** the school's entries (#303): a ward's first win at each rank, worth 1; they count for the ending, not the gates */
+  readonly school?: readonly SchoolEntry[];
 }
+
+export interface SchoolEntry {
+  readonly ward: string;
+  readonly name: string;
+  /** `WARD_RANKS` index */
+  readonly rank: number;
+  readonly day: number;
+}
+
+const RANK_NAMES = ['Bronze', 'Silver', 'Gold', 'Champion', 'Legend'] as const;
 
 /** what the book needs to know about a finished bout of the gladiator */
 export interface DuelBout {
@@ -143,6 +155,9 @@ export function bookEntries(character: Pick<SavedCharacter, 'leagueWins' | 'duel
     const challenge = findChallenge(id);
     if (challenge) entries.push({ id: `challenge.${id}`, title: challenge.title, value: challenge.value, day, witness: challenge.witness, by: 'player' });
   }
+  for (const s of character.duelBook?.school ?? []) {
+    entries.push({ id: `school.${s.ward}.${s.rank}`, title: `${s.name} wins in ${RANK_NAMES[s.rank] ?? 'the leagues'}`, value: 1, day: s.day, witness: 'Magpie', by: 'school' });
+  }
   // entries a dialogue wrote (#292): flag `book.<entry>` = its value
   for (const [flag, value] of Object.entries(storyOf(character).flags)) {
     if (!flag.startsWith('book.') || typeof value !== 'number' || value <= 0) continue;
@@ -166,10 +181,13 @@ export const BOOK_THRESHOLDS: readonly { readonly id: string; readonly name: str
   { id: 'grand-tournament', name: 'The Grand Tournament', value: BOOK_FULL },
 ];
 
-/** has the book reached the value that opens `id` (a `BOOK_THRESHOLDS` id)? */
+/** the value of the hero's own entries: what the gates count (the school's entries do not, #303) */
+export const playerBookValue = (entries: readonly DuelEntry[]) => bookValue(entries.filter((e) => e.by === 'player'));
+
+/** has the book reached the value that opens `id` (a `BOOK_THRESHOLDS` id)? Only the hero's own entries count. */
 export function bookOpens(character: Pick<SavedCharacter, 'leagueWins' | 'duelBook' | 'story'>, id: string): boolean {
   const threshold = BOOK_THRESHOLDS.find((t) => t.id === id);
-  return threshold !== undefined && bookValue(bookEntries(character)) >= threshold.value;
+  return threshold !== undefined && playerBookValue(bookEntries(character)) >= threshold.value;
 }
 
 /**
@@ -185,16 +203,21 @@ export function recordDuelBout(character: SavedCharacter, bout: DuelBout): { cha
   const day = storyOf(character).day;
   const challenges = [...book.challenges, ...met.map((c) => ({ id: c.id, day }))];
   return {
-    character: { ...character, duelBook: { challenges } },
+    character: { ...character, duelBook: { ...book, challenges } },
     added: met.map((c) => ({ id: `challenge.${c.id}`, title: c.title, value: c.value, day, witness: c.witness, by: 'player' as const })),
   };
 }
 
 export function isDuelBookState(value: unknown): value is DuelBookState {
   if (typeof value !== 'object' || value === null) return false;
-  const { challenges } = value as { challenges?: unknown };
+  const { challenges, school } = value as { challenges?: unknown; school?: unknown };
   return Array.isArray(challenges) && challenges.length <= 500 && challenges.every((c: unknown) =>
     typeof c === 'object' && c !== null
     && typeof (c as { id?: unknown }).id === 'string'
-    && Number.isSafeInteger((c as { day?: unknown }).day));
+    && Number.isSafeInteger((c as { day?: unknown }).day))
+    && (school === undefined || (Array.isArray(school) && school.length <= 500 && school.every((s: unknown) => {
+      const e = s as Partial<SchoolEntry>;
+      return typeof s === 'object' && s !== null && typeof e.ward === 'string' && typeof e.name === 'string'
+        && Number.isSafeInteger(e.rank) && e.rank! >= 0 && e.rank! <= 4 && Number.isSafeInteger(e.day);
+    })));
 }

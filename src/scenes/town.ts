@@ -15,6 +15,8 @@ import { drawableLook, groundShadowTexture } from './common';
 import type { SceneContext } from './common';
 import { leagueStage } from './leagueStage';
 import { loadSavedGladiator } from './savedGladiator';
+import { schoolReport, settleSchool } from '../core/wardFights';
+import { showNotice } from '../ui/achievementToast';
 import { TownBackdrop } from './townBackdrop';
 
 /** where the gladiator stands: on the road below the arena steps, small enough to fit the forum */
@@ -84,6 +86,16 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
     return;
   }
   let gladiator: SavedCharacter | null = saved;
+  // the school's days since the last visit (#303): the wards' bouts, Ledger Day; the evening report as a notice
+  if (gladiator) {
+    const school = settleSchool(gladiator, Math.floor(Math.random() * 0xffffffff));
+    if (school.days.length) {
+      gladiator = school.character;
+      await saveGame(gladiator).catch(() => undefined);
+      const report = schoolReport(school.days);
+      if (report) showNotice('Ludus', school.days.length > 1 ? `${school.days.length} days at the school` : 'The school’s day', report);
+    }
+  }
 
   const time = Number(params.get('time'));
   const day = Number(params.get('day'));
