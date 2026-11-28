@@ -5,6 +5,20 @@ import { GEAR_SLOTS, SLOT_NAMES, gearItem, gearTotals, savedInventory, takeOff, 
 import './forge.css';
 import './gear.css';
 import { dressRoom } from './counter';
+import { gearChange, lootView, wornAffixes } from './lootRules';
+
+/** a piece with a rarity (#346): its frame colour on the row */
+function rarityStyle(id: string): string {
+  const view = lootView(id);
+  return view && view.rarity !== 'common' ? ` style="--rarity:${view.color}"` : '';
+}
+
+/** the piece's own number, then its rarity and affixes as small tags */
+function statHtml(id: string, fallback: string): string {
+  const view = lootView(id);
+  if (!view || view.rarity === 'common') return fallback;
+  return `${view.stat}<span class="gear-rarity">${view.rarityLabel}</span>${view.affixes.map((a) => `<span class="gear-affix">${a}</span>`).join('')}`;
+}
 
 /**
  * The gear screen (#197, logic in core #31): what the gladiator wears in each slot and the wearable items in the
@@ -23,7 +37,7 @@ export function openGear(character: SavedCharacter, save: (character: SavedChara
         <div class="gear__totals" id="grTotals"></div>
       </div>
       <div class="gear__columns">
-        <section aria-labelledby="grWorn"><h4 id="grWorn">Worn</h4><div class="gear__worn" id="grSlots"></div></section>
+        <section aria-labelledby="grWorn"><h4 id="grWorn">Worn</h4><div class="gear__worn" id="grSlots"></div><p class="gear__bonus" id="grBonus"></p></section>
         <section aria-labelledby="grPack"><h4 id="grPack">Pack</h4><div class="gear__pack" id="grItems"></div></section>
       </div>
       <div class="forge__problem" id="grProblem" role="status"></div>
@@ -47,20 +61,29 @@ export function openGear(character: SavedCharacter, save: (character: SavedChara
     $('grSlots').innerHTML = GEAR_SLOTS.map((slot) => {
       const id = worn[slot];
       const item = id === undefined ? undefined : gearItem(id);
-      return `<div class="gear-slot${item ? '' : ' empty'}">
+      return `<div class="gear-slot${item ? '' : ' empty'}"${id && item ? rarityStyle(id) : ''}>
         <span class="gear-slot__name">${SLOT_NAMES[slot]}</span>
         <span class="gear-slot__item">${item ? escapeHtml(item.name) : 'nothing'}</span>
-        <span class="gear-slot__stat">${item ? item.stat : ''}</span>
+        <span class="gear-slot__stat">${item && id ? statHtml(id, item.stat) : ''}</span>
         ${item ? `<button type="button" data-act="off" data-slot="${slot}">Take off</button>` : '<span></span>'}
       </div>`;
     }).join('');
+    const bonus = wornAffixes(draft);
+    $('grBonus').innerHTML = bonus.length ? `From your gear: ${bonus.map((b) => `<span class="gear-affix">${b}</span>`).join('')}` : '';
     const pack = draft.inventory.map((id, index) => ({ id, index, item: gearItem(id) })).filter((p) => p.item);
     $('grItems').innerHTML = pack.length ? pack.map(({ id, index, item }) => {
       const problem = wearProblem(draft, id);
       const where = item!.slot === 'hand' ? 'Main hand' : SLOT_NAMES[item!.slot];
-      return `<div class="gear-item">
+      // what wearing it would change against the piece worn there now (#346)
+      const change = gearChange(draft, id);
+      const changes = change?.changes.length
+        ? `<span class="gear-item__cmp">${change.worn ? `vs ${escapeHtml(change.worn)}:` : 'nothing worn there:'} ${change.changes
+          .map((c) => `<i class="${c.better ? 'up' : 'down'}">${c.text}</i>`).join(' ')}</span>`
+        : '';
+      return `<div class="gear-item"${rarityStyle(id)}>
         <span class="gear-item__name">${escapeHtml(item!.name)}</span>
-        <span class="gear-item__stat">${where} · ${item!.stat}${problem ? ` · <b>${problem}</b>` : ''}</span>
+        <span class="gear-item__stat">${where} · ${statHtml(id, item!.stat)}${problem ? ` · <b>${problem}</b>` : ''}</span>
+        ${changes}
         <button type="button" data-act="wear" data-index="${index}" aria-disabled="${problem !== undefined}">Wear</button>
       </div>`;
     }).join('') : '<p class="forge__empty">No gear in the pack. Items you buy or win land here.</p>';

@@ -45,6 +45,11 @@ export interface SavedCharacter {
   rewardedFightIds?: string[];
   forgeMaterials?: ForgeMaterials;
   armourImprovements?: ArmourImprovements;
+  /**
+   * The rarity and affixes of each worn armour piece (#346): `"rare|ox2,hale10"` per slot. Worn armour lives in the
+   * look as a tier, so without this a piece with affixes would lose them the moment it is put on.
+   */
+  armourLoot?: Partial<Record<keyof ArmourImprovements, string>>;
   nemesis?: NemesisMemory;
   /** IDs of the league bouts the gladiator has won (#58), in the order they were won. */
   leagueWins?: string[];
@@ -106,6 +111,10 @@ function isArmourImprovements(value: unknown): value is ArmourImprovements {
   return isRecord(value) && Object.entries(value).every(([slot, level]) => EQUIPMENT.some((key) => key === slot) && within(level, 1, 10));
 }
 
+function isArmourLoot(value: unknown): boolean {
+  return isRecord(value) && Object.entries(value).every(([slot, loot]) => EQUIPMENT.some((key) => key === slot) && isItemId(loot));
+}
+
 function isNemesisMemory(value: unknown): value is NemesisMemory {
   return isRecord(value) && isItemId(value.id) && isItemId(value.name) && isItemId(value.lastFightId)
     && typeof value.league === 'string' && Object.hasOwn(LEAGUE_MAX_TIER, value.league)
@@ -137,6 +146,7 @@ function isCharacter(value: unknown): value is SavedCharacter {
     && (value.achievements === undefined || isAchievementProgress(value.achievements))
     && (value.forgeMaterials === undefined || isForgeMaterials(value.forgeMaterials))
     && (value.armourImprovements === undefined || isArmourImprovements(value.armourImprovements))
+    && (value.armourLoot === undefined || isArmourLoot(value.armourLoot))
     && (value.nemesis === undefined || isNemesisMemory(value.nemesis))
     && (value.leagueWins === undefined || (Array.isArray(value.leagueWins) && value.leagueWins.length <= 200 && value.leagueWins.every(isItemId)))
     && (value.story === undefined || isStoryState(value.story))

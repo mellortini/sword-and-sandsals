@@ -12,6 +12,8 @@ import { Counter } from './counter';
 import type { LookPreview } from './lookPreview';
 import { MANNEQUIN_CROP, MANNEQUIN_PARTS, itemPicture } from './shopPictures';
 import { SHOP_NAMES, buyAndWear, compareWorn, ownedOfFamily, saleOffers, sell, shopLeague, shopOffers, vendorLine } from './shopRules';
+import type { SaleOffer } from './shopRules';
+import { lootView } from './lootRules';
 import type { ShopMoment, ShopOffer } from './shopRules';
 
 const REASON_TEXT: Readonly<Record<string, string>> = {
@@ -109,6 +111,20 @@ export function openShop(
   };
   const worn = () => draft.look;
 
+  /** a pack piece offered for sale (#346): name, rarity and affixes, what the shop pays */
+  const describeSale = (offer: SaleOffer) => {
+    const view = lootView(offer.id);
+    const rarity = view && view.rarity !== 'common' ? ` ${view.rarityLabel}.` : '';
+    const affixes = view?.affixes.length ? `\n${view.affixes.join(', ')}.` : '';
+    const price = offer.price === undefined ? '\nI don’t buy reworked pieces.' : `\nI’ll give you ${offer.price} gold for it.`;
+    return `${offer.name}.${rarity}${affixes}${price}`;
+  };
+  /** the rarity's colour on a sale card (#346) */
+  const saleRarity = (id: string) => {
+    const view = lootView(id);
+    return view && view.rarity !== 'common' ? ` style="--rarity:${view.color}" data-rarity="${view.rarity}"` : '';
+  };
+
   // ---------------------------------------------------------------- what the vendor says about a ware
   const describe = (id: string) => {
     const offer = shopOffers(draft, shop).find((o) => o.id === id);
@@ -143,7 +159,7 @@ export function openShop(
       title.innerHTML = `Sell <small>what the ${SHOP_NAMES[shop].toLowerCase()} buys back</small>`;
       const sales = saleOffers(draft, shop);
       board.innerHTML = sales.length
-        ? `<div class="counter__grid">${sales.map((s) => `<button type="button" class="ware ${s.price === undefined ? 'locked' : ''}" data-sell="${s.index}">
+        ? `<div class="counter__grid">${sales.map((s) => `<button type="button" class="ware ${s.price === undefined ? 'locked' : ''}" data-sell="${s.index}"${saleRarity(s.id)}>
             <span class="ware__pic">${pic(s.id)}</span><span class="ware__name">${s.name}</span>
             <span class="ware__price">${s.price === undefined ? 'not bought here' : `${s.price} gold`}</span></button>`).join('')}</div>`
         : `<p class="counter__empty">Nothing in your pack that I buy.</p>`;
@@ -183,6 +199,13 @@ export function openShop(
 
   // pointing at a ware: the vendor names it, the gladiator tries it on
   const point = (e: Event) => {
+    // a piece from the pack on the Sell tab (#346): the vendor reads out its rarity, affixes and offer
+    const sale = (e.target as HTMLElement).closest<HTMLElement>('[data-sell]');
+    if (sale) {
+      const offer = saleOffers(draft, shop).find((s) => s.index === +sale.dataset.sell!);
+      if (offer) counter.say(describeSale(offer), true);
+      return;
+    }
     const w = (e.target as HTMLElement).closest<HTMLElement>('[data-ware]');
     if (!w) return;
     counter.say(describe(w.dataset.ware!), true);
