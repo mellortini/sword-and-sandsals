@@ -40,13 +40,14 @@ const stat = (id: string, label: string, key: AffixStat, perTier: number, slots:
   ({ id, label, fits: 'any', slots, modifier: { kind: 'stat', key, perTier } });
 
 export const AFFIXES: readonly Affix[] = [
-  { id: 'jagged', label: 'Jagged', fits: 'weapon', modifier: { kind: 'attack', value: 2 } },
-  { id: 'tempered', label: 'Tempered', fits: 'weapon', modifier: { kind: 'attack', value: 3 } },
-  { id: 'kindling', label: 'of Kindling', fits: 'weapon', modifier: { kind: 'on-hit', status: 'burning', chance: 25 } },
-  { id: 'tearing', label: 'of Bleeding', fits: 'weapon', modifier: { kind: 'on-hit', status: 'torn', chance: 25 } },
-  { id: 'glued', label: 'Salved', fits: 'armour', modifier: { kind: 'regeneration', value: 2 } },
-  { id: 'reinforced', label: 'Reinforced', fits: 'armour', modifier: { kind: 'armour', value: 2 } },
-  { id: 'laminated', label: 'Laminated', fits: 'armour', modifier: { kind: 'armour', value: 3 } },
+  // balance #358: flat damage and armour start small and grow a point per tier scale step (affixValue)
+  { id: 'jagged', label: 'Jagged', fits: 'weapon', modifier: { kind: 'attack', value: 1 } },
+  { id: 'tempered', label: 'Tempered', fits: 'weapon', modifier: { kind: 'attack', value: 2 } },
+  { id: 'kindling', label: 'of Kindling', fits: 'weapon', modifier: { kind: 'on-hit', status: 'burning', chance: 15 } },
+  { id: 'tearing', label: 'of Bleeding', fits: 'weapon', modifier: { kind: 'on-hit', status: 'torn', chance: 15 } },
+  { id: 'glued', label: 'Salved', fits: 'armour', modifier: { kind: 'regeneration', value: 1 } },
+  { id: 'reinforced', label: 'Reinforced', fits: 'armour', modifier: { kind: 'armour', value: 1 } },
+  { id: 'laminated', label: 'Laminated', fits: 'armour', modifier: { kind: 'armour', value: 2 } },
   { id: 'mending', label: 'of Mending', fits: 'armour', modifier: { kind: 'regeneration', value: 1 } },
   // #339: attributes and fighter stats, growing with the item's tier
   attribute('bull', 'of the Bull', 'might'),
@@ -66,14 +67,14 @@ export const AFFIXES: readonly Affix[] = [
   rule('stunning', 'Stunning Blows', 'stunning_blows', 'a critical blow stuns', ['weapon']),
   rule('third', 'Third Time Lucky', 'third_time_lucky', 'every third hit in a row is critical', ['weapon']),
   rule('butcher', "Butcher's Due", 'butchers_due', 'felling the opponent heals 25% of your health', ['weapon']),
-  rule('thirsty', 'Thirsty Edge', 'thirsty_edge', '15% of the damage you deal heals you', ['weapon']),
+  rule('thirsty', 'Thirsty Edge', 'thirsty_edge', '10% of the damage you deal heals you', ['weapon']),
   rule('mending-guard', 'Mending Guard', 'mending_guard', 'a successful block heals 4', ['shield', 'shoulders']),
   rule('spiked', 'Spiked Rim', 'spiked_rim', 'a block returns 30% of the blow to the attacker', ['shield']),
   rule('last-stand', 'Last Stand', 'last_stand', 'below 30% health, +25% damage', ['armor']),
   rule('coiled', 'Coiled Spring', 'coiled_spring', 'after a step back, the next blow +20%', ['boots', 'greaves']),
   rule('featherstep', 'Featherstep', 'featherstep', 'jumping costs no energy', ['boots']),
   rule('showboat', 'Showboat', 'showboat', 'a taunt restores 4 energy', ['helmet']),
-  rule('iron-skin', 'Iron Skin', 'iron_skin', 'the first blow that lands on you in a bout does nothing', ['armor']),
+  rule('iron-skin', 'Iron Skin', 'iron_skin', 'the first blow that lands on you in a bout does half damage', ['armor']),
   rule('sore-loser', 'Sore Loser', 'sore_loser', 'a critical blow on you tears the attacker', ['armor', 'helmet']),
 ];
 
@@ -91,9 +92,9 @@ export function affixFits(affix: Affix, kind: GearKind): boolean {
   return true;
 }
 
-/** how much an item's tier multiplies a growing affix: tiers 1-3 ×1, 4-6 ×2, 7-8 ×3, 9-10 ×4 */
+/** how much an item's tier multiplies a growing affix: tiers 1-4 ×1, 5-8 ×2, 9-10 ×3 (balance #358) */
 export function affixScale(tier: number): number {
-  return tier >= 9 ? 4 : tier >= 7 ? 3 : tier >= 4 ? 2 : 1;
+  return tier >= 9 ? 3 : tier >= 5 ? 2 : 1;
 }
 
 const ATTRIBUTE_NAMES: Record<keyof Attributes, string> = {
@@ -123,5 +124,7 @@ export function affixValue(affix: Affix, tier: number): number {
   const m = affix.modifier;
   if (m.kind === 'attribute' || m.kind === 'stat') return m.perTier * affixScale(tier);
   if (m.kind === 'rule') return 1;
-  return m.kind === 'on-hit' ? m.chance : m.value;
+  if (m.kind === 'on-hit') return m.chance;
+  // damage and armour grow a point per scale step; regeneration stays as it is (a point a turn is plenty)
+  return m.kind === 'regeneration' ? m.value : m.value + affixScale(tier) - 1;
 }

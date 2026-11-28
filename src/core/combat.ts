@@ -552,9 +552,9 @@ function startNextTurn(
     fighter.health = tick.health;
     for (const effect of tick.ticks) events.push({ type: 'status', fighter: active, ...effect });
     if (fighter.health === 0) return finishCombat(fighters, opposingSide(active), rngState, events);
-    // Padded Linen in full (#349): a little health back every turn
-    // and the gear's regeneration affixes (#356)
-    const regeneration = (fighter.setRules?.regeneration ?? 0) + (fighter.gear?.regeneration ?? 0);
+    // Padded Linen in full (#349), only while below half health (balance #358), and the gear's regeneration (#356)
+    const wounded = fighter.health < fighter.stats.maxHealth / 2;
+    const regeneration = (wounded ? fighter.setRules?.regeneration ?? 0 : 0) + (fighter.gear?.regeneration ?? 0);
     if (regeneration > 0) fighter.health = Math.min(fighter.stats.maxHealth, fighter.health + regeneration);
     // Keep effects with zero turns through this action so their modifiers still apply.
     fighter.statuses = advanceStatusDurations(fighter.statuses);
@@ -648,10 +648,11 @@ function resolveAttack(
     // Third Time Lucky (#356): the third hit in a row is critical, no roll needed
     const lucky = hasRule(attacker, 'third_time_lucky') && ((attacker.hitStreak ?? 0) + strikes.filter((s) => s.hit && !s.blocked).length) % 3 === 2;
     const crit = hit && !blocked && (lucky || roll() < attacker.stats.criticalChance);
-    // Iron Skin (#356): the first blow that lands on its wearer in a bout does nothing
+    // Iron Skin (#356): the first blow that lands on its wearer in a bout does half its damage (balance #358)
     const skin = hit && !blocked && hasRule(defender, 'iron_skin') && !defender.skinUsed;
     if (skin) defender.skinUsed = true;
-    const damage = hit && !blocked && !skin ? Math.min(defender.health, attackDamage(kind, offense, defense, crit)) : 0;
+    const full = hit && !blocked ? attackDamage(kind, offense, defense, crit) : 0;
+    const damage = Math.min(defender.health, skin ? Math.floor(full / 2) : full);
     if (blocked) {
       // Mending Guard (#356): the block heals; Spiked Rim: it throws part of the blow back
       if (hasRule(defender, 'mending_guard')) defender.health = Math.min(defender.stats.maxHealth, defender.health + 4);
@@ -706,7 +707,7 @@ function gearAfterAttack(fighter: Fighter, opponent: Fighter, attack: Extract<Co
   fighter.hitStreak = attack.damage > 0 ? (fighter.hitStreak ?? 0) + 1 : 0;
   if (attack.reflected) fighter.health = Math.max(0, fighter.health - attack.reflected);
   if (attack.damage > 0 && fighter.health > 0) {
-    if (hasRule(fighter, 'thirsty_edge')) heal(fighter, attack.damage * 0.15);
+    if (hasRule(fighter, 'thirsty_edge')) heal(fighter, attack.damage * 0.1);
     if (opponent.health > 0) {
       if (attack.crit && hasRule(fighter, 'stunning_blows')) opponent.statuses = applyStatus(opponent.statuses, 'stunned', opponent.statusResistances);
       for (const { status, chance } of fighter.gear?.onHit ?? []) {

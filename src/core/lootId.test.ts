@@ -34,9 +34,12 @@ describe('gear with affixes (#339)', () => {
   });
 
   it('grows with the tier and rolls only where it fits', () => {
-    expect([1, 3, 4, 6, 7, 8, 9, 10].map(affixScale)).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
-    expect(affixValue(a('bull'), 10)).toBe(4);
+    expect([1, 3, 4, 5, 6, 8, 9, 10].map(affixScale)).toEqual([1, 1, 1, 2, 2, 2, 3, 3]);
+    expect(affixValue(a('bull'), 10)).toBe(3);
     expect(affixValue(a('steady'), 5)).toBe(6);
+    // flat damage and armour grow a point a step (balance #358), regeneration does not
+    expect([1, 5, 9].map((t) => affixValue(a('jagged'), t))).toEqual([1, 2, 3]);
+    expect(affixValue(a('glued'), 9)).toBe(1);
     expect(affixFits(a('keen'), 'weapon')).toBe(true);
     expect(affixFits(a('keen'), 'boots')).toBe(false);
     expect(affixFits(a('ox'), 'helmet')).toBe(true);

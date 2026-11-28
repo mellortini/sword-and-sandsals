@@ -1762,3 +1762,10 @@ Podopieczni: `src/core/wards.ts`, cechy `src/data/traits.ts` (12: Glutton, Crowd
 - `recruit(character, offer)` pilnuje Koszar (#300) i złota. `wardSetup(ward, maxHealth)` → `FighterSetup` (rany i zmęczenie odejmują HP, Northerner odporny na `soaked`). `afterWardBout`, `wardWeek(ward, ludus)` (trening, kuchnia, ambulatorium, dryf lojalności), `boardUnits` / `showmenGold` do `LedgerContext`, `leaving` (lojalność < 10).
 - ⚠️ Zapis: `SavedCharacter.wards?` (max 12, walidowane). Flagi `ward.<id>` / `loyalty.<id>` z dialogów (#292) zostają — `wardsOf(character)` dokłada rekruta fabularnego z flagi.
 - ❓ #302 (scena ludusu): co tydzień `settleLudus` z `{ fame, wards: boardUnits(wards), otherIncome: showmenGold(wards) }` i `wardWeek` na każdym; walki podopiecznych (auto) dadzą `wardWinnings`.
+
+### 2026-11-28 20:17 · Claude Code (Mateusz) · #358 / 358-gear-balance
+
+Pomiar i strojenie sprzętu z afiksami (wyniki: `docs/BALANS.md` → „Sprzęt z afiksami, reguły i komplety”):
+- Nowe `tools/gearBalance.ts` + `src/core/gearBalance.test.ts` (w CI tylko mały przebieg; pełny: `GEAR_PAIRS=200 GEAR_KITS=8`). Atrybuty jak w grze (5 pkt/poziom), nie jak w `tools/balance.ts`.
+- ⚠️ Wartości: `affixScale` 1/1/1/1/2/2/2/2/3/3 (było do ×4); Jagged/Tempered/Reinforced/Laminated od +1/+2, rosną o 1 na stopień; regeneracja z afiksu +1; on-hit 15%; Thirsty Edge 10%; Iron Skin = połowa pierwszego ciosu; Beggar's Rags tłum +10; Padded Linen regeneruje tylko poniżej połowy HP; Champion's Bronze +6%.
+- Wniosek: pojedynczy Fine ≈ ¼ poziomu, Rare ≈ ½, Epic/Legendary ≈ 1; komplet Fine ≈ 2–3 poziomy. ❓ Przeciwnicy nie mają afiksów — do decyzji, czy dać im łup w wyższych ligach.

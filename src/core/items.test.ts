@@ -46,7 +46,7 @@ describe('loot', () => {
 
   it('exposes Kindling as a burning modifier and retains effects with a complete mixed-rarity set', () => {
     const sword: LootItem = { base: WEAPONS[0], rarity: 'rare', affixes: [affix('kindling'), affix('jagged')] };
-    expect(lootModifiers(sword)).toMatchObject({ attack: 2, onHit: [{ kind: 'on-hit', status: 'burning', chance: 25 }] });
+    expect(lootModifiers(sword)).toMatchObject({ attack: 1, onHit: [{ kind: 'on-hit', status: 'burning', chance: 15 }] });
 
     const pieces = ITEMS.filter((item) => item.tier === 5);
     const loadout = Object.fromEntries(pieces.map((item) => [item.slot, item.tier]));
@@ -55,7 +55,7 @@ describe('loot', () => {
       base.slot,
       { base, rarity: base.slot === 'helmet' ? 'rare' : 'common', affixes: base.slot === 'helmet' ? [affix('glued'), affix('reinforced')] : [] } satisfies LootItem,
     ]));
-    expect(lootArmourTotals(loot)).toEqual({ ...withoutAffixes, fullSet: true, armour: withoutAffixes.armour + 2, regeneration: 2 });
+    expect(lootArmourTotals(loot)).toEqual({ ...withoutAffixes, fullSet: true, armour: withoutAffixes.armour + 1, regeneration: 1 });
     expect(lootArmourTotals({ ...loot, helmet: sword }).fullSet).toBe(false);
   });
 });

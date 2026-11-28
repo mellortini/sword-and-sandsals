@@ -61,10 +61,10 @@ describe('rules on gear (#356)', () => {
     expect(attackOf(r).crit).toBe(true);
   });
 
-  it("Thirsty Edge heals 15% of the damage, Butcher's Due a quarter on the felling blow", () => {
+  it("Thirsty Edge heals 10% of the damage, Butcher's Due a quarter on the felling blow", () => {
     const thirsty = find((s) => createCombat(s, { ...strong, health: 30, equipment: ruled('thirsty_edge') }, sturdy), 'normal',
       (x) => attackOf(x).damage >= 7);
-    expect(thirsty.state.fighters.player.health).toBe(30 + Math.round(attackOf(thirsty).damage * 0.15));
+    expect(thirsty.state.fighters.player.health).toBe(30 + Math.round(attackOf(thirsty).damage * 0.1));
     const butcher = find((s) => createCombat(s, { ...strong, health: 20, attributes: { might: 500, precision: 200 }, equipment: ruled('butchers_due') },
       { position: 5, health: 5 }), 'normal', (x) => x.state.fighters.enemy.health === 0);
     const p = butcher.state.fighters.player;
@@ -111,10 +111,12 @@ describe('rules on gear (#356)', () => {
     expect(act(low, 'taunt').state.fighters.player.energy).toBe(10 - taunt.energyCost + 4);
   });
 
-  it('Iron Skin takes the first blow, Sore Loser tears a critical striker', () => {
-    const skin = find((s) => createCombat(s, strong, { position: 5, equipment: ruled('iron_skin') }), 'normal',
-      (x) => attackOf(x).hit && !attackOf(x).blocked);
-    expect(attackOf(skin).damage).toBe(0);
+  it('Iron Skin halves the first blow, Sore Loser tears a critical striker', () => {
+    let seed = 0;
+    const skin = find((s) => { seed = s; return createCombat(s, strong, { ...sturdy, equipment: ruled('iron_skin') }); }, 'normal',
+      (x) => attackOf(x).hit && !attackOf(x).blocked && attackOf(x).damage > 0);
+    const bare = attackOf(act(createCombat(seed, strong, sturdy), 'normal'));
+    expect(attackOf(skin).damage).toBe(Math.floor(bare.damage / 2));
     expect(skin.state.fighters.enemy.skinUsed).toBe(true);
     const sore = find((s) => createCombat(s, strong, { ...sturdy, equipment: ruled('sore_loser') }), 'normal',
       (x) => attackOf(x).crit && attackOf(x).damage > 0);
