@@ -1,7 +1,7 @@
 import { Container, Sprite } from 'pixi.js';
 import type { AiProfile } from '../core/ai';
 import { createCombat, getAttackZoneOptions } from '../core/combat';
-import { passTime, storyOf } from '../core/story';
+import { passTime, setFlag, storyOf } from '../core/story';
 import { TECHNIQUE_RULES, learnedTechniques, parseTechniques } from '../core/techniques';
 import { TRIAL_RULE_TEXT, afterTrialBout, startTrial, trialStatus, winTrial } from '../core/trials';
 import type { Trial, TrialRun } from '../core/trials';
@@ -47,6 +47,7 @@ import { championBout, crowdThumb, decideThumb, joinChance } from '../core/thumb
 import { SCOUT_BONUS, hasIntel, intentText, rivalIntent, scoutReport, spendIntel } from '../core/intel';
 import { openThumb } from '../ui/thumb';
 import { showDungeon } from './dungeon';
+import { SONG_FLAG, songScene } from '../core/song';
 import { openDialogue } from '../ui/dialogue';
 import { DIALOGUES } from '../data/dialogues';
 import type { NemesisMemory } from '../core/nemesis';
@@ -344,6 +345,16 @@ export async function showArena(
         if (talk && career) {
           career = await openDialogue(career, talk, saveGame);
           if (progress) progress = { ...progress, after: career };
+        }
+        // after act 1's last scene Fabian sings what the hero did (#312), once
+        if (story.after === 'legend-champion' && career && storyOf(career).flags[SONG_FLAG] !== true) {
+          music.stop();
+          const lute = startMusic('ballad');
+          await playStory(songScene(career));
+          lute.stop();
+          career = { ...career, story: setFlag(storyOf(career), SONG_FLAG) };
+          if (progress) progress = { ...progress, after: career };
+          await saveGame(career).catch(() => undefined);
         }
         story = undefined;
       }
