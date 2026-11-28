@@ -7,13 +7,14 @@ import type { AttackZoneOption, HitZone, TargetedAttack } from './hitZones';
 import { experienceForLevel, fightExperience } from './progression';
 import { nextRandom } from './rng';
 import { COMBAT_ITEMS, combatSlotOptions, consumeSlotItem, createCombatSlots } from './spells';
-import type { CombatSlotAction, CombatSlotOption } from './spells';
+import type { CombatItemId, CombatSlotAction, CombatSlotOption } from './spells';
 import { attackDamage, attackHitChance, deriveStats, isAttack, resolveAttributes, shieldDamage } from './stats';
 import { advanceStatusDurations, applyStatus, statusModifiers, tickStatuses } from './status';
 import { actorRhythm, clampRhythm, defenderRhythm, onSeventhStep } from './rhythm';
 import type { StatusKind } from './status';
 import { isTechnique, SAND_VEIL_EVASION, SAND_VEIL_STEP, TECHNIQUE_RULES } from './techniques';
 import type { TechniqueId } from './techniques';
+import { SANDSTORM_PENALTY } from './trials';
 import { carriesNet, combatWeapon, leavesHandForShield, weaponMove, weaponReach } from './weapons';
 import { findShield } from '../data/shields';
 import type {
@@ -129,6 +130,7 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
     ...(setup.rhythm !== false && { rhythm: 0 }),
     // the Masters' techniques (#295) are paid with Rhythm: no Rhythm, no techniques
     ...(setup.rhythm !== false && setup.techniques?.length && { techniques: techniquesInOrder(setup.techniques) }),
+    ...(setup.trialRules?.length && { trialRules: [...new Set(setup.trialRules)] }),
     crowd: { ...crowd, favour: crowd.favour + bonuses.rules.crowdStart },
     statuses: [],
     statusResistances,
@@ -199,6 +201,8 @@ export function getActionOptions(state: CombatState): ActionOption[] {
     const energyCost = counter ? 0 : Math.max(0, ENERGY_COSTS[action] - (movement ? fighter.skillRules.moveDiscount : 0));
     if (energyCost > fighter.energy || !isInRange(action, active, fighter.position, distance, meleeRange, movementMultiplier)) continue;
     if (action === 'net' && !fighter.net) continue;
+    // Old Hask's trial (#296): not one step back, nor the Sand Veil's half step
+    if ((action === 'step_back' || action === 'sand_veil') && fighter.trialRules?.includes('no_retreat')) continue;
 
     if (isTechnique(action)) {
       // a Master's technique (#295): known, and enough Rhythm to pay for it
@@ -260,7 +264,9 @@ function hitChance(kind: AttackKind, attacker: Readonly<Fighter>, defender: Read
   if (onSeventhStep(attacker.rhythm)) return 100;
   // behind the Sand Veil (#295) the defender is harder to find
   const veil = defender.veiled ? SAND_VEIL_EVASION : 0;
-  const base = attackHitChance(kind, attacker.stats, defender.stats, attacker.tauntPenalty + accuracyPenalty + targetingPenalty + veil);
+  // Sefa's sandstorm (#296) blows on both fighters
+  const storm = attacker.trialRules?.includes('sandstorm') || defender.trialRules?.includes('sandstorm') ? SANDSTORM_PENALTY : 0;
+  const base = attackHitChance(kind, attacker.stats, defender.stats, attacker.tauntPenalty + accuracyPenalty + targetingPenalty + veil + storm);
   return protectedHitChance(base, attacker.consecutiveMisses);
 }
 
@@ -279,7 +285,16 @@ export function getCombatSlotOptions(state: CombatState): CombatSlotOption[] {
   if (state.winner !== null) return [];
   const { active } = state;
   const fighter = state.fighters[active];
-  return combatSlotOptions(fighter.slots, active, opposingSide(active), fighter.energy, fighter.attributes.arcana, fighter.skillRules.spellDiscount);
+  const options = combatSlotOptions(fighter.slots, active, opposingSide(active), fighter.energy, fighter.attributes.arcana, fighter.skillRules.spellDiscount);
+  // Sefa's trial (#296): nothing that heals
+  if (!fighter.trialRules?.includes('no_healing')) return options;
+  return options.map((option) => healsSelf(option.id) ? { ...option, unavailable: 'trial' as const } : option);
+}
+
+/** a slotted item that gives the user health back, at once (tonic, staples) or over the turns (tape) */
+function healsSelf(id: CombatItemId): boolean {
+  const item = COMBAT_ITEMS[id];
+  return item.target === 'self' && ((typeof item.health === 'number' && item.health > 0) || item.status === 'taped');
 }
 
 function performSlotAction(state: CombatState, action: CombatSlotAction): ActionResult {
@@ -411,6 +426,11 @@ export function performAction(state: CombatState, command: CombatAction | Target
       if (traits.status) opponent.statuses = applyStatus(opponent.statuses, traits.status, opponent.statusResistances);
       // Burning Edge (#295): the blow sets the opponent on fire
       if (action === 'burning_edge') opponent.statuses = applyStatus(opponent.statuses, 'burning', opponent.statusResistances);
+      // the Kindler's trial (#296): the burning blade sets the opponent alight, and its bearer too
+      if (fighter.trialRules?.includes('own_fire')) {
+        opponent.statuses = applyStatus(opponent.statuses, 'burning', opponent.statusResistances);
+        fighter.statuses = applyStatus(fighter.statuses, 'burning', fighter.statusResistances);
+      }
       // aimed blows: a critical to the head stuns, a hit to the legs slows
       const zoneStatus = zone === 'head' && attack.crit ? 'stunned' : zone === 'legs' ? 'slowed' : undefined;
       if (zoneStatus) opponent.statuses = applyStatus(opponent.statuses, zoneStatus, opponent.statusResistances);
@@ -434,8 +454,9 @@ export function performAction(state: CombatState, command: CombatAction | Target
   const crowd = scoreCrowdAction(previousCrowd, action, fighter.attributes.charm, attack?.hit, attack?.crit);
   fighter.crowd = crowd.standing;
   if (crowd.gift) {
+    // no bouquet heals in Sefa's trial (#296)
     const amount = crowd.gift === 'bouquet'
-      ? Math.min(8, fighter.stats.maxHealth - fighter.health)
+      ? fighter.trialRules?.includes('no_healing') ? 0 : Math.min(8, fighter.stats.maxHealth - fighter.health)
       : crowd.standing.giftGold - previousCrowd.giftGold;
     if (crowd.gift === 'bouquet') fighter.health += amount;
     events.push({ type: 'crowd_gift', fighter: side, gift: crowd.gift, amount });
