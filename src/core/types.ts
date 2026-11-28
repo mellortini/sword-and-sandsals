@@ -121,6 +121,14 @@ export interface Fighter {
   setRules?: SetRules;
   /** dodged a blow with the Studded Hide set on (#349): the next own blow hits harder */
   poised?: boolean;
+  /** what the worn gear's affixes do in the bout beyond numbers (#356): rules, regeneration, statuses on a hit */
+  gear?: LootBonus;
+  /** hits landed in a row (Third Time Lucky, #356) */
+  hitStreak?: number;
+  /** stepped back with Coiled Spring on (#356): the next own blow hits harder */
+  coiled?: boolean;
+  /** Iron Skin has taken its one blow this bout (#356) */
+  skinUsed?: boolean;
 }
 
 export interface CombatState {
@@ -169,6 +177,8 @@ export type CombatEvent =
       shield?: { readonly from: number; readonly to: number };
       /** the blow took off the defender's shield arm (#275): the shield is gone and the stump bleeds */
       severed?: true;
+      /** Spiked Rim (#356): damage the blocked blows sent back into the attacker */
+      reflected?: number;
       /** struck with a Master's technique (#295): Feint Step (cannot be blocked) or Burning Edge (sets on fire) */
       technique?: TechniqueId;
     }

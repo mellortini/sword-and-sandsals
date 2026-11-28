@@ -1,5 +1,5 @@
 /** How gear with rarity and affixes reads in the game (#342): the reward scroll, the backpack, the shop. Pure. */
-import { describeAffix } from '../data/affixes';
+import { describeAffix, isRuleAffix } from '../data/affixes';
 import { readLootId } from '../core/lootId';
 import type { RarityId } from '../core/lootId';
 import { RARITIES } from '../core/items';
@@ -18,6 +18,8 @@ export interface LootView {
   readonly color: string;
   /** "+2 Might", "+6% block", … */
   readonly affixes: readonly string[];
+  /** an Epic or Legendary piece's rule (#356): "Iron Skin: the first blow …" */
+  readonly rule?: string;
   /** the piece's own number: "Armour 12", "Damage 9" */
   readonly stat: string;
   /** the shop picture of a weapon (assets/ui/weapons), if it is one */
@@ -32,7 +34,8 @@ export function lootView(id: string): LootView | undefined {
   const weapon = WEAPONS.find((w) => w.id === weaponBase(id));
   return {
     name: item.name, rarity, rarityLabel: r.label, color: r.frameColor,
-    affixes: affixes.map(({ affix, value }) => describeAffix(affix, value)),
+    affixes: affixes.filter(({ affix }) => !isRuleAffix(affix)).map(({ affix, value }) => describeAffix(affix, value)),
+    ...(affixes.some(({ affix }) => isRuleAffix(affix)) && { rule: affixes.filter(({ affix }) => isRuleAffix(affix)).map(({ affix }) => describeAffix(affix, 1))[0] }),
     stat: item.stat.split(' · ')[0],
     ...(weapon && { image: `ui/weapons/${weapon.family}${weapon.tier}.png` }),
   };
@@ -40,6 +43,7 @@ export function lootView(id: string): LootView | undefined {
 
 /** "+2 Might" for a gain, "−2 Might" for a loss */
 function signed(affix: Affix, delta: number): string {
+  if (isRuleAffix(affix)) return `${delta < 0 ? 'loses ' : ''}${describeAffix(affix, 1)}`;
   return describeAffix(affix, Math.abs(delta)).replace(/^\+/, delta < 0 ? '−' : '+');
 }
 
@@ -92,5 +96,5 @@ export function wornAffixes(character: SavedCharacter): string[] {
       sums.set(affix.id, entry);
     }
   }
-  return [...sums.values()].map(({ affix, value }) => describeAffix(affix, value));
+  return [...sums.values()].map(({ affix, value }) => describeAffix(affix, isRuleAffix(affix) ? 1 : value));
 }

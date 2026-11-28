@@ -118,7 +118,8 @@ export function openShop(
     const rarity = view && view.rarity !== 'common' ? ` ${view.rarityLabel}.` : '';
     const affixes = view?.affixes.length ? `\n${view.affixes.join(', ')}.` : '';
     const price = offer.price === undefined ? '\nI don’t buy reworked pieces.' : `\nI’ll give you ${offer.price} gold for it.`;
-    return `${offer.name}.${rarity}${affixes}${price}`;
+    const rule = view?.rule ? `\n${view.rule}.` : '';
+    return `${offer.name}.${rarity}${affixes}${rule}${price}`;
   };
   /** the rarity's colour on a sale card (#346) */
   const saleRarity = (id: string) => {
@@ -175,6 +176,7 @@ export function openShop(
             <p class="special__name">${view.name}</p>
             <p class="special__stat">${view.stat}</p>
             <ul class="special__affixes">${view.affixes.map((a) => `<li>${a}</li>`).join('')}</ul>
+            ${view.rule ? `<p class="special__rule">${view.rule}</p>` : ''}
             ${cmp}
             <button type="button" class="special__buy${special.owned ? ' owned' : special.affordable ? '' : ' poor'}" data-special="1"${special.owned ? ' aria-disabled="true"' : ''}>${
               special.owned ? '✓ Yours' : `Buy for ${special.price} gold`}</button>

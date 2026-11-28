@@ -13,6 +13,14 @@ type AttributeModifier = { readonly kind: 'attribute'; readonly key: keyof Attri
 export type AffixStat = Extract<keyof FighterStats, 'criticalChance' | 'blockChance' | 'evasionBonus' | 'maxHealth' | 'maxEnergy'>;
 type FighterStatModifier = { readonly kind: 'stat'; readonly key: AffixStat; readonly perTier: number };
 
+/** the rules gear may carry (#356, docs/BUILDY.md 7.4): only on Epic and Legendary pieces, one at most */
+export const GEAR_RULES = [
+  'stunning_blows', 'third_time_lucky', 'butchers_due', 'thirsty_edge', 'mending_guard', 'spiked_rim',
+  'last_stand', 'coiled_spring', 'featherstep', 'showboat', 'iron_skin', 'sore_loser',
+] as const;
+export type GearRule = (typeof GEAR_RULES)[number];
+type RuleModifier = { readonly kind: 'rule'; readonly key: GearRule; readonly text: string };
+
 export interface Affix {
   readonly id: string;
   readonly label: string;
@@ -20,12 +28,14 @@ export interface Affix {
   readonly fits: 'weapon' | 'armour' | 'any';
   /** the only kinds of gear it rolls on; none = everything `fits` allows */
   readonly slots?: readonly GearKind[];
-  readonly modifier: StatModifier | HitModifier | AttributeModifier | FighterStatModifier;
+  readonly modifier: StatModifier | HitModifier | AttributeModifier | FighterStatModifier | RuleModifier;
 }
 
 const ARMOUR: readonly GearKind[] = ['helmet', 'armor', 'shoulders', 'greaves', 'boots'];
 const attribute = (id: string, label: string, key: keyof Attributes, slots?: readonly GearKind[]): Affix =>
   ({ id, label, fits: 'any', ...(slots && { slots }), modifier: { kind: 'attribute', key, perTier: 1 } });
+const rule = (id: string, label: string, key: GearRule, text: string, slots: readonly GearKind[]): Affix =>
+  ({ id, label, fits: 'any', slots, modifier: { kind: 'rule', key, text } });
 const stat = (id: string, label: string, key: AffixStat, perTier: number, slots: readonly GearKind[]): Affix =>
   ({ id, label, fits: 'any', slots, modifier: { kind: 'stat', key, perTier } });
 
@@ -52,7 +62,22 @@ export const AFFIXES: readonly Affix[] = [
   stat('nimble', 'Nimble', 'evasionBonus', 3, ['boots', 'greaves']),
   stat('hale', 'Hale', 'maxHealth', 5, ['armor', 'helmet']),
   stat('tireless', 'Tireless', 'maxEnergy', 3, ['boots', 'armor']),
+  // #356: rules, only on Epic and Legendary pieces (loot and the daily special roll them apart from the rest)
+  rule('stunning', 'Stunning Blows', 'stunning_blows', 'a critical blow stuns', ['weapon']),
+  rule('third', 'Third Time Lucky', 'third_time_lucky', 'every third hit in a row is critical', ['weapon']),
+  rule('butcher', "Butcher's Due", 'butchers_due', 'felling the opponent heals 25% of your health', ['weapon']),
+  rule('thirsty', 'Thirsty Edge', 'thirsty_edge', '15% of the damage you deal heals you', ['weapon']),
+  rule('mending-guard', 'Mending Guard', 'mending_guard', 'a successful block heals 4', ['shield', 'shoulders']),
+  rule('spiked', 'Spiked Rim', 'spiked_rim', 'a block returns 30% of the blow to the attacker', ['shield']),
+  rule('last-stand', 'Last Stand', 'last_stand', 'below 30% health, +25% damage', ['armor']),
+  rule('coiled', 'Coiled Spring', 'coiled_spring', 'after a step back, the next blow +20%', ['boots', 'greaves']),
+  rule('featherstep', 'Featherstep', 'featherstep', 'jumping costs no energy', ['boots']),
+  rule('showboat', 'Showboat', 'showboat', 'a taunt restores 4 energy', ['helmet']),
+  rule('iron-skin', 'Iron Skin', 'iron_skin', 'the first blow that lands on you in a bout does nothing', ['armor']),
+  rule('sore-loser', 'Sore Loser', 'sore_loser', 'a critical blow on you tears the attacker', ['armor', 'helmet']),
 ];
+
+export const isRuleAffix = (affix: Affix) => affix.modifier.kind === 'rule';
 
 export function findAffix(id: string): Affix | undefined {
   return AFFIXES.find((affix) => affix.id === id);
@@ -89,6 +114,7 @@ export function describeAffix(affix: Affix, value: number): string {
     case 'armour': return `+${value} armour`;
     case 'regeneration': return `+${value} health regeneration`;
     case 'on-hit': return `${value}% chance to cause ${m.status}`;
+    case 'rule': return `${affix.label}: ${m.text}`;
   }
 }
 
@@ -96,5 +122,6 @@ export function describeAffix(affix: Affix, value: number): string {
 export function affixValue(affix: Affix, tier: number): number {
   const m = affix.modifier;
   if (m.kind === 'attribute' || m.kind === 'stat') return m.perTier * affixScale(tier);
+  if (m.kind === 'rule') return 1;
   return m.kind === 'on-hit' ? m.chance : m.value;
 }

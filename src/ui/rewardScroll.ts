@@ -31,6 +31,7 @@ export function openRewardScroll(reward: FightReward, offer?: Weapon): Promise<b
           <p class="reward__name">${loot.name}</p>
           <p class="reward__line">${loot.stat}</p>
           ${loot.affixes.length ? `<ul class="reward__affixes">${loot.affixes.map((a) => `<li>${a}</li>`).join('')}</ul>` : ''}
+          ${loot.rule ? `<p class="reward__rule">${loot.rule}</p>` : ''}
           <p class="reward__note">Added to your pack</p>
         </div>` : ''}
         ${offer ? `<div class="reward__prize">
