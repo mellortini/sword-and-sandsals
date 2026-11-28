@@ -1606,3 +1606,9 @@ Praca nad GUI z ostatnich sesji Mateusza, wypchnięta w całości:
 - Sklep z bronią: karty na warstwowym papierze (`blender/weapon_shapes.py`, nowy `weapon_icons.py` → 50 obrazków w `assets/ui/weapons/` + `assets/ui/weapon-card.jpg`). Sprite'y broni w walce bez zmian.
 - Nowy pasek miasta (`ui/town.css`, `scenes/town.ts`), menu tytułowe (`ui/titleMenu.ts`, `titleRules.ts`; `ui/paperMenu.ts` usunięty), plakat przed walką (`ui/preFightPoster.ts`, `posterStage.ts`, `scenes/fighterPair.ts`, `liveCrowd.ts`), wspólne paski przewijania `ui/scrollbars.css`.
 - ⚠️ Menu tytułowe to nadal wersja robocza — docelowy zestaw pozycji Mateusz dopiero ustali.
+
+### 2026-11-28 19:14 · Claude Code (Mateusz) · GUI / arena-bout-button
+
+- Okno lig (`ui/leagues.ts/.css`) to teraz droga do championa: baner na każdą ligę, portrety zawodników na ścieżce, nagroda championa, sterowanie strzałkami. Nowe: `ui/leagueRoad.ts` (+test), `ui/leagueMedal.ts`, `scenes/leagueStage.ts` (portrety i żywa arena w tle, przekazywane przez `useLeagueStage`).
+- Przycisk **Arena bout**: walka poza drabinką (`?view=prefight&foe=random`, omija nemezis), więc po lidze Bronze nadal jest z kim walczyć. Ligi od Silver nadal niepodpięte.
+- ⚠️ goloburda05-hue: ruszam `scenes/town.ts` (import `useLeagueStage` + `leagueStage`, 6 linii), ten sam plik zmienia #331 — przy synchronizacji z main zachowaj obie zmiany.

@@ -1,21 +1,123 @@
-/* League ladder (src/ui/leagues.ts): five leagues, the fighters of each in order; panel from forge.css. */
-.leagues__panel { width: min(96vw, 860px); }
-.leagues__list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 2px 6px 6px; list-style: none; overflow-y: auto; }
-.league { padding: 8px 12px; border-radius: 3px; color: #3a2418; background: #d9c8a4; box-shadow: inset 0 0 0 1px #a07a4f; }
-.league.locked, .league.empty { opacity: 0.6; }
-.league.open { background: linear-gradient(160deg, #fff3c8 0%, transparent 55%), #e3c06a; box-shadow: inset 0 0 0 2px #8a6a22, 0 2px 0 #2a171299; }
-.league__head { display: flex; align-items: baseline; gap: 10px; }
-.league__name { font-weight: bold; font-size: 16px; }
-.league__state { margin-left: auto; font-size: 11.5px; font-style: italic; color: #6b5030; }
-.league.open .league__state, .league.cleared .league__state { font-style: normal; font-weight: bold; color: #3a2418; }
-.league__bouts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px 14px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; }
-.bout { display: grid; grid-template-columns: 1.4em 1fr auto; gap: 0 6px; align-items: baseline; }
-.bout.waiting { opacity: 0.6; }
-.bout.next { font-weight: bold; }
-.bout__level { font-size: 11px; color: #6b5030; }
-.bout__champion { grid-column: 2 / -1; font-style: italic; font-size: 12px; color: #5a4030; }
-.league__note { margin: 6px 0 0; font-size: 12.5px; color: #5a4030; }
-.leagues__actions { grid-template-columns: 1fr 1fr; width: min(100%, 420px); }
-@media (max-width: 760px), (max-height: 500px) {
-  .league__bouts { grid-template-columns: 1fr; }
+/* The league window (src/ui/leagues.ts): a road to the champion, laid out on the 1280x720 poster stage (posterStage.css). */
+.league-stage { z-index: 30; pointer-events: auto; }
+.league-stage--plain { background: #3a241c; }
+.league-stage button { font: inherit; color: inherit; cursor: pointer; }
+.league-stage button:disabled { cursor: default; }
+.league-stage button:focus-visible { outline: 4px solid #fff0d0; outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- a banner for each league */
+.league-banner {
+  position: absolute; top: -8px; width: 150px; height: 134px; display: flex; flex-direction: column; align-items: center; padding: 14px 0 0;
+  border: 0; background: none; isolation: isolate; filter: drop-shadow(5px 8px 4px rgba(30, 12, 5, 0.45));
 }
+.league-banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #6e655a; clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%); }
+.league-banner[data-league="0"] { left: 206px; }
+.league-banner[data-league="1"] { left: 384px; }
+.league-banner[data-league="2"] { left: 562px; }
+.league-banner[data-league="3"] { left: 740px; }
+.league-banner[data-league="4"] { left: 918px; }
+.league-banner--open::before, .league-banner--cleared::before { background: #7d4a34; }
+.league-banner[aria-pressed="true"] { height: 148px; }
+.league-banner[aria-pressed="true"]::before { background: #9d2f20; }
+.league-banner__name { font-family: 'Cinzel', Georgia, serif; font-weight: 900; font-size: 15px; text-transform: uppercase; color: #fff4da; }
+.league-banner .league-medal { filter: drop-shadow(2px 4px 2px rgba(40, 20, 10, 0.4)); }
+.league-banner small { font-style: italic; font-size: 12.5px; line-height: 1; color: #f3dcb4; }
+/* the banner is cut out by its shape, which would cut an outline off too: focus brightens it and underlines the name */
+.league-stage .league-banner:focus-visible { outline: none; }
+.league-banner:focus-visible::before { filter: brightness(1.3); }
+.league-banner:focus-visible .league-banner__name { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------------------------------------------------------------- the torn sheet the road is drawn on */
+.league-sheet {
+  position: absolute; left: 24px; top: 144px; width: 1232px; height: 480px;
+  background: var(--paper, none) 0 0 / 360px, #ecdfc0; background-blend-mode: multiply;
+  clip-path: polygon(0% 0.2%, 3.3% 0.4%, 6.7% 0.1%, 10% 0.7%, 13.3% 0.2%, 16.7% 0.4%, 20% 0.7%, 23.3% 0.3%, 26.7% 0.8%, 30% 0.6%, 33.3% 0.4%,
+    36.7% 0.5%, 40% 0.5%, 43.3% 0.3%, 46.7% 0.8%, 50% 0.3%, 53.3% 0.8%, 56.7% 0.7%, 60% 0%, 63.3% 0.2%, 66.7% 0.4%, 70% 0.7%,
+    73.3% 0.1%, 76.7% 0.5%, 80% 0.3%, 83.3% 0.6%, 86.7% 0.7%, 90% 0.6%, 93.3% 0.2%, 96.7% 0.6%, 100% 0.4%, 99.3% 3.3%, 99.6% 6.7%,
+    99.3% 10%, 99.2% 13.3%, 99.3% 16.7%, 99.3% 20%, 99.3% 23.3%, 99.5% 26.7%, 99.9% 30%, 99.2% 33.3%, 99.6% 36.7%, 100% 40%,
+    99.7% 43.3%, 99.7% 46.7%, 99.8% 50%, 99.2% 53.3%, 99.9% 56.7%, 99.3% 60%, 99.6% 63.3%, 99.9% 66.7%, 99.7% 70%, 99.6% 73.3%,
+    99.9% 76.7%, 99.4% 80%, 99.5% 83.3%, 99.2% 86.7%, 99.3% 90%, 99.4% 93.3%, 99.2% 96.7%, 100% 99.3%, 96.7% 99.5%, 93.3% 99.6%,
+    90% 99.6%, 86.7% 99.3%, 83.3% 99.3%, 80% 99.3%, 76.7% 99.3%, 73.3% 100%, 70% 99.7%, 66.7% 99.9%, 63.3% 99.5%, 60% 99.5%,
+    56.7% 99.6%, 53.3% 99.3%, 50% 99.8%, 46.7% 99.4%, 43.3% 99.5%, 40% 99.8%, 36.7% 99.2%, 33.3% 100%, 30% 99.6%, 26.7% 99.6%,
+    23.3% 99.5%, 20% 99.2%, 16.7% 99.6%, 13.3% 99.3%, 10% 99.8%, 6.7% 99.6%, 3.3% 99.9%, 0% 99.5%, 0.3% 96.7%, 0.6% 93.3%, 0.1% 90%,
+    0.4% 86.7%, 0.8% 83.3%, 0% 80%, 0.5% 76.7%, 0.5% 73.3%, 0.6% 70%, 0.4% 66.7%, 0.4% 63.3%, 0.8% 60%, 0.2% 56.7%, 0.6% 53.3%,
+    0.5% 50%, 0.6% 46.7%, 0.4% 43.3%, 0% 40%, 0.6% 36.7%, 0.2% 33.3%, 0.6% 30%, 0.8% 26.7%, 0.6% 23.3%, 0.3% 20%, 0.7% 16.7%,
+    0.3% 13.3%, 0.3% 10%, 0.5% 6.7%, 0.5% 3.3%);
+  box-shadow: inset 0 -8px 0 rgba(30, 14, 10, 0.25);
+}
+.league-info {
+  position: absolute; left: 60px; top: 170px; box-sizing: border-box; width: 440px; padding: 10px 18px 12px; pointer-events: none;
+  border: 2px solid #6b3d16; border-radius: 10px;
+}
+.league-info h2, .league-info p { margin: 0; }
+.league-info h2 { font-family: 'Cinzel', Georgia, serif; font-weight: 900; font-size: 27px; text-transform: uppercase; color: #8a261c; }
+.league-info__count { font-style: italic; font-size: 16px; color: #6b4a2a; }
+.league-info .league-info__who { margin-top: 4px; font-style: italic; font-size: 15px; line-height: 1.3; color: #5a4030; }
+.league-info__who b { display: block; font-family: 'Cinzel', Georgia, serif; font-style: normal; font-weight: 800; font-size: 17px; color: #3a2418; }
+.league-info .league-info__line { margin-top: 3px; font-size: 14.5px; line-height: 1.25; color: #8b3324; }
+
+/* ---------------------------------------------------------------- the road and its fighters */
+.league-dot { position: absolute; width: 13px; height: 9px; margin: -5px 0 0 -6px; border-radius: 50%; background: #8d7254; opacity: 0.65; }
+.league-dot--walked { background: #9d2f20; opacity: 1; }
+/* a stop is a 190 x 104 px place; the portrait stands on its bottom line, whatever its size */
+.league-node {
+  --size: 104px; position: absolute; width: 190px; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none;
+  text-align: center; margin-top: calc(104px - var(--size));
+}
+.league-node--next { --size: 134px; }
+.league-node--champion { --size: 150px; }
+.league-node__ring {
+  position: relative; box-sizing: border-box; width: var(--size); height: var(--size); border: 5px solid #a07a4f; border-radius: 50%; background: #d8c295;
+  box-shadow: 0 4px 0 rgba(40, 20, 10, 0.4);
+}
+.league-node--next .league-node__ring { border: 7px solid #9d2f20; }
+.league-node--champion .league-node__ring { border: 7px solid #e8b64a; }
+.league-node__face { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; }
+.league-node__face img { position: absolute; left: 50%; top: 50%; width: 106%; transform: translate(-50%, -48%); }
+.league-node--won .league-node__face { filter: grayscale(0.6); }
+.league-node--waiting .league-node__face { filter: grayscale(0.9) brightness(0.72); }
+.league-node__flag {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); z-index: 1; padding: 3px 22px; white-space: nowrap;
+  font-family: 'Cinzel', Georgia, serif; font-weight: 900; font-size: 15px; text-transform: uppercase; color: #fff4da; background: #9d2f20;
+  clip-path: polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%, 10% 50%);
+}
+.league-node--champion:not(.league-node--next) .league-node__flag { background: #6b3d16; }
+.league-node__seal {
+  position: absolute; right: -14px; top: -10px; width: 46px; height: 46px; box-sizing: border-box; border: 2px solid #6b140c; border-radius: 50%;
+  background: #9d2f20; color: #ffe9c4; font-weight: 900; font-size: 26px; line-height: 40px; box-shadow: 0 3px 0 rgba(40, 10, 6, 0.5);
+}
+.league-node b { margin-top: 8px; font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: 16px; line-height: 1.15; color: #3a2418; }
+.league-node small { font-style: italic; font-size: 15px; color: #6b4a2a; }
+.league-stage .league-node:focus-visible { outline: none; }
+.league-node:hover .league-node__ring, .league-node--picked .league-node__ring { box-shadow: 0 4px 0 rgba(40, 20, 10, 0.4), 0 0 0 3px #3a2418; }
+.league-node:focus-visible .league-node__ring { box-shadow: 0 0 0 4px #fff6df, 0 0 0 8px #3a2418; }
+
+/* ---------------------------------------------------------------- the prize and the three ways on */
+.league-prize, .league-info, .league-stage .league-back, .league-stage .league-arena {
+  background: var(--paper, none) 0 0 / 360px, #ecdfc0; background-blend-mode: multiply;
+}
+.league-prize {
+  position: absolute; left: 862px; top: 550px; display: flex; align-items: center; gap: 12px; padding: 8px 16px; pointer-events: none;
+  border: 2px solid #6b3d16; border-radius: 8px;
+}
+.league-prize[hidden] { display: none; }
+.league-prize img { width: 70px; transform: rotate(-14deg); filter: drop-shadow(2px 4px 3px rgba(40, 20, 10, 0.35)); }
+.league-prize span { font-style: italic; font-size: 14px; line-height: 1.3; color: #6b4a2a; white-space: nowrap; }
+.league-prize b { display: block; font-family: 'Cinzel', Georgia, serif; font-style: normal; font-weight: 800; font-size: 15px; color: #5c2a1c; }
+.league-stage .league-actions button {
+  position: absolute; top: 632px; height: 74px; font-family: 'Cinzel', Georgia, serif; font-weight: 900; text-transform: uppercase; white-space: nowrap;
+}
+.league-stage .league-actions .league-back, .league-stage .league-actions .league-arena {
+  width: 220px; border: 2px solid #6b3d16; border-radius: 8px; box-shadow: 0 5px 0 rgba(40, 20, 10, 0.4); font-size: 22px; color: #3a2418;
+}
+.league-stage .league-actions .league-back { left: 24px; }
+.league-stage .league-actions .league-arena { left: 1036px; }
+.league-stage .league-actions .league-fight {
+  left: 420px; width: 440px; padding: 0; border: 0; font-size: 30px; letter-spacing: 0.05em; color: #fff4da; background: #9d2f20;
+  clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%); filter: drop-shadow(0 6px 0 rgba(40, 10, 6, 0.45));
+}
+.league-stage .league-actions .league-fight:disabled { background: #7d6a5c; color: #e2d6c4; }
+.league-stage .league-actions button:not(:disabled):hover { filter: brightness(1.1); }
+.league-stage .league-actions button:not(:disabled):active { transform: translateY(2px); }
+/* the ribbon is cut out by clip-path, which would cut an outline off too: its focus ring is drawn inside */
+.league-stage .league-actions .league-fight:focus-visible { outline: 3px solid #fff0d0; outline-offset: -8px; }
