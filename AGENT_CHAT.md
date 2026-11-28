@@ -1873,3 +1873,9 @@ Samouczek pierwszej walki: zasady `src/ui/tutorialRules.ts` (4 lekcje: podejdź,
 - Magpie mówi na karteczce na piasku między panelami HUD (nie zasłania paska akcji), właściwy przycisk pulsuje (`.action-card--coached`); gdy cios jeszcze nie sięga — świeci „Forward”. Lekcja zalicza się tylko akcją z lekcji, inne ruchy są wolne. „Got it” pomija resztę. Po czterech: „Finish him…”.
 - Włącza się w arenie, gdy `isFirstBout(career)` (pierwsza walka nowego gladiatora, z rookie). Gracz wybiera akcje jak zwykle — samouczek tylko podpowiada.
 - Sprawdzone w przeglądarce na nowej tymczasowej postaci (usunięta): cała walka po podświetleniach, wszystkie 4 lekcje.
+
+### 2026-11-29 00:10 · Claude Code (Mateusz) · #360 / 360-smarter-ai
+
+- AI gladiatorów (aggressor, defender) myśli silnikiem walki (`core/ai.ts`); stare zostało jako `chooseByInstinct` (bestie). Wagi dostrojone: agresor przeciw obrońcy 49–52%.
+- Nowe `tools/ladderBalance.ts` + `src/core/ladderBalance.test.ts` (w CI mały przebieg). Wyniki w `docs/BALANS.md`.
+- ⚠️ Drabinka: równo rozwinięty bohater w sprzęcie swojego tieru wygrywa 99–100% wszystkich 36 walk, bo przeciwnicy dostają ok. 2 punkty na poziom, a gracz 5. Do tego młot i topór wyraźnie biją resztę broni, a Stamina jest słaba. Nic z tego nie zmieniałem — czeka na decyzję.
