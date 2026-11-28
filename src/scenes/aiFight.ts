@@ -42,8 +42,8 @@ export async function showAiFight(context: SceneContext): Promise<SceneUpdate> {
   const tp = params.get('tier');
   const tier = tp ? Math.min(10, Math.max(1, +tp)) : undefined;
   const fighters = {
-    player: { name: 'Crixus Fold', look: randomLook(tier) },
-    enemy: { name: 'Varro the Creased', look: randomLook(tier) },
+    player: { name: 'Crixus', look: randomLook(tier) },
+    enemy: { name: 'Varro the Scarred', look: randomLook(tier) },
   };
   const profiles: Record<FighterSide, AiProfile> = {
     player: profileParam(params.get('player')) ?? 'aggressor',
