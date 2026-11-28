@@ -19,6 +19,7 @@ import { schoolReport, settleSchool } from '../core/wardFights';
 import { missionReport, returnMissions } from '../core/missions';
 import type { Dialogue } from '../core/dialogue';
 import { openWarTable } from '../ui/warTable';
+import { ludusOpen } from '../core/ludus';
 import { showNotice } from '../ui/achievementToast';
 import { TownBackdrop } from './townBackdrop';
 
@@ -192,7 +193,7 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
   bar.className = 'town-bar';
   bar.innerHTML = `<span class="town-bar__who"><b></b><small></small></span>
     <span class="town-bar__gold"><i aria-hidden="true"></i><b></b><span class="town-bar__sr">gold</span></span>
-    <button type="button" data-act="home">Home</button><button type="button" data-act="book">Book</button><button type="button" data-act="gear">Gear</button><button type="button" data-act="menu">Menu</button>`;
+    <button type="button" data-act="ludus" hidden>Ludus</button><button type="button" data-act="home">Home</button><button type="button" data-act="book">Book</button><button type="button" data-act="gear">Gear</button><button type="button" data-act="menu">Menu</button>`;
   addFonts();
   document.body.append(bar);
   const hud = () => {
@@ -202,11 +203,13 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
     gold.hidden = !gladiator;
     gold.querySelector('b')!.textContent = gladiator ? String(gladiator.gold) : '';
     bar.title = gladiator ? townNote(gladiator) : '';
+    // the ludus opens after the Silver league (#302)
+    bar.querySelector<HTMLElement>('[data-act="ludus"]')!.hidden = !(gladiator && ludusOpen(gladiator));
   };
   hud();
   bar.addEventListener('click', (e) => {
     const act = (e.target as HTMLElement).closest('button')?.dataset.act;
-    if (act === 'gear' || act === 'home' || act === 'book') void visit(act);
+    if (act === 'gear' || act === 'home' || act === 'book' || act === 'ludus') void visit(act);
     else if (act === 'menu') location.search = '?view=title';
   });
 

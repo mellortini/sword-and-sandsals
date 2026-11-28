@@ -19,6 +19,9 @@ import type { LookPreview } from './lookPreview';
 import { openSkillTree } from './skillTree';
 import { openTavern } from './tavern';
 import { openTemple } from './temple';
+import { openLudus } from './ludus';
+import { ludusOf } from '../core/ludus';
+import { wardsOf } from '../core/wards';
 import { QUESTS, questState } from '../core/quests';
 import { openTrainer } from './trainer';
 import { plural } from './townRules';
@@ -56,6 +59,12 @@ export const BUILDINGS: readonly Building[] = [
     id: 'temple', name: 'Hospice of St. Lumen', purpose: 'Mend wounds, buy remedies',
     note: (c) => { const { health, maxHealth } = templeHealingQuote(c); return health < maxHealth ? `wounded · ${health} / ${maxHealth} HP` : 'no wounds'; },
     open: openTemple,
+  },
+  {
+    // Magpie's ludus (#302): from the town's bar once the Silver champion has fallen; its building waits for a render
+    id: 'ludus', name: 'Ludus', purpose: 'Your school: wards, rooms, recruits, the Map Table',
+    note: (c) => { const l = ludusOf(c); return l ? `${wardsOf(c).length} wards · debt ${l.debt}` : 'after the Silver league'; },
+    open: (c, save, preview) => (ludusOf(c) ? openLudus(c, save, preview) : Promise.resolve(c)),
   },
   {
     id: 'home', name: 'Home', purpose: 'Sleep off your wounds for free',

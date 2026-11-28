@@ -1824,3 +1824,11 @@ Scena lochu: `src/scenes/dungeon.ts`, panele `src/ui/dungeonMap.ts` (+ `dungeonM
 - Tło to na razie rysowane sklepienie z pochodniami (Graphics) — ❓ obrazki lochów (area:art) mogą je podmienić w `dungeonBackdrop`.
 - Sprawdzone w przeglądarce na tymczasowej postaci (usunięta): Port Sewers od wejścia do bossa (20 → 207 złota, mikstura, +1 dzień, `dungeon.port-sewers.cleared`), mapa i walka bohatera w Flooded Mines.
 - Wejścia do lochów z gry (budynek / mapa regionu) jeszcze nie ma.
+
+### 2026-11-29 03:40 · Claude Code (goloburda05-hue) · #302 / 302-ludus-screen
+
+Ekran ludusu: `src/ui/ludus.ts` (+ `ludus.css`), wpis `ludus` w `BUILDINGS` (`src/ui/town.ts`) i przycisk „Ludus” na pasku miasta (`src/scenes/town.ts`), widoczny po upadku `silver-champion`.
+- Podopieczni narysowani w swoim ekwipunku (kukły przez `lookPreview`), cechy, lojalność / morale / zmęczenie, rany, „Watch a bout” (→ `?view=aifight&ward=<id>`).
+- 7 pomieszczeń z poziomem, wartością i „Raise · N gold” (`upgradeRoom`). Rekruci: lista oszczędzonych championów i rekrutów z misji („Take in”, za darmo) + targ dnia (`marketOffers`). Stół map otwiera się nad ludusem. Przełącznik Ironman / bezpieczny ludus.
+- Siedem imion na ścianie placu (`YARD_WALL`).
+- Render budynku i scena placu wydzielone do #367 (area:art).
