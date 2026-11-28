@@ -4,7 +4,9 @@ import type { Weapon } from '../data/weapons';
 import { crowdGoldReward } from './crowd';
 import { FORGE_MATERIALS, forgeFightLoot, readForgedItem } from './forge';
 import type { ForgeMaterials } from './forge';
+import { lootItemId, rollLoot } from './items';
 import { awardExperience, fightExperience } from './progression';
+import { nextRandom } from './rng';
 import { updateSavedGame } from './save';
 import type { SavedCharacter } from './save';
 import type { CombatState } from './types';
@@ -15,6 +17,24 @@ export interface FightReward {
   readonly experience: number;
   readonly weapon?: Weapon;
   readonly forgeMaterials?: ForgeMaterials;
+  /** a piece of gear with rarity and affixes (#342): its item id, straight into the backpack */
+  readonly loot?: string;
+}
+
+/** a won bout drops gear this often (#342, docs/BUILDY.md 7.1); a champion always drops it, Rare or better */
+export const LOOT_CHANCE = 0.35;
+
+/**
+ * The gear a won bout drops, or undefined. Seeded by the bout's final RNG state and its id, so the same finished bout
+ * always drops the same thing (a reload cannot reroll it) and two bouts that ended alike still differ.
+ */
+export function fightLoot(state: CombatState, fightId: string, champion: boolean): string | undefined {
+  let seed = state.rngState >>> 0;
+  for (const ch of fightId) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const roll = nextRandom(seed);
+  if (!champion && roll.value >= LOOT_CHANCE) return undefined;
+  const level = Math.min(60, Math.max(1, Math.floor(state.fighters.player.level)));
+  return lootItemId(rollLoot(roll.state, level, champion ? 'rare' : 'common').item);
 }
 
 /**
@@ -33,12 +53,14 @@ export function getFightReward(state: CombatState, fightId: string, championPriz
   const won = state.winner === 'player';
   const prizeId = championPrizeId ?? enemy.weapon?.id;
   const weapon = won ? findChampionWeapon(prizeId) : undefined;
+  const loot = won ? fightLoot(state, fightId, !!championPrizeId && !!weapon) : undefined;
   return {
     fightId,
     gold: crowdGoldReward(won ? victoryGold(enemy.level) : 0, player.crowd),
     experience: state.rewards?.experience ?? fightExperience(state.winner, player.level, enemy.level),
     weapon,
     ...(won && { forgeMaterials: forgeFightLoot(state) }),
+    ...(loot && { loot }),
   };
 }
 
@@ -61,7 +83,9 @@ export function applyFightReward(character: SavedCharacter, reward: FightReward,
   if (!Number.isSafeInteger(gold)) throw new RangeError('Gold would exceed the save limit.');
   const progress = awardExperience(character, reward.experience);
   const id = reward.weapon?.id;
-  const inventory = takeWeapon && id ? takePrizeWeapon(character, id).inventory : character.inventory;
+  const taken = takeWeapon && id ? takePrizeWeapon(character, id).inventory : character.inventory;
+  // dropped gear (#342) goes to the backpack; the scroll only shows it
+  const inventory = reward.loot ? [...taken, reward.loot] : taken;
   const forgeMaterials = reward.forgeMaterials ? { ...reward.forgeMaterials } : undefined;
   if (forgeMaterials) {
     for (const material of FORGE_MATERIALS) {

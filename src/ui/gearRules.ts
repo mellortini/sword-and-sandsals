@@ -10,6 +10,9 @@ import { WEAPONS } from '../data/weapons';
 import { findShield } from '../data/shields';
 import type { ArmourImprovements } from '../core/types';
 import { EQUIP_SLOTS } from '../rig/PaperRig';
+import { readLootId } from '../core/lootId';
+import { RARITIES } from '../core/items';
+import { describeAffix } from '../data/affixes';
 
 /** The worn slots in the order the gear screen lists them (#197). */
 export const GEAR_SLOTS: readonly EquipmentSlot[] = [...EQUIP_SLOTS, 'weapon', 'offHand'];
@@ -74,6 +77,15 @@ export function careerLoadout(character: SavedCharacter): EquipmentLoadout {
 
 /** One line about an item: name with +N and the number that matters (armour or damage), or undefined for non-gear. */
 export function gearItem(id: string): { name: string; slot: EquipmentSlot | 'hand'; stat: string; minLevel: number; minMight: number } | undefined {
+  const item = plainGearItem(id);
+  // gear with affixes (#342): its rarity and what the affixes give follow the piece's own number
+  const { rarity, affixes } = readLootId(id);
+  if (!item || rarity === 'common') return item;
+  const label = RARITIES.find((r) => r.id === rarity)!.label;
+  return { ...item, stat: [item.stat, label, ...affixes.map(({ affix, value }) => describeAffix(affix, value))].join(' · ') };
+}
+
+function plainGearItem(id: string): { name: string; slot: EquipmentSlot | 'hand'; stat: string; minLevel: number; minMight: number } | undefined {
   const forged = readForgedItem(id);
   const armour = ITEMS.find((piece) => piece.id === forged.baseId);
   if (armour) {

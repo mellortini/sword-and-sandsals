@@ -1,11 +1,12 @@
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PULPPORT_CHAMPION_WEAPON, PULPPORT_LEAGUES } from '../data/leagues';
 import { WEAPONS } from '../data/weapons';
 import { createCombat, performAction } from './combat';
 import { enchantWeapon } from './enchant';
 import { upgradeForgeItem } from './forge';
 import { equipItem } from './inventory';
-import { applyFightReward, claimFightReward, getFightReward, victoryGold } from './rewards';
+import { readLootId } from './lootId';
+import { applyFightReward, claimFightReward, fightLoot, getFightReward, LOOT_CHANCE, victoryGold } from './rewards';
 import * as save from './save';
 import type { SavedCharacter } from './save';
 import { resolveAttributes } from './stats';
@@ -110,8 +111,11 @@ it.each(leaguePrizes)('awards and equips the $league champion weapon without add
   );
   expect(state.fighters.enemy.weapon?.id).not.toBe(prize.id);
   const fight = performAction(state, 'normal').state;
-  const reward = getFightReward(fight, `${league}-first`, prize.id);
-  if (!reward) throw new Error('Expected a completed championship bout.');
+  const full = getFightReward(fight, `${league}-first`, prize.id);
+  if (!full) throw new Error('Expected a completed championship bout.');
+  // a champion always drops gear too, Rare or better (#342); the rest of this test follows the weapon alone
+  expect(['rare', 'epic', 'legendary']).toContain(readLootId(full.loot).rarity);
+  const reward = { ...full, loot: undefined };
   expect(reward.weapon).toBe(prize);
   expect(WEAPONS.some(({ id }) => id === prize.id)).toBe(false);
 
@@ -136,4 +140,34 @@ it.each(leaguePrizes)('awards and equips the $league champion weapon without add
   expect(applyFightReward(packed, rematch, true).inventory).toEqual(['armor1', upgradedId]);
   const worn = { ...enchant.character, inventory: ['armor1'], hands: { offHand: upgradedId } };
   expect(applyFightReward(worn, rematch, true).inventory).toEqual(['armor1']);
+});
+
+describe('gear dropped by a won bout (#342)', () => {
+  const won = (seed: number) => performAction(createCombat(seed, { position: 4, attributes: { might: 2_000, precision: 100 } }, { position: 5 }), 'normal').state;
+
+  it('drops now and then, always the same for the same bout, into the backpack', () => {
+    let drops = 0;
+    const n = 400;
+    for (let i = 0; i < n; i++) {
+      const state = won(1);
+      const loot = fightLoot(state, `bout-${i}`, false);
+      expect(fightLoot(state, `bout-${i}`, false)).toBe(loot);
+      if (loot) drops++;
+    }
+    expect(drops / n).toBeGreaterThan(LOOT_CHANCE - 0.08);
+    expect(drops / n).toBeLessThan(LOOT_CHANCE + 0.08);
+
+    let i = 0;
+    let reward = getFightReward(won(1), `drop-${i}`);
+    while (!reward?.loot) reward = getFightReward(won(1), `drop-${++i}`);
+    expect(applyFightReward(character, reward, false).inventory).toEqual([...character.inventory, reward.loot]);
+  });
+
+  it('a champion always drops Rare or better', () => {
+    for (let i = 0; i < 50; i++) {
+      const champion = readLootId(fightLoot(won(1), `final-${i}`, true));
+      expect(['rare', 'epic', 'legendary']).toContain(champion.rarity);
+      expect(champion.affixes.length).toBeGreaterThanOrEqual(2);
+    }
+  });
 });

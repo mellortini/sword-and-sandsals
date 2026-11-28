@@ -32,6 +32,10 @@ describe('loot', () => {
       expect(item.affixes).toHaveLength(rules.affixCount);
       expect(new Set(item.affixes.map(({ id }) => id)).size).toBe(rules.affixCount);
       expect(item.affixes.every((a) => affixFits(a, 'slot' in item.base ? item.base.slot : 'weapon'))).toBe(true);
+      // one affix per effect, and none that does nothing in a bout yet (#342)
+      expect(item.affixes.filter(({ id }) => id === 'jagged' || id === 'tempered').length).toBeLessThanOrEqual(1);
+      expect(item.affixes.filter(({ id }) => id === 'reinforced' || id === 'laminated').length).toBeLessThanOrEqual(1);
+      expect(item.affixes.some(({ modifier }) => modifier.kind === 'regeneration' || modifier.kind === 'on-hit')).toBe(false);
     }
     expect(encountered.size).toBe(RARITIES.length);
     expect(new Set(RARITIES.map(({ frameColor }) => frameColor)).size).toBe(RARITIES.length);

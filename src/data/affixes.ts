@@ -71,6 +71,27 @@ export function affixScale(tier: number): number {
   return tier >= 9 ? 4 : tier >= 7 ? 3 : tier >= 4 ? 2 : 1;
 }
 
+const ATTRIBUTE_NAMES: Record<keyof Attributes, string> = {
+  might: 'Might', agility: 'Agility', precision: 'Precision', guard: 'Guard', vitality: 'Vitality', stamina: 'Stamina', charm: 'Charm', arcana: 'Arcana',
+};
+const STAT_TEXT: Record<AffixStat, (v: number) => string> = {
+  criticalChance: (v) => `+${v}% critical`, blockChance: (v) => `+${v}% block`, evasionBonus: (v) => `+${v} evasion`,
+  maxHealth: (v) => `+${v} health`, maxEnergy: (v) => `+${v} energy`,
+};
+
+/** what an affix with this value does, in a few words for the game ("+2 Might", "+6% block") */
+export function describeAffix(affix: Affix, value: number): string {
+  const m = affix.modifier;
+  switch (m.kind) {
+    case 'attribute': return `+${value} ${ATTRIBUTE_NAMES[m.key]}`;
+    case 'stat': return STAT_TEXT[m.key](value);
+    case 'attack': return `+${value} damage`;
+    case 'armour': return `+${value} armour`;
+    case 'regeneration': return `+${value} health regeneration`;
+    case 'on-hit': return `${value}% chance to cause ${m.status}`;
+  }
+}
+
 /** the value an affix rolls with on an item of this tier */
 export function affixValue(affix: Affix, tier: number): number {
   const m = affix.modifier;
