@@ -53,7 +53,7 @@ export const BUILDINGS: readonly Building[] = [
   },
   { id: 'enchanter', name: 'Enchantress', purpose: 'Fire, water, ink or wind on a weapon', note: (c) => `${c.gold} gold`, open: openEnchanter },
   {
-    id: 'temple', name: 'Glue Temple', purpose: 'Mend wounds, buy remedies',
+    id: 'temple', name: 'Hospice of St. Lumen', purpose: 'Mend wounds, buy remedies',
     note: (c) => { const { health, maxHealth } = templeHealingQuote(c); return health < maxHealth ? `wounded · ${health} / ${maxHealth} HP` : 'no wounds'; },
     open: openTemple,
   },
@@ -117,7 +117,7 @@ export function openTown(character: SavedCharacter, save: Save, onChange?: (c: S
   backdrop.innerHTML = `
     <div class="forge__panel town__panel" role="dialog" aria-modal="true" aria-labelledby="twTitle">
       <div class="forge__head">
-        <h3 id="twTitle">Pulpport</h3>
+        <h3 id="twTitle">Brackwater</h3>
         <div class="forge__name">${escapeHtml(character.name)} · level ${character.level}</div>
         <div class="town__gold">Gold <b id="twGold"></b></div>
       </div>

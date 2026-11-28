@@ -15,9 +15,9 @@ interface Region {
 }
 
 export const REGIONS: Readonly<Record<RegionId, Region>> = {
-  pulpport: { name: 'Pulpport' },
+  pulpport: { name: 'Brackwater' },
   kraftmoor: {
-    name: 'Kraftmoor',
+    name: 'Kragmoor',
     unlockAfterBout: PULPPORT_LEGEND.at(-1)!.id,
     openingStatus: 'soaked',
     startingPositions: { player: 6, enemy: 14 },

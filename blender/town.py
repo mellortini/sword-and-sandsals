@@ -910,7 +910,7 @@ def flame_sprite():
 # draw order = list order (back row first); `name` is what the town scene shows on hover. `id` matches BUILDINGS in
 # src/ui/town.ts (`gear` is the player's own pack and has no building)
 BUILDINGS = [
-    ('trophies', 'Hall of Fame', trophies), ('leagues', 'Arena', leagues), ('temple', 'Glue Temple', temple),
+    ('trophies', 'Hall of Fame', trophies), ('leagues', 'Arena', leagues), ('temple', 'Hospice of St. Lumen', temple),
     ('enchanter', 'Enchantress', enchanter), ('skills', 'Academy', skills),
     ('weaponsmith', 'Weaponsmith', weaponsmith), ('forge', 'Forge', forge), ('armourer', 'Armourer', armourer),
     ('trainer', 'Trainer', trainer), ('tavern', 'Tavern', tavern),

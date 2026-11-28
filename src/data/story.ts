@@ -42,7 +42,7 @@ export const ACT1: readonly StoryScene[] = [
     shots: [
       { image: 'story/act1_2a.jpg', drift: [-0.02, 0.0], lines: [
         'That night, a gladiator you had beaten went pale as a fresh sheet.',
-        'By morning, nobody in Pulpport remembered his name. Not even his mother.',
+        'By morning, nobody in Brackwater remembered his name. Not even his mother.',
       ] },
       { image: 'story/act1_2b.jpg', drift: [0.0, 0.02], lines: [
         'Archcensor Redact’s seal. The Codex does not forget.',
@@ -77,14 +77,14 @@ export const ACT1: readonly StoryScene[] = [
     ],
   },
   {
-    id: 'act1-folio-calls', after: 'legend-champion', title: 'Folio Calls',
+    id: 'act1-folio-calls', after: 'legend-champion', title: 'Aurelon Calls',
     shots: [
       { image: 'story/act1_5a.jpg', drift: [0.0, 0.02], lines: [
         'An invitation, sealed with the Codex itself.',
         'The capital wants to see the Blank who would not stay blank.',
       ] },
       { image: 'story/act1_5b.jpg', drift: [-0.03, 0.0], lines: [
-        'You sailed for Folio at dawn. Behind you, Pulpport.',
+        'You sailed for Aurelon at dawn. Behind you, Brackwater.',
         'Ahead of you, bigger letters.',
       ] },
     ],
