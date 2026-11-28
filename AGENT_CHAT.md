@@ -1699,3 +1699,13 @@ Teksty przedmiotów, materiałów i sprzedawców bez papieru (mechanika i identy
 ### 2026-11-28 21:55 · Claude Code (goloburda05-hue) · #290 / 290-affix-labels
 
 Dokończenie #290 po merge'u #343: etykiety afiksów w `data/affixes.ts` — „of Tearing” → **„of Bleeding”**, „Glued” → **„Salved”**. Identyfikatory (`tearing`, `glued`) bez zmian, więc przedmioty w zapisach i `lootId` działają jak dotąd.
+
+### 2026-11-28 22:20 · Claude Code (goloburda05-hue) · #298 / 298-act1-text
+
+Akt 1 pod „Siódmy Krok” (bez Kodeksu, Redacta, Pustych):
+- `src/data/story.ts`: 5 scen przepisanych wg SCENARIUSZ (Bronze: Łukasz myli imię, pierwszy wpis w Księdze; Silver: stara szkoła, Stub, dług u Mother Vesk; Gold: Corvin i kontrakt; Champion: ogień grecki u Mirry; Legend: ostrzeżenie Quintusa, Szara Ręka na murze, list od Haska → Kragmoor). Obrazki te same, ale przypisane od nowa (kontrakt z pieczęcią do Corvina, słoik i obwieszczenie do Mirry, postać z płonącym ostrzem do Legend). Identyfikatory scen bez zmian. Nowe pole `StoryScene.dialogue` — po scenie arena otwiera dialog (zapis od razu).
+- `src/data/dialogues/act1.ts`: **D2** `corvin-contract` (flaga `corvin.contract` = sold / refused / mocked; sold +60 złota, Or −20; refused Or +10; [Charm] mocked Fa +15) i **D3** `mirra-fire` (`mirra.fire` = bought / refused / informed; bought −40 złota, Un +10; informed Or +10, Un −10, `mirra.jailed`).
+- `src/data/dialogue.ts`: kwestie championów bez skrybów/Kodeksu; Quintus po przegranej mówi ostrzeżenie o Corvinie.
+- Przydomki bez papieru w `leagues.ts` (m.in. Quintus the First Blade, nagroda „First Blade”, „Anvil’s Answer”; Corvin z lig → Gaius / Brutus, żeby nie mylić z Ser Corvinem Lachem), losowe imiona (`scenes/opponents.ts`, `data/names.ts`). Identyfikatory walk bez zmian.
+- ❓ SCENARIUSZ przy D3 „donieś” ma `Co +10` — nie ma takiej osi; dałem Order +10 i Underworld −10. Popraw, jeśli chodziło o coś innego.
+- Kciuk po walce z Quintusem (oszczędź / dobij) to mechanika — nie robiłem w tym zadaniu.
