@@ -17,7 +17,7 @@ describe('forge screen rules', () => {
     expect(helmet).toMatchObject({ index: 0, label: 'Rag Wrap', level: 0, glow: 0, tier: 1, stat: { name: 'Armour', now: 1, next: 2 } });
     expect(helmet.cost).toEqual({ scraps: 2, glue: 1, ink: 0, threads: 1 });
     expect(helmet.missing).toEqual([]);
-    expect(sword).toMatchObject({ index: 1, label: 'Pressed Pulp Sword +3', level: 3, glow: 0.3, stat: { name: 'Damage' } });
+    expect(sword).toMatchObject({ index: 1, label: 'Rough Iron Sword +3', level: 3, glow: 0.3, stat: { name: 'Damage' } });
     expect(sword.stat.next).toBe(sword.stat.now + 1);
     expect(sword.missing).toEqual(['scraps', 'ink']);
     expect(sword.salvage).toEqual({ scraps: 3, glue: 1, ink: 0, threads: 0 });

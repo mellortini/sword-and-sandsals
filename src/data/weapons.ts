@@ -22,12 +22,12 @@ export interface Weapon {
 
 const TIERS = [
   { name: 'Scrapwood', damage: 4, minMight: 0 },
-  { name: 'Pressed Pulp', damage: 6, minMight: 1 },
-  { name: 'Layered Card', damage: 8, minMight: 2 },
-  { name: 'Riveted Card', damage: 11, minMight: 3 },
-  { name: 'Bronze Foil', damage: 14, minMight: 5 },
-  { name: 'Iron Laminate', damage: 18, minMight: 7 },
-  { name: 'Woven Steel', damage: 22, minMight: 9 },
+  { name: 'Rough Iron', damage: 6, minMight: 1 },
+  { name: 'Hammered Bronze', damage: 8, minMight: 2 },
+  { name: 'Riveted Bronze', damage: 11, minMight: 3 },
+  { name: 'Tempered Bronze', damage: 14, minMight: 5 },
+  { name: 'Forged Iron', damage: 18, minMight: 7 },
+  { name: 'Pattern Steel', damage: 22, minMight: 9 },
   { name: 'Legion Plate', damage: 27, minMight: 11 },
   { name: 'Champion', damage: 33, minMight: 14 },
   { name: 'Gilded Legend', damage: 40, minMight: 18 },

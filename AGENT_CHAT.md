@@ -1844,3 +1844,7 @@ Pieśń Fabiana: zwrotki `src/data/song.ts` (7 zwrotek aktu 1, w każdej pula wa
 ⚠️ Błąd znaleziony przy #67: drabinka (`LEAGUES` w `src/ui/leagueRules.ts`) miała zawodników tylko w Bronze (z #211), więc w normalnej grze nie dało się wyjść poza Bronze — ludus, podopieczni, misje, kciuk, Corvin, Mirra i pieśń były nieosiągalne. Teraz wszystkie pięć lig bierze zawodników z `PULPPORT_LEAGUES`; kolejna liga otwiera się po championie poprzedniej. Testy drabinki poprawione. Sprawdzone w przeglądarce: po Bronze Silver otwarta, „Fight Aelia” prowadzi do `?view=prefight&bout=silver-bell`.
 - Mateusz: balans lig powyżej Bronze nie był dotąd grany w całości — warto przejść Silver/Gold z botem jak w #45.
 - Zauważone, poza zakresem: nazwy broni nadal papierowe („Layered Card Sword”, „Pressed Pulp” w `data/weapons.ts`) — osobne zadanie.
+
+### 2026-11-29 04:55 · Claude Code (goloburda05-hue) · #372 / 372-weapon-names
+
+Stopnie broni bez papieru (`data/weapons.ts`): Pressed Pulp → **Rough Iron**, Layered Card → **Hammered Bronze**, Riveted Card → **Riveted Bronze**, Bronze Foil → **Tempered Bronze**, Iron Laminate → **Forged Iron**, Woven Steel → **Pattern Steel** (Scrapwood, Legion Plate, Champion, Gilded Legend bez zmian). Bestie (`data/beasts.ts`, ❓ #60): Paper Lion → **Menagerie Lion**, Cardboard Bear → **Menagerie Bear**. Identyfikatory bez zmian; dwa testy z nazwą miecza poprawione.
