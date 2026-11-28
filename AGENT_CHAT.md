@@ -1796,3 +1796,12 @@ Stół map: `src/core/missions.ts`, dane `src/data/missions.ts` (8 misji aktu 1:
 - `returnMissions`: rzut przeciw szansie z chwili wysłania, nagroda/koszt (efekty dialogów #292), rany, rekrut na listę `spared` (werbunek, odbicie), +50 do długu przy nieudanym odbiciu; karta zdarzenia jako jednowęzłowy dialog. Miasto przy wejściu: najpierw dni szkoły, potem powroty misji (raport + karty po kolei).
 - Flagi dla innych zadań: `intel.next` (zwiad — ❓ #306 Wywiad: zużyjcie przy następnej walce ligowej), `hale.escorted` / `hale.sponsor`, `lach.sabotaged`, `lach.spy-suspected`, `vesk.angered`, `greyhand.trail` = 1.
 - ❓ #302: wejście do Stołu map z ekranu ludusu (`openWarTable(character, saveGame)`); na razie `?view=town&wartable`.
+
+### 2026-11-29 01:50 · Claude Code (goloburda05-hue) · #306 / 306-scouting-intel
+
+Wywiad po zwiadzie: `src/core/intel.ts`.
+- Udany zwiad (#305) ustawia `intel.next`; następna **walka ligowa** gracza go zużywa (`spendIntel` przy zapisie po walce).
+- ⚠️ Kontrakt core: `FighterSetup.intel?: boolean` → `Fighter.intel` = `SCOUT_BONUS` (5) pkt trafienia dla wszystkich ciosów gracza (także celowanych); procent na przyciskach pokazuje to od razu (po przejściu przez ochronę przed pudłami, więc na przycisku +4…+7).
+- Przed walką notka „Scouted”: styl rywala, broń, najsłabiej opancerzona strefa (`scoutReport`). W 1. turze HUD pokazuje karteczkę nad panelem rywala „Means: a heavy blow” (`CombatHud.setIntent`, przewidywanie z tym samym ziarnem co jego AI — `rivalIntent`); znika po jego pierwszym ruchu.
+- Księga: nowe wyzwanie „Known in Advance” (wygrana po zwiadzie, +2, świadek Stub); `DuelBout.scouted`.
+- Dev: `?view=arena&intel`.

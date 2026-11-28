@@ -50,11 +50,13 @@ const RHYTHM_STRIP_TOP = -72;
 export class CombatHud extends Container {
   private readonly player = new FighterPanel();
   private readonly enemy = new FighterPanel();
+  /** what the scouted rival means to do (#306): a slip above its panel, shown in the first turn */
+  private readonly intent = new IntentSlip();
   private panelScale = 0;
 
   constructor(state: HudState, private readonly stageWidth: number, private readonly stageHeight: number) {
     super();
-    this.addChild(this.player, this.enemy);
+    this.addChild(this.player, this.enemy, this.intent);
     this.setPanelScale(1);
     this.player.setState(state.fighters.player, true);
     this.enemy.setState(state.fighters.enemy, true);
@@ -78,6 +80,19 @@ export class CombatHud extends Container {
     this.enemy.scale.set(scale);
     this.player.position.set(SIDE_MARGIN, y);
     this.enemy.position.set(this.stageWidth - PANEL_WIDTH * scale - SIDE_MARGIN, y);
+    this.placeIntent();
+  }
+
+  /** the rival's intent from a scout's report (#306), e.g. "Means: a heavy blow"; null hides it */
+  setIntent(text: string | null) {
+    this.intent.setText(text);
+    this.placeIntent();
+  }
+
+  private placeIntent() {
+    const s = this.panelScale;
+    this.intent.scale.set(s);
+    this.intent.position.set(this.enemy.x + (PANEL_WIDTH / 2) * s, this.enemy.y + (RHYTHM_STRIP_TOP - 34) * s);
   }
 
   /** stage y of the panels' top edge, crowd strip included (the action bar goes above it when it does not fit between the panels) */
@@ -332,5 +347,27 @@ class ShieldBadge extends Container {
     this.valueText.scale.set(1);
     if (this.valueText.width > 40) this.valueText.scale.x = 40 / this.valueText.width;
     this.alpha = broken ? 0.75 : 1;
+  }
+}
+
+/** a small paper slip with one line, centred on its position (#306) */
+class IntentSlip extends Container {
+  private readonly paper = new Graphics();
+  private readonly line = new Text({ style: { fontFamily: 'Georgia', fontSize: 24, fontStyle: 'italic', fill: '#3b2416' } });
+
+  constructor() {
+    super();
+    this.line.anchor.set(0.5);
+    this.addChild(this.paper, this.line);
+    this.visible = false;
+  }
+
+  setText(text: string | null) {
+    this.visible = !!text;
+    if (!text) return;
+    this.line.text = text;
+    const w = this.line.width + 36;
+    const h = 40;
+    this.paper.clear().roundRect(-w / 2, -h / 2, w, h, 5).fill(0xf1dfb8).stroke({ color: 0x8b5a2b, width: 2 });
   }
 }

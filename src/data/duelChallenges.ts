@@ -38,6 +38,7 @@ export const DUEL_CHALLENGES: readonly DuelChallenge[] = [
   { id: 'net', title: 'Caught in the Net', goal: 'Catch the opponent in a net and win.', value: 2, witness: JUDGES, met: (b) => b.netCaught },
   { id: 'counter', title: 'The Answer', goal: 'Land a counter-attack and win.', value: 1, witness: JUDGES, met: (b) => b.counterLanded },
   { id: 'head-crit', title: 'Crack the Helm', goal: 'Land a critical blow to the head and win.', value: 2, witness: JUDGES, met: (b) => b.headCrit },
+  { id: 'scouted', title: 'Known in Advance', goal: 'Win a league bout after your scouts watched the rival.', value: 2, witness: 'Stub', met: (b) => b.scouted },
   { id: 'giant-slayer', title: 'Giant Slayer', goal: 'Beat an opponent three or more levels above you.', value: 3, witness: HERALD, met: (b) => b.levelGap >= 3 },
   { id: 'technique', title: 'The Masters’ Way', goal: 'Use a Master’s technique and win.', value: 2, witness: MAGPIE, met: (b) => b.technique },
   { id: 'showman', title: 'The Showman', goal: 'Taunt three times and win.', value: 1, witness: HERALD, met: (b) => b.taunts >= 3 },

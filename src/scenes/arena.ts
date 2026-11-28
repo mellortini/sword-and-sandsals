@@ -44,6 +44,7 @@ import { sceneAfter } from '../data/story';
 import type { StoryScene } from '../data/story';
 import { playStory } from '../ui/storyPlayer';
 import { championBout, crowdThumb, decideThumb, joinChance } from '../core/thumb';
+import { SCOUT_BONUS, hasIntel, intentText, rivalIntent, scoutReport, spendIntel } from '../core/intel';
 import { openThumb } from '../ui/thumb';
 import { openDialogue } from '../ui/dialogue';
 import { DIALOGUES } from '../data/dialogues';
@@ -209,6 +210,10 @@ export async function showArena(
   leaveFightOnEscape(() => fighting);
   void (async () => {
     for (;;) {
+      // a scout's report on this league rival (#306): +5% to hit, the rival known, its first move shown
+      // a direct visit may ask for it: `&intel`
+      const scouted = career ? !!(enemy.bout && hasIntel(career)) : params.has('intel');
+      const rivalProfile: AiProfile = enemy.bout?.profile ?? enemy.profile ?? profile;
       const start = createCombat(seed,
         {
           name: player.name, attributes: career?.attributes ?? player.attributes,
@@ -224,12 +229,18 @@ export async function showArena(
           // a trial's rules (#296); with no healing the run's bouts carry the health left
           ...(trial && { trialRules: trial.rules }),
           ...(trialRun?.health !== undefined && { health: trialRun.health }),
+          ...(scouted && { intel: true }),
         },
         {
           name: enemy.name, attributes: enemy.attributes, level: enemy.level, equipment: enemy.equipment ?? devLoadout(enemy.look, 'eweapon'),
           techniques: enemy.techniques ?? (career ? [] : parseTechniques(params.get('etechniques'))),
         });
       presenter.reset(start);
+      if (scouted) {
+        const report = scoutReport(start.fighters.enemy, rivalProfile);
+        showNotice('Scouted', `${enemy.name} ${report.style}`, `Fights with ${report.weapon}; weakest at the ${report.weakness}. Your blows land ${SCOUT_BONUS}% more often.`);
+        if (!enemy.nemesis) hud.setIntent(`Means: ${intentText(rivalIntent(start, rivalProfile, seed ^ 0x85ebca6b))}`);
+      }
       if (trial && trialRun) {
         const rules = trial.rules.map((r) => TRIAL_RULE_TEXT[r].name).join(' · ');
         showNotice(`Trial of ${master!.name}`, trial.bouts > 1 ? `Bout ${trialRun.won + 1} of ${trial.bouts}` : rules, trial.rules.map((r) => TRIAL_RULE_TEXT[r].text).join(' '));
@@ -237,9 +248,13 @@ export async function showArena(
       menu.setVisible(true);
       fighting = true;
       const outcome = await runFight(start, {
-        pickers: { player: playerPicker, enemy: enemy.nemesis ? nemesisPicker(enemy.nemesis, seed ^ 0x85ebca6b) : aiPicker(enemy.bout?.profile ?? enemy.profile ?? profile, seed ^ 0x85ebca6b) },
+        pickers: { player: playerPicker, enemy: enemy.nemesis ? nemesisPicker(enemy.nemesis, seed ^ 0x85ebca6b) : aiPicker(rivalProfile, seed ^ 0x85ebca6b) },
         present: (events, after) => presenter.present(events, after),
-        pause: (next: FighterSide) => (next === 'enemy' ? pause(ENEMY_PAUSE) : Promise.resolve()),
+        pause: (next: FighterSide) => {
+          // the rival's intent holds for its first turn only (#306)
+          if (next === 'player') hud.setIntent(null);
+          return next === 'enemy' ? pause(ENEMY_PAUSE) : Promise.resolve();
+        },
       });
       fighting = false;
       menu.close();
@@ -263,7 +278,8 @@ export async function showArena(
       if (career) {
         // health after the bout and the potions left (#191) go to the save with the XP
         // and a bout takes a day of the story calendar (#291)
-        const afterSand = settleTempleCombat(career, outcome.state.fighters.player);
+        // the scout's report is spent on this bout (#306)
+        const afterSand = { ...settleTempleCombat(career, outcome.state.fighters.player), ...(scouted && { story: spendIntel(storyOf(career)) }) };
         // a defeat leaves half health (#45), so the next bout can always be fought
         const settled = passTime(outcome.state.winner === 'enemy' ? recoverFromDefeat(afterSand) : afterSand, 'fight');
         // achievements (#203): the bout first, then the level it ended on; the result screen keeps working on `after`

@@ -70,6 +70,8 @@ export interface DuelBout {
   readonly shieldBroken: boolean;
   /** the gladiator took off the opponent's shield arm */
   readonly severed: boolean;
+  /** a scout watched the opponent before the bout (#306) */
+  readonly scouted: boolean;
   /** the bout ended with the gladiator's power blow */
   readonly powerFinish: boolean;
   /** the crowd's favour at the end */
@@ -121,7 +123,7 @@ export function tallyDuel(state: CombatState, events: readonly CombatEvent[], ch
     healthLeft: me.health / me.stats.maxHealth,
     seventhStep, netCaught, counterLanded, headCrit,
     levelGap: foe.level - me.level,
-    technique, taunts, shieldBroken, severed,
+    technique, taunts, shieldBroken, severed, scouted: (me.intel ?? 0) > 0,
     powerFinish: state.winner === 'player' && lastBlow?.kind === 'power' && lastBlow.damage > 0,
     favour: me.crowd.favour,
     champion,
