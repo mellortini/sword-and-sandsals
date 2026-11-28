@@ -1695,3 +1695,7 @@ Teksty przedmiotów, materiałów i sprzedawców bez papieru (mechanika i identy
 - Żywioł zaklinaczki `ink` wyświetla się jako **Dread** (nadal straszy, `feared`).
 - Brother Tape → **Brother Tobiah**, „Monk-healer of St. Lumen” (`assets/npc/npcs.json` + `blender/npcs.py`, bez renderu) — to było w #289, przeoczyłem tam, bo nazwa siedzi w manifeście.
 - ❓ Mateusz: afiks „Glued” (`data/affixes.ts`) zostawiłem, bo #343 rusza ten plik — po jego merge'u można zmienić etykietę (np. „Salved”). Statusy `torn`/`taped` nie mają nazw w UI (tylko grafikę), więc tu nic do zmiany. Imiona rywali (Crixus Fold, Varro the Creased, Flamma Pulp…) i skille „Ink Study” zostawiłem.
+
+### 2026-11-28 21:55 · Claude Code (goloburda05-hue) · #290 / 290-affix-labels
+
+Dokończenie #290 po merge'u #343: etykiety afiksów w `data/affixes.ts` — „of Tearing” → **„of Bleeding”**, „Glued” → **„Salved”**. Identyfikatory (`tearing`, `glued`) bez zmian, więc przedmioty w zapisach i `lootId` działają jak dotąd.
