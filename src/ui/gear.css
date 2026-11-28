@@ -20,7 +20,24 @@
 .gear-item { grid-template-columns: 1fr auto; }
 .gear-item__stat { grid-column: 1; font-size: 12px; color: #5a4030; }
 .gear-item__stat b { color: #a8322a; }
-.gear-item button { grid-column: 2; grid-row: 1 / span 2; }
+.gear-item button { grid-column: 2; grid-row: 1 / -1; }
+/* rarity and affixes (#346): a coloured edge on the row, a label in the colour, the affixes as green tags */
+.gear-slot[style*='--rarity'], .gear-item[style*='--rarity'] {
+  box-shadow: inset 0 0 0 1px #a07a4f, inset 5px 0 0 var(--rarity);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--rarity) 22%, transparent), transparent 60%), #ecd9b0;
+  padding-left: 12px;
+}
+.gear-rarity {
+  margin-left: 6px; padding: 0 5px; border-radius: 2px; background: var(--rarity); color: #2a1a14;
+  font-size: 10px; font-weight: bold; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.gear-affix { margin-left: 6px; color: #3f6a1c; font-weight: bold; white-space: nowrap; }
+.gear__bonus { margin: 6px 2px 0; font-size: 12px; color: #5a4030; }
+.gear__bonus .gear-affix { color: #3f6a1c; }
+.gear-item__cmp { grid-column: 1; font-size: 11px; color: #6a5040; }
+.gear-item__cmp i { font-style: normal; font-weight: bold; margin-left: 4px; }
+.gear-item__cmp .up { color: #3f7a1c; }
+.gear-item__cmp .down { color: #a8322a; }
 .gear button {
   font: inherit; font-size: 12px; padding: 5px 8px; border: 0; border-radius: 3px; cursor: pointer; background: #6b4a3a; color: #f3e6d6;
 }

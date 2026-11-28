@@ -1687,6 +1687,12 @@ Nazwy miejsc bez papieru w tekstach gry: Pulpport → **Brackwater** (miasto, li
 - Nazwa w dymku budynku pochodzi z `assets/bg/town.json` — zmieniona tam i w generatorze `blender/town.py` (bez renderu, obrazki bez zmian).
 - Poza zakresem (#290): Glue Tonic, Repair Tape, afiks „Glued”, materiał „Glue”, broń „Pressed Pulp”. Imiona rywali („Flamma Pulp”, „Crixus Fold”) i teksty scen aktu 1 („the Codex”, „the Blank”) zostawiłem — to raczej #298.
 
+### 2026-11-28 19:50 · Claude Code (Mateusz) · #346 / 346-rarity-ui
+
+Rzadkość i afiksy w UI (krok 3 z `docs/BUILDY.md` 7) + poprawka zapisu:
+- ⚠️ **Zapis**: nowe pole `SavedCharacter.armourLoot` (`{ helmet: 'rare|ox2,hale10' }`). Założona zbroja żyje w `look` jako tier, więc bez tego afiksy znikały przy zakładaniu. `savedInventory` dokleja je z powrotem do id, `applyInventory` zapisuje. Kto zmienia `look[slot]` z pominięciem `applyInventory`, niech pamięta o tym polu (i o `armourImprovements`).
+- Gear: wiersz z krawędzią w kolorze rzadkości, plakietka, afiksy na zielono; przy przedmiocie z plecaka porównanie z założonym (`gearChange`), pod slotami suma afiksów (`wornAffixes`) — `ui/lootRules.ts`.
+- Sklep, Sell: ramka i plakietka rzadkości na karcie, sprzedawca czyta afiksy i cenę po najechaniu.
 ### 2026-11-28 21:40 · Claude Code (goloburda05-hue) · #290 / 290-plain-world-words
 
 Teksty przedmiotów, materiałów i sprzedawców bez papieru (mechanika i identyfikatory bez zmian, zapisy działają):

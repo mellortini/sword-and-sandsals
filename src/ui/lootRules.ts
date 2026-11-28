@@ -4,7 +4,9 @@ import { readLootId } from '../core/lootId';
 import type { RarityId } from '../core/lootId';
 import { RARITIES } from '../core/items';
 import { WEAPONS } from '../data/weapons';
-import { gearItem, weaponBase } from './gearRules';
+import type { SavedCharacter } from '../core/save';
+import type { Affix } from '../data/affixes';
+import { gearItem, savedInventory, weaponBase } from './gearRules';
 
 export interface LootView {
   readonly name: string;
@@ -33,4 +35,52 @@ export function lootView(id: string): LootView | undefined {
     stat: item.stat.split(' · ')[0],
     ...(weapon && { image: `ui/weapons/${weapon.family}${weapon.tier}.png` }),
   };
+}
+
+/** "+2 Might" for a gain, "−2 Might" for a loss */
+function signed(affix: Affix, delta: number): string {
+  return describeAffix(affix, Math.abs(delta)).replace(/^\+/, delta < 0 ? '−' : '+');
+}
+
+export interface GearChange {
+  readonly text: string;
+  readonly better: boolean;
+}
+
+/**
+ * What wearing `id` would change against what is worn in its slot now (#346): the piece's own number (armour, damage,
+ * shield health) and every affix, gained or lost. Empty when nothing would change; undefined for something not wearable.
+ */
+export function gearChange(character: SavedCharacter, id: string): { worn?: string; changes: GearChange[] } | undefined {
+  const offer = gearItem(id);
+  if (!offer) return undefined;
+  const wornId = savedInventory(character).equipped[offer.slot === 'hand' ? 'weapon' : offer.slot];
+  const worn = wornId === undefined ? undefined : gearItem(wornId);
+  const number = (stat: string) => Number(/-?\d+/.exec(stat)?.[0] ?? 0);
+  const changes: GearChange[] = [];
+  const base = number(offer.stat) - (worn ? number(worn.stat) : 0);
+  if (base) changes.push({ text: `${offer.stat.split(' ')[0]} ${base > 0 ? '+' : '−'}${Math.abs(base)}`, better: base > 0 });
+  const sums = new Map<string, { affix: Affix; delta: number }>();
+  for (const [from, sign] of [[id, 1], [wornId, -1]] as const) {
+    for (const { affix, value } of readLootId(from).affixes) {
+      const entry = sums.get(affix.id) ?? { affix, delta: 0 };
+      entry.delta += sign * value;
+      sums.set(affix.id, entry);
+    }
+  }
+  for (const { affix, delta } of sums.values()) if (delta) changes.push({ text: signed(affix, delta), better: delta > 0 });
+  return { worn: worn?.name, changes };
+}
+
+/** everything the worn gear's affixes add, one line per affix kind ("+3 Might", "+6% block") */
+export function wornAffixes(character: SavedCharacter): string[] {
+  const sums = new Map<string, { affix: Affix; value: number }>();
+  for (const id of Object.values(savedInventory(character).equipped)) {
+    for (const { affix, value } of readLootId(id).affixes) {
+      const entry = sums.get(affix.id) ?? { affix, value: 0 };
+      entry.value += value;
+      sums.set(affix.id, entry);
+    }
+  }
+  return [...sums.values()].map(({ affix, value }) => describeAffix(affix, value));
 }

@@ -36,7 +36,10 @@ export function savedInventory(character: SavedCharacter): Inventory {
     const tier = character.look[slot];
     if (tier <= 0) continue;
     const level = character.armourImprovements?.[slot] ?? 0;
-    equipped[slot] = level > 0 ? `${slot}${tier}^+${level}` : `${slot}${tier}`;
+    const piece = level > 0 ? `${slot}${tier}^+${level}` : `${slot}${tier}`;
+    // its rarity and affixes (#346) go back on outside the forge level, as in every item id
+    const loot = character.armourLoot?.[slot];
+    equipped[slot] = loot ? `${piece}|${loot}` : piece;
   }
   const weapon = character.hands?.weapon ?? (character.hands === undefined && isCatalogWeapon(character.look.weapon) ? character.look.weapon : undefined);
   if (weapon !== undefined) equipped.weapon = weapon;
@@ -48,11 +51,14 @@ export function savedInventory(character: SavedCharacter): Inventory {
 export function applyInventory(character: SavedCharacter, inventory: Inventory): SavedCharacter {
   const look = { ...character.look };
   const improvements: ArmourImprovements = {};
+  const armourLoot: NonNullable<SavedCharacter['armourLoot']> = {};
   for (const slot of EQUIP_SLOTS) {
     const id = inventory.equipped[slot];
     const { baseId, level } = readForgedItem(id);
     look[slot] = ITEMS.find((piece) => piece.id === baseId)?.tier ?? 0;
     if (level > 0) improvements[slot] = level;
+    // the worn piece keeps its rarity and affixes (#346): the look only holds the tier
+    if (look[slot] && id?.includes('|')) armourLoot[slot] = id.slice(id.indexOf('|') + 1);
   }
   const { weapon, offHand } = inventory.equipped;
   // the puppet shows the weapon's family and tier; with empty hands it keeps the starting gladius
@@ -67,6 +73,8 @@ export function applyInventory(character: SavedCharacter, inventory: Inventory):
   };
   if (Object.keys(improvements).length) next.armourImprovements = improvements;
   else delete next.armourImprovements;
+  if (Object.keys(armourLoot).length) next.armourLoot = armourLoot;
+  else delete next.armourLoot;
   return next;
 }
 
