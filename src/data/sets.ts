@@ -47,11 +47,11 @@ export interface SetBonus {
 /** per set tier 1-10: the bonus of three pieces, then of five */
 export const SET_BONUSES: Readonly<Record<number, readonly [three: SetBonus, five: SetBonus]>> = {
   1: [{ text: '+10% gold', rules: { goldBonus: 10 } },
-    { text: 'the crowd starts 15 favour higher for the underdog', rules: { crowdStart: 15 } }],
+    { text: 'the crowd starts 10 favour higher for the underdog', rules: { crowdStart: 10 } }],
   2: [{ text: '+1 Agility', attributes: { agility: 1 } },
     { text: 'steps cost 1 energy less', rules: { moveDiscount: 1 } }],
   3: [{ text: '+8 health', stats: { maxHealth: 8 } },
-    { text: '+1 health back every turn', rules: { regeneration: 1 } }],
+    { text: 'below half health, +1 health back every turn', rules: { regeneration: 1 } }],
   4: [{ text: '+5 evasion', stats: { evasionBonus: 5 } },
     { text: 'after a dodge, the next blow +15%', rules: { dodgeStrike: 15 } }],
   5: [{ text: '+1 Guard', attributes: { guard: 1 } },
@@ -63,7 +63,7 @@ export const SET_BONUSES: Readonly<Record<number, readonly [three: SetBonus, fiv
   8: [{ text: '+3 armour', stats: { armour: 3 } },
     { text: 'blows never knock you back', rules: { steadfast: 1 } }],
   9: [{ text: '+5% crowd favour', rules: { crowdBonus: 5 } },
-    { text: '+10% damage while the crowd favour is 70 or more', rules: { crowdFury: 10 } }],
+    { text: '+6% damage while the crowd favour is 70 or more', rules: { crowdFury: 6 } }],
   10: [{ text: '+3 Charm, +10% crowd favour', attributes: { charm: 3 }, rules: { crowdBonus: 10 } },
     { text: 'bouquets from the stands heal twice as much', rules: { bouquetHeal: 2 } }],
 };

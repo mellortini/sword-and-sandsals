@@ -256,3 +256,51 @@ Tydzień = 5 wygranych walk gracza (`victoryGold`) kontra ludus **bez wygranych 
 
 Sam ludus kosztuje ~5–10% przychodu z walk; cel 30–40% przychodu (SCENARIUSZ 5.3) mają dać wygrane podopiecznych i czesne:
 ❗ dla #301 — przy poziomie 15 to ok. 250–330 złota tygodniowo z `wardWinnings` + `otherIncome`, przy 22 ok. 350–450.
+
+## Sprzęt z afiksami, reguły i komplety (#358)
+
+Pomiar: `tools/gearBalance.ts`, uruchamiany przez
+`$env:GEAR_PAIRS=200; $env:GEAR_KITS=8; npm test -- src/core/gearBalance.test.ts --silent=false`.
+Każda liczba to procent wygranych gladiatora w danym sprzęcie przeciw takiemu samemu gladiatorowi w zwykłym sprzęcie
+tego samego tieru (pary z zamianą stron, pół walk dwóch agresorów, pół dwóch obrońców). Atrybuty jak w grze:
+5 pkt na poziom rozłożone po równo na 6 atrybutów walki (`tools/balance.ts` rośnie wolniej, co zawyża każdy sprzęt).
+
+**Punkty odniesienia** — te pojedynki są bardzo czułe, więc wynik czytamy w „poziomach przewagi”:
+
+| poziom | +1 Might | +1 poziom | komplet o tier wyżej | +3 poziomy |
+|---:|---:|---:|---:|---:|
+| 5 | 56% | 81% | 81% | 95% |
+| 12 | 53% | 77% | 73% | 92% |
+| 25 | 53% | 50%* | 75% | 93% |
+
+*na 25 poziomie jeden poziom nie zmienił jeszcze żadnego atrybutu (5 pkt / 6 atrybutów, zaokrąglenie w dół).
+
+**Rzadkość** (po strojeniu #358; w nawiasie przed):
+
+| poziom / tier | Fine broń | Rare broń | Epic broń | Legendary broń | cały komplet Fine | cały komplet Rare |
+|---|---:|---:|---:|---:|---:|---:|
+| 5 / 3 | 60% (73) | 69% (76) | 72% (74) | 70% (82) | 90% (93) | 96% (100) |
+| 12 / 6 | 60% (60) | 66% (68) | 75% (78) | 82% (84) | 94% (95) | 100% (100) |
+| 25 / 9 | 52% (52) | 69% (72) | 74% (79) | 80% (86) | 96% (97) | 100% (100) |
+
+Czyli: pojedynczy Fine ≈ ¼ poziomu, Rare ≈ ½, Epic/Legendary ≈ 1 poziom; cały komplet Fine ≈ 2–3 poziomy, Rare ≈ 3–4.
+Komplety Epic/Legendary na wszystkich 6 slotach wygrywają ~100% — to cel na długą grę, nie stan po kilku walkach.
+
+**Reguły** (jedna reguła na jednym przedmiocie, poziom 12): Stunning Blows 62%, Thirsty Edge 61% (było 65% przy 15%),
+Iron Skin 59% (było 64% przy pełnym pochłonięciu), Third Time Lucky 58%, Last Stand 57%, Sore Loser 56%,
+Spiked Rim 52%, Featherstep 51%, Showboat 51%, Coiled Spring 50%, Mending Guard 50%, Butcher's Due 50%.
+Uwaga: AI rzadko się cofa, prowokuje, skacze i blokuje, więc reguły „od zachowania” wypadają tu blisko 50% — gracz,
+który gra pod nie, wyciągnie więcej. Butcher's Due działa po walce (zdrowie w karierze), w pojedynku nic nie zmienia.
+
+**Komplety, 5 części** (pełny komplet przeciw 4 częściom + buty tier niżej): Beggar's Rags 61% (było 64%),
+Scrap Leather 49%, Padded Linen 62% (było 69%), Studded Hide 62%, Bronze Recruit 57%, Iron Scale 55%,
+Chain Veteran 63%, Legion Plate 57%, Champion's Bronze 64%, Gilded Legend 61% — każdy ≤ ½ poziomu.
+Bonusy za 3 części mieszczą się w szumie pomiaru (46–57%).
+
+**Zmiany #358**: skala z tierem 1/1/1/1/2/2/2/2/3/3 (było do ×4); Jagged/Tempered/Reinforced/Laminated zaczynają od
++1/+2 i rosną o 1 na stopień skali; regeneracja z afiksu zawsze +1; podpalenie/rozdarcie przy trafieniu 15% (było 25%);
+Thirsty Edge 10%; Iron Skin połowa pierwszego ciosu; Beggar's Rags tłum +10 (było +15); Padded Linen regeneruje tylko
+poniżej połowy zdrowia; Champion's Bronze +6% (było +10%).
+
+**Otwarte**: przeciwnicy nie mają afiksów, więc gracz z łupem będzie z czasem odjeżdżał drabince ligi.
+Do decyzji: dać przeciwnikom z wyższych lig afiksy (np. Fine od Silver, Rare od Gold) albo przyspieszyć ich poziomy.

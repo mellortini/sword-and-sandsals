@@ -41,7 +41,7 @@ describe('armour set bonuses (#349)', () => {
     const fighter = (equipment: EquipmentLoadout) => createCombat(1, { equipment }, {}).fighters.player;
     expect(fighter(full(2)).skillRules.moveDiscount).toBe(1);
     expect(fighter(full(6)).statusResistances.torn).toBe(50);
-    expect(fighter(full(1)).crowd.favour).toBe(fighter({}).crowd.favour + 15);
+    expect(fighter(full(1)).crowd.favour).toBe(fighter({}).crowd.favour + 10);
     expect(fighter(pieces(8, 4)).setRules).toBeUndefined();
     expect(fighter(full(8)).setRules?.steadfast).toBe(1);
   });
