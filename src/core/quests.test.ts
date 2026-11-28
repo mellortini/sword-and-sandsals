@@ -81,7 +81,8 @@ describe('tavern rumours and bets (#65)', () => {
     const early = heard({});
     const wins = Array.from({ length: 18 }, (_, i) => `bout${i}`);
     const late = heard({ leagueWins: wins, story: { ...newStory(), act: 2 } });
-    expect(early.size).toBe(3);
+    // three, and the toast to Mat (#311)
+    expect(early.size).toBe(4);
     expect(late.size).toBeGreaterThan(early.size + 3);
     expect([...late].some((r) => r.includes('grey hood'))).toBe(true);
     expect([...early].some((r) => r.includes('grey hood'))).toBe(false);

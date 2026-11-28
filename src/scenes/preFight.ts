@@ -24,6 +24,8 @@ import { addFighterPair } from './fighterPair';
 import { liveCrowd } from './liveCrowd';
 import { ENEMY_NAMES } from './opponents';
 import { findMaster, trialOpponent } from '../data/masters';
+import { heraldName } from '../data/cameos';
+import { showNotice } from '../ui/achievementToast';
 import { storyOf } from '../core/story';
 import type { AiProfile } from '../core/ai';
 
@@ -158,6 +160,11 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
         back, title: 'Champion bout', quote: champion.line,
         prize: { name: champion.weapon.name, damage: champion.weapon.damage, picture: `weapons/${champion.weapon.family}${champion.weapon.tier}.png` },
       } : { back, title: 'League bout' };
+      // Łukasz the Herald (#311) gets the name wrong until the hero has made one
+      if (saved) {
+        const called = heraldName(saved.name, storyOf(saved).reputation.fame, saved.leagueWins?.length ?? 0);
+        showNotice('Łukasz the Herald', `“In the left corner… ${called}!”`, called === saved.name ? 'He got it right. The crowd notices.' : 'Close enough, says the crowd.');
+      }
     } else if (nemesis && saved) {
       const rival = nemesisRival(nemesis, saved.level);
       enemy = preFightFighter(rival.name, rival.level, rival.look, rival.attributes, rival.equipment);

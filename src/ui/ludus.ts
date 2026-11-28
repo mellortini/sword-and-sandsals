@@ -8,6 +8,7 @@ import { marketOffers, recruit, wardCapacity, wardsOf } from '../core/wards';
 import type { RecruitOffer, Ward } from '../core/wards';
 import { wardsAway } from '../core/missions';
 import { TRAIT_RULES } from '../data/traits';
+import { GRUBY_KITCHEN, MAGPIE_ON_THE_WALL } from '../data/cameos';
 import { addFonts } from './counter';
 import type { LookPreview } from './lookPreview';
 import { openWarTable } from './warTable';
@@ -41,7 +42,8 @@ export function openLudus(character: SavedCharacter, save: (character: SavedChar
       <section aria-label="Wards"><h4 id="ldWardsTitle">Wards</h4><div class="ludus__wards" id="ldWards"></div></section>
       <section aria-label="Rooms"><h4>Rooms</h4><div class="ludus__rooms" id="ldRooms"></div></section>
       <section aria-label="Recruits"><h4>Recruits</h4><div class="tavern__quests" id="ldRecruits"></div></section>
-      <div class="ludus__wall" aria-label="Names carved in the yard wall"><i>Carved in the yard wall:</i> ${YARD_WALL.join(' · ')}</div>
+      <div class="ludus__wall" aria-label="Names carved in the yard wall"><i>Carved in the yard wall:</i> ${YARD_WALL.join(' · ')}
+        <span class="ludus__magpie">${MAGPIE_ON_THE_WALL}</span></div>
       <div class="forge__problem" id="ldProblem" role="status"></div>
       <div class="forge__actions">
         <button type="button" data-act="table">Map Table</button>
@@ -71,6 +73,7 @@ export function openLudus(character: SavedCharacter, save: (character: SavedChar
     return `<section class="forge-item ludus-room" style="--glow:0" aria-label="${rule.name}">
       <div class="forge-item__title"><span class="forge-item__name">${rule.name}</span><span class="forge-item__tier">level ${ludus.rooms[room]}</span></div>
       <div class="ludus-room__value"><b>${roomValue(ludus, room)}</b> ${rule.purpose}</div>
+      ${room === 'kitchen' && wardsOf(current).some((w) => w.id === 'gruby') ? `<div class="ludus-room__cook"><i>${GRUBY_KITCHEN}</i></div>` : ''}
       <div class="tavern-quest__buttons">${cost === undefined ? '<span class="ludus-room__max">Fully built</span>'
         : `<button type="button" class="tavern__do" data-act="upgrade" data-room="${room}" aria-disabled="${current.gold < cost}">Raise · ${cost} gold</button>`}</div>
     </section>`;
