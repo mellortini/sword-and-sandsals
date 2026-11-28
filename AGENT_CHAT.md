@@ -1632,3 +1632,8 @@ Praca nad GUI z ostatnich sesji Mateusza, wypchnięta w całości:
 - Arena: po walce kariery `recordDuelBout(…, tallyDuel(state, events, isChampionBout(id)))` przed osiągnięciami; nowe wpisy → powiadomienie „Book of Duels” (powyżej 2 — jedno zbiorcze).
 - Miasto: budynek `book` w `BUILDINGS` (`ui/town.ts`) i przycisk „Book” na górnym pasku (`scenes/town.ts`), obok Home.
 - Synchronizacja z main (po #333, #334): nowy pasek miasta z #334 zostaje, doszedł do niego tylko przycisk „Book”.
+
+### 2026-11-28 19:23 · Claude Code (Mateusz) · scenariusz / first-step-rename
+
+- Legendarny Mistrz **Fredi of Kamionka** nazywa się teraz **Pierwszy Krok** (w grze: *the First Step*). Tawerna: „Pod Krzywym Krokiem” / *The Crooked Step*. Zmienione: `docs/SCENARIUSZ.md`, `docs/FABULA.md`, plotka w `core/quests.ts`, tytuł w `ui/tavern.ts`.
+- ⚠️ W nowych scenach i dialogach (m.in. #311, #316) używajcie nowej nazwy. Starsze wpisy w tym pliku zostają bez zmian.
