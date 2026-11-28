@@ -221,3 +221,32 @@
 .counter-room .forge__actions button, .counter-room .skill-tree button { font-family: 'Cinzel', Georgia, serif; font-weight: 700; }
 .counter-room__parts .counter__exit { position: fixed; }
 .counter-room__parts .counter__bubble, .counter-room__parts .counter__vendor { position: fixed; }
+
+/* today's special (#353): one big card edged in its rarity's colour, the picture on the left, the details on the right */
+.special {
+  position: relative; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 2vh; align-items: center;
+  margin: 1vh auto; max-width: 70vh; padding: 2.4vh 2.4vh 2vh; border: 0.6vh solid var(--rarity); border-radius: 1.4vh;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--rarity) 22%, #fff8e3), #f0e0b8);
+  box-shadow: 0 0.8vh 0 rgba(40, 20, 10, 0.35); color: #3a2320; font-family: 'Alegreya', Georgia, serif;
+}
+.special__rarity {
+  position: absolute; top: -1.6vh; left: 2vh; padding: 0.2vh 1.2vh; border-radius: 0.5vh; background: var(--rarity); color: #2a1a14;
+  font-family: 'Cinzel', Georgia, serif; font-size: max(12px, 1.9vh); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.special__pic { display: flex; justify-content: center; align-items: center; min-height: 22vh; }
+.special__pic img { max-width: 100%; max-height: 26vh; }
+.special__name { margin: 0; font-family: 'Cinzel', Georgia, serif; font-size: max(15px, 2.8vh); font-weight: 800; color: #5c2a1c; }
+.special__stat { margin: 0.4vh 0; font-size: max(13px, 2vh); }
+.special__affixes { list-style: none; margin: 0.6vh 0; padding: 0; font-size: max(13px, 2.1vh); font-weight: 700; color: #3f6a1c; }
+.special__cmp { margin: 0.6vh 0 1.2vh; font-size: max(11px, 1.6vh); color: #6a5040; }
+.special__cmp i { font-style: normal; font-weight: bold; margin-left: 0.4vh; }
+.special__cmp .up { color: #3f7a1c; }
+.special__cmp .down { color: #a8322a; }
+.special__buy {
+  width: 100%; padding: 1.2vh 0; border: 0; border-radius: 0.6vh; cursor: pointer; background: #8a3a1e; color: #f3e6d6;
+  font: inherit; font-size: max(14px, 2.2vh); font-weight: bold;
+}
+.special__buy:hover, .special__buy:focus-visible { filter: brightness(1.15); outline: 0.3vh solid #3a2320; }
+.special__buy.poor { background: #7a6a5a; }
+.special__buy.owned { background: #4a6a3a; cursor: default; }
+@media (max-width: 700px) { .special { grid-template-columns: 1fr; } }

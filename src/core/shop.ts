@@ -11,7 +11,10 @@ import { LEAGUE_MAX_TIER } from './leagues';
 import type { League } from './leagues';
 import { shopDiscount } from './stats';
 import type { Attributes } from './types';
-import { RARITY_PRICE, readLootId } from './lootId';
+import { RARITY_PRICE, readLootId, writeLootId } from './lootId';
+import { RARITIES, pickAffixes } from './items';
+import { nextRandom } from './rng';
+import { affixValue } from '../data/affixes';
 
 export type Shop = 'armourer' | 'weaponsmith';
 export type ShopItem = Readonly<Item> | Weapon | Shield;
@@ -76,4 +79,58 @@ export function sellItem(customer: ShopCustomer, shop: Shop, id: string): Transa
   backpack.splice(index, 1);
   const inventory = { ...customer.inventory, backpack };
   return { ok: true, customer: { ...customer, gold, inventory }, price };
+}
+
+// ------------------------------------------------------------------ the daily special (#353, docs/BUILDY.md 7.1)
+
+/** what a daily special costs, times the plain piece's buying price */
+export const SPECIAL_MARKUP: Readonly<Record<'fine' | 'rare' | 'epic', number>> = { fine: 1.5, rare: 2.5, epic: 4 };
+
+export interface DailySpecial {
+  /** the item id, rarity and affixes included */
+  readonly id: string;
+  readonly base: ShopItem;
+  readonly rarity: keyof typeof SPECIAL_MARKUP;
+}
+
+/**
+ * The one piece with affixes a shop has today: from the league's stock, among the two best tiers the gladiator may
+ * already use, Fine (60%), Rare (30%) or Epic (10%). Seeded by the shop and the day, so it stays the same all day,
+ * whoever asks, and changes overnight.
+ */
+export function dailySpecial(shop: Shop, league: League, day: number, level: number): DailySpecial | undefined {
+  const usable = getShopStock(shop, league).filter((item) => item.minLevel <= level);
+  if (!usable.length) return undefined;
+  const top = Math.max(...usable.map(({ tier }) => tier));
+  const pool = usable.filter(({ tier }) => tier >= top - 1);
+  let state = (Math.imul(day >>> 0, 2654435761) ^ (shop === 'armourer' ? 0x5bd1e995 : 0x1b873593)) >>> 0;
+  const sample = () => {
+    const next = nextRandom(state);
+    state = next.state;
+    return next.value;
+  };
+  const base = pool[Math.floor(sample() * pool.length)];
+  const r = sample();
+  const rarity = r < 0.6 ? 'fine' : r < 0.9 ? 'rare' : 'epic';
+  const kind = 'family' in base ? 'weapon' : 'health' in base ? 'shield' : base.slot;
+  const count = RARITIES.find(({ id }) => id === rarity)!.affixCount;
+  const affixes = pickAffixes(kind, count, sample).map((affix) => ({ affix, value: affixValue(affix, base.tier) }));
+  return { id: writeLootId(base.id, rarity, affixes), base, rarity };
+}
+
+/** what the special costs this customer */
+export function specialPrice(special: DailySpecial, charm: number): number {
+  return Math.round(shopPrices(special.base, charm).buy * SPECIAL_MARKUP[special.rarity]);
+}
+
+/** buys today's special; only that exact piece counts as owned, so a plain copy of the same base does not block it */
+export function buyDailySpecial(customer: ShopCustomer, shop: Shop, league: League, day: number, level: number): Transaction {
+  const special = dailySpecial(shop, league, day, level);
+  if (!special) return { ok: false, customer, reason: 'not-stocked' };
+  const { backpack, equipped } = customer.inventory;
+  if ([...backpack, ...Object.values(equipped)].includes(special.id)) return { ok: false, customer, reason: 'already-owned' };
+  const price = specialPrice(special, customer.attributes.charm);
+  if (customer.gold < price) return { ok: false, customer, reason: 'insufficient-gold' };
+  const inventory = { ...customer.inventory, backpack: [...backpack, special.id] };
+  return { ok: true, customer: { ...customer, gold: customer.gold - price, inventory }, price };
 }
