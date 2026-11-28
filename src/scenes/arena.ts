@@ -46,6 +46,7 @@ import { playStory } from '../ui/storyPlayer';
 import { championBout, crowdThumb, decideThumb, joinChance } from '../core/thumb';
 import { SCOUT_BONUS, hasIntel, intentText, rivalIntent, scoutReport, spendIntel } from '../core/intel';
 import { openThumb } from '../ui/thumb';
+import { showDungeon } from './dungeon';
 import { openDialogue } from '../ui/dialogue';
 import { DIALOGUES } from '../data/dialogues';
 import type { NemesisMemory } from '../core/nemesis';
@@ -112,6 +113,8 @@ export async function showArena(
   context: SceneContext, fighters?: readonly [ArenaFighter, ArenaFighter], options: ArenaOptions = {},
 ): Promise<SceneUpdate> {
   const { world, params, ui, add, rigs } = context;
+  // a dungeon run (#308) is fought on its own floor: `?view=arena&dungeon=<id>`
+  if (!fighters && params.has('dungeon')) return (await showDungeon(context)) ?? (() => undefined);
   const askedArena = params.get('arena');
   const themeId: ArenaId = options.arena ?? (isArenaId(askedArena) ? askedArena : 'pulpport');
   const arena = new Container();

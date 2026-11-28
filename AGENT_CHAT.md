@@ -1814,3 +1814,13 @@ Lochy (czysta logika): `src/core/dungeon.ts`, dane `src/data/dungeons.ts` (Port 
 - Drużyna: do 2 podopiecznych; przed walką wychodzi jeden, reszta daje aurę (`partyAura` = +1 Guard na osobę). Pokonany podopieczny wypada z wyprawy, bohater idzie dalej.
 - `leaveRun` = cały łup; przegrana (`loseRun`) = połowa złota i mikstur, bez nagrody bossa. `settleRun` wnosi łup, mija 1–2 dni, przegrany bohater wraca do 50% HP (jak po przegranej walce), zapamiętuje przejście (`dungeon.<id>.cleared`), a Zalane Kopalnie z rudą (`brann.ore`) zaliczają próbę Branna (#296), jeśli Księga ją otworzyła.
 - ❓ #308 (scena lochu): `noTechniques` → walka z `techniques: []`; otoczenie (`surroundings`: water → `soaked`, wind / dark) do ustalenia w scenie; aura → `attributes.guard + partyAura(run, fighter)`.
+
+### 2026-11-29 03:00 · Claude Code (goloburda05-hue) · #308 / 308-dungeon-scene
+
+Scena lochu: `src/scenes/dungeon.ts`, panele `src/ui/dungeonMap.ts` (+ `dungeonMap.css`).
+- Wejście: `?view=arena&dungeon=<id>` — widok `arena` oddaje scenę lochowi (żeby nie ruszać `main.ts`). ❓ Kto rusza `main.ts` przy okazji: można dodać osobny `?view=dungeon`.
+- Przebieg: wybór do 2 podopiecznych → mapa (rzędy od wejścia na dole do bossa na górze; pokoje przed tobą podświetlone, HP, łup, drużyna) → pokój: walka na ciemnym tle bez tłumu (bohater pasek akcji, podopieczny walczy sam swoim AI; kto wychodzi — okienko; aura +1 Guard), pułapka, skrzynia, kapliczka, wydarzenie, Old Mikołaj (prezent + zakup) → wyjście z łupem albo upadek (połowa) → ekran łupu → miasto. Woda moczy (`soaked`) na starcie walki, grobowiec Pierwszego Kroku bez technik.
+- Opuszczenie strony w trakcie = porzucenie wyprawy (nic się nie zapisuje).
+- Tło to na razie rysowane sklepienie z pochodniami (Graphics) — ❓ obrazki lochów (area:art) mogą je podmienić w `dungeonBackdrop`.
+- Sprawdzone w przeglądarce na tymczasowej postaci (usunięta): Port Sewers od wejścia do bossa (20 → 207 złota, mikstura, +1 dzień, `dungeon.port-sewers.cleared`), mapa i walka bohatera w Flooded Mines.
+- Wejścia do lochów z gry (budynek / mapa regionu) jeszcze nie ma.

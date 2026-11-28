@@ -1,0 +1,20 @@
+/* The dungeon's panels and map (src/ui/dungeonMap.ts, #308) on the tavern's paper. */
+.dungeon-panel .tavern__panel { width: min(96vw, 760px); }
+.dungeon-panel__body { color: #f3e6d6; }
+.dungeon-panel__body p { margin: 4px 0; }
+.dungeon-status { margin-bottom: 8px; }
+.dungeon-map { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 6px 0; }
+.dungeon-row { display: flex; gap: 8px; justify-content: center; }
+.dungeon-room {
+  min-width: 82px; padding: 5px 8px; border-radius: 4px; text-align: center; font-size: 13px;
+  background: #4a3424; color: #cdb89a; border: 2px solid transparent; opacity: 0.6;
+}
+.dungeon-room--boss { background: #6b1f18; color: #f3e6d6; }
+.dungeon-room--elite { background: #5e3a20; }
+.dungeon-room--shrine, .dungeon-room--merchant { background: #2f4a3a; }
+.dungeon-room--chest, .dungeon-room--treasure { background: #6b5320; }
+.dungeon-room.is-visited { opacity: 0.35; text-decoration: line-through; }
+.dungeon-room.is-here { opacity: 1; border-color: #f3e6d6; text-decoration: none; }
+.dungeon-room.is-ahead { opacity: 1; border-color: #e0b060; }
+.dungeon-panel .forge__actions { flex-wrap: wrap; }
+.dungeon-panel .forge__actions button[aria-disabled='true'] { opacity: 0.45; cursor: default; }
