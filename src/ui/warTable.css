@@ -1,0 +1,10 @@
+/* The Map Table (src/ui/warTable.ts, #305): the tavern's panel and cards (tavern.css, forge.css) with ward ticks. */
+.war-table__out { margin: 0; padding: 0 0 0 18px; color: #f3e6d6; }
+.war-table__out li + li { margin-top: 3px; }
+.war-mission__line { font-size: 13px; color: #4a3020; }
+.war-mission__line b { font-variant: small-caps; letter-spacing: 0.04em; margin-right: 4px; }
+.war-mission__wards { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 13px; }
+.war-mission__wards label { cursor: pointer; }
+.war-mission__wards i { color: #6b4a2e; }
+.war-mission__chance { align-self: center; margin-right: auto; color: #5c2a1c; }
+.war-mission--locked { opacity: 0.55; }

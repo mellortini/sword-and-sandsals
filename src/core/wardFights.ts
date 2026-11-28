@@ -198,7 +198,10 @@ export function settleSchool(character: SavedCharacter, seed: number): { charact
     const day = last + 1;
     c = { ...c, story: { ...storyOf(c), day } };
     const bouts: WardOutcome[] = [];
+    // wards out on a mission (#305) neither fight nor rest at home until the day they are back
+    const away = new Set((c.missions ?? []).filter((m) => m.returns > day).flatMap((m) => m.wards));
     for (const ward of c.wards ?? []) {
+      if (away.has(ward.id)) continue;
       if (!readyToFight(ward)) {
         c = { ...c, wards: c.wards!.map((w) => (w.id === ward.id ? { ...w, fatigue: Math.max(0, w.fatigue - REST_PER_DAY) } : w)) };
         continue;

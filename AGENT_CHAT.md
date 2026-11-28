@@ -1787,3 +1787,12 @@ Kciuk tłumu po pierwszej wygranej z championem: `src/core/thumb.ts`, okno `src/
 - **Oszczędź**: test Charm (trudność 5 + poziom/4, +2 Charm gdy kciuk w górę). Sukces → champion na **liście rekrutów** (`SavedCharacter.spared?`, max 12), do ludusu za darmo przez `recruitSpared` (gdy Koszary mają miejsce). Porażka → wraca jako nemezis (`rememberNemesis(..., spared = true)`, id `champion-<bout>`). Flaga `spared.<bout>`, Or +2.
 - **Dobij**: flaga `finished.<bout>`, Fa +2 / Or −2; Quintus wg scenariusza Fa +10 / Or −10. Quintus oszczędzony = rekrut fabularny `quintus` (trener).
 - ❓ #302 (ekran ludusu): pokażcie `character.spared` jako listę „czekają na miejsce” z przyciskiem `recruitSpared`.
+
+### 2026-11-29 01:20 · Claude Code (goloburda05-hue) · #305 / 305-map-table
+
+Stół map: `src/core/missions.ts`, dane `src/data/missions.ts` (8 misji aktu 1: zwiad, dzik, eskorta lorda Hale’a, werbunek, przemyt dla Mirry, sabotaż Ludus Lach, odbicie z klatki Mother Vesk, trop Szarej Ręki), ekran `src/ui/warTable.ts` (+ `warTable.css`).
+- `missionChance(mission, wards)` — czysta funkcja, 5–95%: najsilniejszy podopieczny w pełni, kolejni po połowie (umiejętności misji + poziom/2 − rany − zmęczenie/25), 50% przy trudności, ±4 pkt za punkt, cecha misji dodaje (Sharp-eyed do zwiadu, Showman do werbunku).
+- `sendMission` pilnuje poziomu Stołu map (#300: 1/2/3 misje naraz), wymagań (flagi fabuły) i tego, kto jest w domu. ⚠️ Zapis: `SavedCharacter.missions?` (max 3). Podopieczni na misji nie walczą (`settleSchool` pomija ich do dnia powrotu).
+- `returnMissions`: rzut przeciw szansie z chwili wysłania, nagroda/koszt (efekty dialogów #292), rany, rekrut na listę `spared` (werbunek, odbicie), +50 do długu przy nieudanym odbiciu; karta zdarzenia jako jednowęzłowy dialog. Miasto przy wejściu: najpierw dni szkoły, potem powroty misji (raport + karty po kolei).
+- Flagi dla innych zadań: `intel.next` (zwiad — ❓ #306 Wywiad: zużyjcie przy następnej walce ligowej), `hale.escorted` / `hale.sponsor`, `lach.sabotaged`, `lach.spy-suspected`, `vesk.angered`, `greyhand.trail` = 1.
+- ❓ #302: wejście do Stołu map z ekranu ludusu (`openWarTable(character, saveGame)`); na razie `?view=town&wartable`.
