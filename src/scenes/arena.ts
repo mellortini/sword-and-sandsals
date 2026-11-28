@@ -46,6 +46,8 @@ import { playStory } from '../ui/storyPlayer';
 import { championBout, crowdThumb, decideThumb, joinChance } from '../core/thumb';
 import { SCOUT_BONUS, hasIntel, intentText, rivalIntent, scoutReport, spendIntel } from '../core/intel';
 import { openThumb } from '../ui/thumb';
+import { FirstBoutCoach } from '../ui/tutorial';
+import { isFirstBout } from '../ui/rookieRules';
 import { showDungeon } from './dungeon';
 import { isKragmoorBout } from '../data/regions';
 import { SONG_FLAG, songScene } from '../core/song';
@@ -195,8 +197,14 @@ export async function showArena(
     resolve?.(action);
   });
   arena.on('destroyed', () => menu.destroy());
+  // Magpie's lessons in a new gladiator's first bout (#76)
+  let coach: FirstBoutCoach | undefined;
   const playerPicker: ActionPicker = (state, options, slots) => new Promise((resolve) => {
-    choose = resolve;
+    coach?.show(options);
+    choose = (picked) => {
+      coach?.took(typeof picked === 'string' ? picked : 'action' in picked ? picked.action : undefined);
+      resolve(picked);
+    };
     // aimed attacks (#195): the zone chances of this turn and the opponent's armour per zone
     const zones = (['quick', 'normal', 'power'] as const).flatMap((a) => getAttackZoneOptions(state, a));
     menu.open(options, slots, { zones, armour: state.fighters.enemy.armourByZone }, state.fighters.player.net === true,
@@ -257,6 +265,7 @@ export async function showArena(
       }
       menu.setVisible(true);
       fighting = true;
+      if (career && isFirstBout(career)) coach = new FirstBoutCoach();
       const outcome = await runFight(start, {
         pickers: { player: playerPicker, enemy: enemy.nemesis ? nemesisPicker(enemy.nemesis, seed ^ 0x85ebca6b) : aiPicker(rivalProfile, seed ^ 0x85ebca6b) },
         present: (events, after) => presenter.present(events, after),
@@ -267,6 +276,8 @@ export async function showArena(
         },
       });
       fighting = false;
+      coach?.end();
+      coach = undefined;
       menu.close();
       menu.setVisible(false);
       // let the death and victory poses land before the result covers them

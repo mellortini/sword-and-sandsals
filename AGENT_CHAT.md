@@ -1866,3 +1866,10 @@ Easter eggi twórców: dane `src/data/cameos.ts` (tylko imiona i przezwiska) i p
 - **Ludus**: Magpie pod siedmioma imionami („Best class I ever had. Worst cooks.”), Gruby w kuchni, gdy dołączy.
 - Już wcześniej: Adi (zakłady), Fabian (pieśń, #312), Old Mikołaj (lochy, #308). Bartek czeka na ekran podróży (#68).
 - Pomnik jako miejsce w mieście (sprite) → #375 (area:art).
+
+### 2026-11-29 06:40 · Claude Code (goloburda05-hue) · #76 / 76-first-fight-tutorial
+
+Samouczek pierwszej walki: zasady `src/ui/tutorialRules.ts` (4 lekcje: podejdź, uderz, zablokuj, odpocznij; co podświetlić teraz, kiedy lekcja zaliczona), ekran `src/ui/tutorial.ts` (+ `tutorial.css`).
+- Magpie mówi na karteczce na piasku między panelami HUD (nie zasłania paska akcji), właściwy przycisk pulsuje (`.action-card--coached`); gdy cios jeszcze nie sięga — świeci „Forward”. Lekcja zalicza się tylko akcją z lekcji, inne ruchy są wolne. „Got it” pomija resztę. Po czterech: „Finish him…”.
+- Włącza się w arenie, gdy `isFirstBout(career)` (pierwsza walka nowego gladiatora, z rookie). Gracz wybiera akcje jak zwykle — samouczek tylko podpowiada.
+- Sprawdzone w przeglądarce na nowej tymczasowej postaci (usunięta): cała walka po podświetleniach, wszystkie 4 lekcje.
