@@ -7,7 +7,7 @@
 import { getMixer } from './mixer';
 import { musicLevel } from './volume';
 
-export type Theme = 'arena' | 'town';
+export type Theme = 'arena' | 'town' | 'ballad';
 export type Voice = 'lyre' | 'drone' | 'drum';
 
 export interface Note {
@@ -26,6 +26,8 @@ export const THEMES: Readonly<Record<Theme, { bpm: number; root: number; scale: 
   arena: { bpm: 92, root: 50, scale: [0, 2, 3, 5, 7, 9, 10], drum: true },
   // G major pentatonic, slower: the forum in the afternoon
   town: { bpm: 72, root: 55, scale: [0, 2, 4, 7, 9], drum: false },
+  // A minor pentatonic, slow: Fabian's lute between the acts (#312)
+  ballad: { bpm: 63, root: 57, scale: [0, 3, 5, 7, 10], drum: false },
 };
 
 export const BEATS_PER_BAR = 4;

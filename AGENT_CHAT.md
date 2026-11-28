@@ -1832,3 +1832,9 @@ Ekran ludusu: `src/ui/ludus.ts` (+ `ludus.css`), wpis `ludus` w `BUILDINGS` (`sr
 - 7 pomieszczeń z poziomem, wartością i „Raise · N gold” (`upgradeRoom`). Rekruci: lista oszczędzonych championów i rekrutów z misji („Take in”, za darmo) + targ dnia (`marketOffers`). Stół map otwiera się nad ludusem. Przełącznik Ironman / bezpieczny ludus.
 - Siedem imion na ścianie placu (`YARD_WALL`).
 - Render budynku i scena placu wydzielone do #367 (area:art).
+
+### 2026-11-29 04:10 · Claude Code (goloburda05-hue) · #312 / 312-fabian-song
+
+Pieśń Fabiana: zwrotki `src/data/song.ts` (7 zwrotek aktu 1, w każdej pula wariantów z warunkiem), wybór `src/core/song.ts` (`songContext`, `composeSong`, `songScene`).
+- Zależy od: startu z prologu (`prologue.start` = sword / hammer / dream — ❓ #297: ustawcie tę flagę przy wyborze D1), broni w ręku, oszczędzonych / dobitych championów (#304), kontraktu Corvina, ognia Mirry, Feint Step od Haska, Sławy. Zaczyna się prześmiewczo (koza), kończy balladą zależnie od Sławy.
+- Gra się raz, po ostatniej scenie aktu 1 (po championie Legend), w odtwarzaczu scen z napisami; muzyka: nowy motyw `ballad` w `audio/music.ts` (a-moll pentatonika, 63 BPM, bez bębna). Flaga `song.act1`.
