@@ -3,9 +3,9 @@ import type { AiProfile } from '../core/ai';
 import { createCombat, getAttackZoneOptions } from '../core/combat';
 import { passTime, storyOf } from '../core/story';
 import { TECHNIQUE_RULES, learnedTechniques, parseTechniques } from '../core/techniques';
-import { TRIAL_RULE_TEXT, afterTrialBout, startTrial, trialOpponentAttributes, trialStatus, winTrial } from '../core/trials';
+import { TRIAL_RULE_TEXT, afterTrialBout, startTrial, trialStatus, winTrial } from '../core/trials';
 import type { Trial, TrialRun } from '../core/trials';
-import { findMaster } from '../data/masters';
+import { findMaster, trialOpponent } from '../data/masters';
 import type { TechniqueId } from '../core/techniques';
 import type { TargetedAttack } from '../core/hitZones';
 import { saveGame } from '../core/save';
@@ -136,10 +136,9 @@ export async function showArena(
   let trial: Trial | undefined = master && master.rules.bouts > 0
     && (!options.career || trialStatus(options.career, storyOf(options.career), master.rules) === 'open') ? master.rules : undefined;
   let trialRun: TrialRun | undefined = trial && startTrial(trial);
-  if (trial && master?.opponent) {
-    const o = master.opponent;
-    const level = options.career?.level ?? player.level ?? 1;
-    enemy = { ...enemy, name: o.name, attributes: trialOpponentAttributes(o.attributes, level, o.edge), profile: o.profile, level, bout: undefined, nemesis: undefined, successor: undefined };
+  const trialFoe = trial && master && trialOpponent(master, options.career?.level ?? player.level ?? 1, options.career && storyOf(options.career));
+  if (trialFoe) {
+    enemy = { ...enemy, name: trialFoe.name, attributes: trialFoe.attributes, profile: trialFoe.profile, level: trialFoe.level, bout: undefined, nemesis: undefined, successor: undefined };
   }
   const asked = params.get('ai');
   const profile: AiProfile = asked === 'aggressor' || asked === 'defender' ? asked : PROFILES[Math.floor(Math.random() * PROFILES.length)];
