@@ -16,6 +16,9 @@ import type { SceneContext } from './common';
 import { leagueStage } from './leagueStage';
 import { loadSavedGladiator } from './savedGladiator';
 import { schoolReport, settleSchool } from '../core/wardFights';
+import { missionReport, returnMissions } from '../core/missions';
+import type { Dialogue } from '../core/dialogue';
+import { openWarTable } from '../ui/warTable';
 import { showNotice } from '../ui/achievementToast';
 import { TownBackdrop } from './townBackdrop';
 
@@ -86,6 +89,7 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
     return;
   }
   let gladiator: SavedCharacter | null = saved;
+  const cards: Dialogue[] = [];
   // the school's days since the last visit (#303): the wards' bouts, Ledger Day; the evening report as a notice
   if (gladiator) {
     const school = settleSchool(gladiator, Math.floor(Math.random() * 0xffffffff));
@@ -94,6 +98,16 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
       await saveGame(gladiator).catch(() => undefined);
       const report = schoolReport(school.days);
       if (report) showNotice('Ludus', school.days.length > 1 ? `${school.days.length} days at the school` : 'The school’s day', report);
+    }
+  }
+  // missions back from the Map Table (#305), after the school's days they were away for: their event cards one by one
+  if (gladiator) {
+    const back = returnMissions(gladiator);
+    if (back.returned.length) {
+      gladiator = back.character;
+      await saveGame(gladiator).catch(() => undefined);
+      showNotice('Map Table', back.returned.length > 1 ? 'Missions are back' : 'A mission is back', missionReport(back.returned)!);
+      cards.push(...back.returned.map((r) => r.card));
     }
   }
 
@@ -195,6 +209,19 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
     if (act === 'gear' || act === 'home' || act === 'book') void visit(act);
     else if (act === 'menu') location.search = '?view=title';
   });
+
+  // the returned missions' event cards (#305), then the Map Table when the address asks for it (`&wartable`)
+  if (gladiator && (cards.length || params.has('wartable'))) {
+    busy = true;
+    bar.hidden = true;
+    void (async () => {
+      for (const card of cards) gladiator = await openDialogue(gladiator!, card, saveGame);
+      if (params.has('wartable')) gladiator = await openWarTable(gladiator!, saveGame);
+      busy = false;
+      bar.hidden = false;
+      hud();
+    })();
+  }
 
   // a dialogue asked for in the address (#292): over the town, with the saved gladiator
   const talk = DIALOGUES[params.get('dialogue') ?? ''];
