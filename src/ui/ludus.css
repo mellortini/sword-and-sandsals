@@ -1,0 +1,13 @@
+/* Magpie's ludus (src/ui/ludus.ts, #302): the tavern's panel, wards with their puppets, the rooms in a grid. */
+.ludus .tavern__panel { width: min(96vw, 1040px); }
+.ludus__wards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; padding: 2px 4px 6px; }
+.ludus-ward__picture { height: 150px; display: flex; justify-content: center; align-items: flex-end; }
+.ludus-ward__picture canvas { max-height: 150px; width: auto; }
+.ludus-ward__traits, .ludus-ward__state { font-style: italic; color: #6b4a2e; font-size: 13px; }
+.ludus-ward__bars { font-size: 13px; color: #4a3020; }
+.ludus__rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; padding: 2px 4px 6px; }
+.ludus-room__value { font-size: 13px; color: #4a3020; }
+.ludus-room__max { font-style: italic; color: #6b4a2e; font-size: 13px; }
+.ludus__wall { margin: 6px 4px 0; color: #e8d3b0; letter-spacing: 0.04em; }
+.ludus__empty { color: #e8d3b0; }
+@media (max-width: 760px) { .ludus__wards, .ludus__rooms { grid-template-columns: 1fr 1fr; } }
