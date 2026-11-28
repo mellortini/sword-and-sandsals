@@ -49,9 +49,9 @@ export const BUILDINGS: readonly Building[] = [
   },
   {
     id: 'forge', name: 'Forge', purpose: 'Upgrade or salvage pack items',
-    note: (c) => { const m = c.forgeMaterials; return m ? `${m.scraps} scraps · ${m.glue} glue` : 'no materials yet'; }, open: openForge,
+    note: (c) => { const m = c.forgeMaterials; return m ? `${m.scraps} scrap iron · ${m.glue} pitch` : 'no materials yet'; }, open: openForge,
   },
-  { id: 'enchanter', name: 'Enchantress', purpose: 'Fire, water, ink or wind on a weapon', note: (c) => `${c.gold} gold`, open: openEnchanter },
+  { id: 'enchanter', name: 'Enchantress', purpose: 'Fire, water, dread or wind on a weapon', note: (c) => `${c.gold} gold`, open: openEnchanter },
   {
     id: 'temple', name: 'Hospice of St. Lumen', purpose: 'Mend wounds, buy remedies',
     note: (c) => { const { health, maxHealth } = templeHealingQuote(c); return health < maxHealth ? `wounded · ${health} / ${maxHealth} HP` : 'no wounds'; },

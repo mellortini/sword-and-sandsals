@@ -8,12 +8,12 @@ import { WEAPONS } from '../data/weapons';
 export type ForgeMaterial = (typeof FORGE_MATERIALS)[number];
 
 export const MATERIAL_NAMES: Readonly<Record<ForgeMaterial, string>> = {
-  scraps: 'Scraps', glue: 'Glue', ink: 'Ink', threads: 'Threads',
+  scraps: 'Scrap Iron', glue: 'Pitch', ink: 'Oil', threads: 'Threads',
 };
 
-const SINGULAR: Readonly<Record<ForgeMaterial, string>> = { scraps: 'Scrap', glue: 'Glue', ink: 'Ink', threads: 'Thread' };
+const SINGULAR: Readonly<Record<ForgeMaterial, string>> = { scraps: 'Scrap Iron', glue: 'Pitch', ink: 'Oil', threads: 'Thread' };
 
-/** "1 Scrap", "3 Scraps" */
+/** "1 Thread", "3 Threads" */
 export const materialAmount = (key: ForgeMaterial, n: number) => `${n} ${n === 1 ? SINGULAR[key] : MATERIAL_NAMES[key]}`;
 
 const NO_MATERIALS: ForgeMaterials = { scraps: 0, glue: 0, ink: 0, threads: 0 };
