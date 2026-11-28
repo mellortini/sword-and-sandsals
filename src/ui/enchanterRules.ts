@@ -5,7 +5,7 @@ import { gearItem, weaponBase } from './gearRules';
 import { WEAPONS } from '../data/weapons';
 
 export const POWERS: readonly EnchantPower[] = [1, 2, 3];
-export const ELEMENT_NAMES: Readonly<Record<EnchantElement, string>> = { fire: 'Fire', water: 'Water', ink: 'Ink', wind: 'Wind' };
+export const ELEMENT_NAMES: Readonly<Record<EnchantElement, string>> = { fire: 'Fire', water: 'Water', ink: 'Dread', wind: 'Wind' };
 const STATUS_TEXT = { burning: 'sets the foe burning', soaked: 'soaks the foe', feared: 'frightens the foe' } as const;
 
 /** A weapon the enchanter can work on: held in a hand or lying in the pack (#199). */

@@ -39,8 +39,8 @@ describe('forge screen rules', () => {
   });
 
   it('names only the materials that are not zero', () => {
-    expect(materialsText({ scraps: 3, glue: 0, ink: 1, threads: 0 })).toBe('3 Scraps · 1 Ink')
-    expect(materialsText({ scraps: 1, glue: 2, ink: 0, threads: 1 })).toBe('1 Scrap · 2 Glue · 1 Thread');;
+    expect(materialsText({ scraps: 3, glue: 0, ink: 1, threads: 0 })).toBe('3 Scrap Iron · 1 Oil')
+    expect(materialsText({ scraps: 1, glue: 2, ink: 0, threads: 1 })).toBe('1 Scrap Iron · 2 Pitch · 1 Thread');;
     expect(materialsText({ scraps: 0, glue: 0, ink: 0, threads: 0 })).toBe('nothing');
   });
 });

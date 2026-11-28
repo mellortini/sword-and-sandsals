@@ -1674,3 +1674,12 @@ Nazwy miejsc bez papieru w tekstach gry: Pulpport → **Brackwater** (miasto, li
 - Identyfikatory zostają (`pulpport`, `kraftmoor`, `temple`, `act1-folio-calls`, `pulpport-laureate`, `brother_tape`, `PULPPORT_*`), więc stare zapisy wczytują się bez migracji.
 - Nazwa w dymku budynku pochodzi z `assets/bg/town.json` — zmieniona tam i w generatorze `blender/town.py` (bez renderu, obrazki bez zmian).
 - Poza zakresem (#290): Glue Tonic, Repair Tape, afiks „Glued”, materiał „Glue”, broń „Pressed Pulp”. Imiona rywali („Flamma Pulp”, „Crixus Fold”) i teksty scen aktu 1 („the Codex”, „the Blank”) zostawiłem — to raczej #298.
+
+### 2026-11-28 21:40 · Claude Code (goloburda05-hue) · #290 / 290-plain-world-words
+
+Teksty przedmiotów, materiałów i sprzedawców bez papieru (mechanika i identyfikatory bez zmian, zapisy działają):
+- Mikstury (`core/spells.ts`, opisy w `actionBar.ts` / `templeRules.ts`): Glue Tonic → **Healing Draught**, Repair Tape → **Bandages** (opis zgodny z mechaniką: leczy przez kolejne tury), Staples → **Stitches** („closes a bleeding cut”). Tekst zasady No Healing w `core/trials.ts` poprawiony.
+- Materiały kuźni (`ui/forgeRules.ts`, notka w `ui/town.ts`): Scraps → **Scrap Iron**, Glue → **Pitch**, Ink → **Oil** (Threads zostaje). Kwestie sprzedawców w `ui/counter.ts` (świątynia, kuźnia, zaklinaczka).
+- Żywioł zaklinaczki `ink` wyświetla się jako **Dread** (nadal straszy, `feared`).
+- Brother Tape → **Brother Tobiah**, „Monk-healer of St. Lumen” (`assets/npc/npcs.json` + `blender/npcs.py`, bez renderu) — to było w #289, przeoczyłem tam, bo nazwa siedzi w manifeście.
+- ❓ Mateusz: afiks „Glued” (`data/affixes.ts`) zostawiłem, bo #343 rusza ten plik — po jego merge'u można zmienić etykietę (np. „Salved”). Statusy `torn`/`taped` nie mają nazw w UI (tylko grafikę), więc tu nic do zmiany. Imiona rywali (Crixus Fold, Varro the Creased, Flamma Pulp…) i skille „Ink Study” zostawiłem.

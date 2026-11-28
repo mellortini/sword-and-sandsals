@@ -32,6 +32,6 @@ it('does not offer a prize the gladiator already owns', () => {
 });
 
 it('lists only the materials that dropped', () => {
-  expect(materialsLine({ scraps: 2, glue: 0, ink: 1, threads: 0 })).toBe('2 Scraps · 1 Ink');
+  expect(materialsLine({ scraps: 2, glue: 0, ink: 1, threads: 0 })).toBe('2 Scrap Iron · 1 Oil');
   expect(materialsLine(undefined)).toBe('');
 });

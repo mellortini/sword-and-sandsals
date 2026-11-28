@@ -40,9 +40,9 @@ interface ItemDefinition {
 export const COMBAT_ITEMS: Readonly<Record<CombatItemId, ItemDefinition>> = {
   ember: { name: 'Ember', target: 'opponent', energyCost: 8, minArcana: 4, health: 'spellPower', status: 'burning' },
   drench: { name: 'Drench', target: 'opponent', energyCost: 5, minArcana: 3, status: 'soaked' },
-  'glue-tonic': { name: 'Glue Tonic', target: 'self', energyCost: 2, minArcana: 0, health: 12 },
-  'repair-tape': { name: 'Repair Tape', target: 'self', energyCost: 2, minArcana: 0, status: 'taped' },
-  staples: { name: 'Staples', target: 'self', energyCost: 2, minArcana: 0, health: 4, clears: 'torn' },
+  'glue-tonic': { name: 'Healing Draught', target: 'self', energyCost: 2, minArcana: 0, health: 12 },
+  'repair-tape': { name: 'Bandages', target: 'self', energyCost: 2, minArcana: 0, status: 'taped' },
+  staples: { name: 'Stitches', target: 'self', energyCost: 2, minArcana: 0, health: 4, clears: 'torn' },
 };
 
 const SLOT_INDEXES = [0, 1, 2, 3] as const;

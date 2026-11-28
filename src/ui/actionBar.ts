@@ -42,8 +42,8 @@ const ACTION_INFO = {
 /** What each combat-slot item does, for its card's tooltip (numbers from core/spells.ts). */
 const ITEM_INFO: Readonly<Record<CombatSlotOption['id'], string>> = {
   'glue-tonic': 'Drink to restore 12 health.',
-  'repair-tape': 'Tape yourself up against the next blows.',
-  staples: 'Restore 4 health and close a tear.',
+  'repair-tape': 'Bind your wounds: health comes back over the next turns.',
+  staples: 'Restore 4 health and close a bleeding cut.',
   ember: 'Set the opponent on fire.',
   drench: 'Soak the opponent.',
 };

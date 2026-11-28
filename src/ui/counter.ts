@@ -121,9 +121,9 @@ export class Counter {
 
 /** what each vendor says when a building's own screen opens in the counter frame */
 const GREETING: Readonly<Record<string, string>> = {
-  enchanter: 'Fire, water, ink or wind. Hand me the blade, and mind the drips.',
-  temple: 'Every tear can be mended, child. Sit, and let the glue set.',
-  forge: 'Bring me scraps and glue, and I’ll fold your gear stronger.',
+  enchanter: 'Fire, water, dread or wind. Hand me the blade, and mind the drips.',
+  temple: 'Every wound can be mended, child. Sit, and let the salve set.',
+  forge: 'Bring me scrap iron and pitch, and I’ll hammer your gear stronger.',
   trainer: 'Sweat first, glory later. Where do the points go today?',
 };
 
