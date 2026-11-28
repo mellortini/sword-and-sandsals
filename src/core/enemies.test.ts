@@ -5,6 +5,7 @@ import { createCombat } from './combat';
 import { generateEnemy } from './enemies';
 import { LEAGUE_MAX_TIER } from './leagues';
 import type { League } from './leagues';
+import { resolveAttributes, withGearAttributes } from './stats';
 
 const slots = ['helmet', 'armor', 'shoulders', 'greaves', 'boots'] as const;
 const leagues = Object.keys(LEAGUE_MAX_TIER) as League[];
@@ -55,7 +56,8 @@ describe('enemy generation', () => {
     const legend = generateEnemy(42, 60, 'legend');
     const beginner = createCombat(2, {}, bronze).fighters.enemy;
     const veteran = createCombat(2, {}, legend).fighters.enemy;
-    expect(veteran).toMatchObject({ name: legend.name, attributes: legend.attributes });
+    // the enemy's own attributes, plus what its armour set adds (#349)
+    expect(veteran).toMatchObject({ name: legend.name, attributes: withGearAttributes(resolveAttributes(legend.attributes), legend.equipment) });
     expect(veteran.stats.armour).toBeGreaterThan(beginner.stats.armour);
     expect(() => generateEnemy(42, 0, 'bronze')).toThrow(RangeError);
   });

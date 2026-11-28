@@ -50,3 +50,9 @@
   .gear-slot__name { white-space: nowrap; }
   .gear-slot__stat { display: none; }
 }
+/* the armour set (#349): pieces worn, bonuses in force (green), the next one (grey) */
+.gear__set { margin: 6px 2px 0; font-size: 12px; color: #5a4030; }
+.gear__set b { color: #3a2418; }
+.gear-set__on, .gear-set__next { display: block; margin-left: 10px; }
+.gear-set__on { color: #3f6a1c; font-weight: bold; }
+.gear-set__next { color: #8b7660; font-style: italic; }

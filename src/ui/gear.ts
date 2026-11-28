@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 import type { SavedCharacter } from '../core/save';
 import type { EquipmentSlot } from '../core/types';
-import { GEAR_SLOTS, SLOT_NAMES, gearItem, gearTotals, savedInventory, takeOff, wear, wearProblem } from './gearRules';
+import { GEAR_SLOTS, SLOT_NAMES, careerLoadout, gearItem, gearTotals, savedInventory, takeOff, wear, wearProblem } from './gearRules';
+import { wornSet } from '../core/sets';
 import './forge.css';
 import './gear.css';
 import { dressRoom } from './counter';
@@ -37,7 +38,7 @@ export function openGear(character: SavedCharacter, save: (character: SavedChara
         <div class="gear__totals" id="grTotals"></div>
       </div>
       <div class="gear__columns">
-        <section aria-labelledby="grWorn"><h4 id="grWorn">Worn</h4><div class="gear__worn" id="grSlots"></div><p class="gear__bonus" id="grBonus"></p></section>
+        <section aria-labelledby="grWorn"><h4 id="grWorn">Worn</h4><div class="gear__worn" id="grSlots"></div><p class="gear__set" id="grSet"></p><p class="gear__bonus" id="grBonus"></p></section>
         <section aria-labelledby="grPack"><h4 id="grPack">Pack</h4><div class="gear__pack" id="grItems"></div></section>
       </div>
       <div class="forge__problem" id="grProblem" role="status"></div>
@@ -68,6 +69,11 @@ export function openGear(character: SavedCharacter, save: (character: SavedChara
         ${item ? `<button type="button" data-act="off" data-slot="${slot}">Take off</button>` : '<span></span>'}
       </div>`;
     }).join('');
+    // the armour set (#349): pieces worn, what it gives now, what the next piece would add
+    const set = wornSet(careerLoadout(draft));
+    $('grSet').innerHTML = set ? `<b>${escapeHtml(set.name)}</b> ${set.pieces}/5`
+      + set.active.map((b, i) => `<span class="gear-set__on">${i ? '5' : '3'}: ${b.text}</span>`).join('')
+      + (set.next ? `<span class="gear-set__next">${set.next.pieces}: ${set.next.bonus.text}</span>` : '') : '';
     const bonus = wornAffixes(draft);
     $('grBonus').innerHTML = bonus.length ? `From your gear: ${bonus.map((b) => `<span class="gear-affix">${b}</span>`).join('')}` : '';
     const pack = draft.inventory.map((id, index) => ({ id, index, item: gearItem(id) })).filter((p) => p.item);
