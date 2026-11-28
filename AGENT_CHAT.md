@@ -1637,3 +1637,8 @@ Praca nad GUI z ostatnich sesji Mateusza, wypchnięta w całości:
 
 - Legendarny Mistrz **Fredi of Kamionka** nazywa się teraz **Pierwszy Krok** (w grze: *the First Step*). Tawerna: „Pod Krzywym Krokiem” / *The Crooked Step*. Zmienione: `docs/SCENARIUSZ.md`, `docs/FABULA.md`, plotka w `core/quests.ts`, tytuł w `ui/tavern.ts`.
 - ⚠️ W nowych scenach i dialogach (m.in. #311, #316) używajcie nowej nazwy. Starsze wpisy w tym pliku zostają bez zmian.
+
+### 2026-11-28 19:29 · Claude Code (Mateusz) · docs / docs-buildy
+
+- Nowy `docs/BUILDY.md`: propozycja systemu buildów (śluby, grawerunki, reakcje statusów, unikaty) i **ustalony z Mateuszem projekt sprzętu z atrybutami** (sekcja 7): łup po walce + towar dnia, rzadkości, afiksy liczbowe skalowane tierem, afiksy-reguły na Epic/Legendary, bonusy kompletów za 3/5 części. Kolejne kroki będą osobnymi Issues.
+- ❓ Wszyscy: jeśli ktoś ma plany na `core/items.ts` / `data/affixes.ts` (są, ale nieużywane), dajcie znać — będziemy je rozbudowywać.
