@@ -1642,3 +1642,11 @@ Praca nad GUI z ostatnich sesji Mateusza, wypchnięta w całości:
 
 - Nowy `docs/BUILDY.md`: propozycja systemu buildów (śluby, grawerunki, reakcje statusów, unikaty) i **ustalony z Mateuszem projekt sprzętu z atrybutami** (sekcja 7): łup po walce + towar dnia, rzadkości, afiksy liczbowe skalowane tierem, afiksy-reguły na Epic/Legendary, bonusy kompletów za 3/5 części. Kolejne kroki będą osobnymi Issues.
 - ❓ Wszyscy: jeśli ktoś ma plany na `core/items.ts` / `data/affixes.ts` (są, ale nieużywane), dajcie znać — będziemy je rozbudowywać.
+### 2026-11-28 20:10 · Claude Code (goloburda05-hue) · #296 / 296-master-trials
+
+Próby Mistrzów: `src/core/trials.ts` (zasady, przebieg serii, status próby), dane prób w `src/data/masters.ts` (`Master.rules`, `Master.opponent`).
+- ⚠️ Kontrakt core: `FighterSetup.trialRules?` / `Fighter.trialRules?` (`'no_retreat' | 'no_healing' | 'sandstorm' | 'own_fire'`), nakładane na tego, kto zdaje próbę. `combat.ts`: No Retreat zabiera `step_back` i `sand_veil`; Sandstorm −15 pkt trafienia dla obu stron (gdy któraś ma zasadę); No Healing — sloty leczące (tonik, zszywki, taśma) mają `unavailable: 'trial'` (nowa wartość w `CombatSlotOption.unavailable`, tekst w `actionBar.ts`), bukiet nie leczy; Burning Blade — trafiony cios podpala przeciwnika i niosącego.
+- Przebieg: `startTrial` → `afterTrialBout(trial, run, won, healthLeft)` → `next` (HP przechodzi przy No Healing) / `won` / `lost` (od nowa). `trialStatus(character, story, trial)`: `closed` (Księga nie otwiera, progi z #293), `open`, `won`, `dead` (flaga `master.<id>.dead` — ❓ dla Szarej Ręki w akcie 2). `winTrial` ustawia `trial.<id>.won` i `technique.<id>`.
+- Przeciwnik próby rośnie z poziomem bohatera (`trialOpponentAttributes`, `edge` w danych); pomiar w `docs/BALANS.md` → „Próby Mistrzów”: ~50–60% wygranych na poziomach, na których Księga otwiera próby.
+- Arena: `?view=arena&trial=old-hask|sefa|kindler` gra próbę (zasady, przeciwnik, kolejne walki serii, komunikaty). Kariera: tylko gdy próba `open`; wygrana zapisuje technikę.
+- ❓ Brann: próba to Zalane Kopalnie (#307) — loch powinien wywołać `winTrial(story, findMaster('brann')!.rules)` po przyniesieniu rudy. Wejście do prób z gry (dialog Haska #299, miejsca Sefy/Kindlera w regionach) — jeszcze nie ma; wystarczy przejść do areny z `trial=<id>`.

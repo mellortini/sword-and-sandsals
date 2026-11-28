@@ -47,7 +47,7 @@ const ITEM_INFO: Readonly<Record<CombatSlotOption['id'], string>> = {
   ember: 'Set the opponent on fire.',
   drench: 'Soak the opponent.',
 };
-const UNAVAILABLE_TEXT = { energy: 'Not enough energy.', arcana: 'Needs more Arcana.' } as const;
+const UNAVAILABLE_TEXT = { energy: 'Not enough energy.', arcana: 'Needs more Arcana.', trial: 'Not in this trial.' } as const;
 
 /**
  * The trident's net (#258) has a card of its own at the end of the attacks, shown only while the fighter still holds

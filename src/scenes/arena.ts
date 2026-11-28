@@ -2,7 +2,10 @@ import { Container, Sprite } from 'pixi.js';
 import type { AiProfile } from '../core/ai';
 import { createCombat, getAttackZoneOptions } from '../core/combat';
 import { passTime, storyOf } from '../core/story';
-import { learnedTechniques, parseTechniques } from '../core/techniques';
+import { TECHNIQUE_RULES, learnedTechniques, parseTechniques } from '../core/techniques';
+import { TRIAL_RULE_TEXT, afterTrialBout, startTrial, trialOpponentAttributes, trialStatus, winTrial } from '../core/trials';
+import type { Trial, TrialRun } from '../core/trials';
+import { findMaster } from '../data/masters';
 import type { TechniqueId } from '../core/techniques';
 import type { TargetedAttack } from '../core/hitZones';
 import { saveGame } from '../core/save';
@@ -97,6 +100,8 @@ const pause = (sec: number) => new Promise<void>((r) => setTimeout(r, sec * 1000
  * never during an animation. At 0 HP the result screen offers a rematch or the way back to the title.
  * Pre-fight passes the two gladiators it showed; a direct visit (`?view=arena[&tier=N][&ai=aggressor|defender][&shield=N][&eshield=N]
  * [&weapon=id][&eweapon=id][&techniques=all|feint_step,…][&etechniques=…]`) uses random ones.
+ * `&trial=old-hask|sefa|kindler` fights a Master's trial (#296): its rules, its opponent, its bouts in a row; a career
+ * gladiator learns the technique when the Book of Duels has opened the trial.
  */
 export async function showArena(
   context: SceneContext, fighters?: readonly [ArenaFighter, ArenaFighter], options: ArenaOptions = {},
@@ -126,6 +131,16 @@ export async function showArena(
     { name: 'Opponent', look: { ...randomLook(tier), ...shieldOf('eshield') }, ...mightOf('emight') },
   ];
   let enemy: ArenaFighter = firstEnemy;
+  // a Master's trial (#296): a career fights it only once the Book of Duels opens it (and not again once won)
+  const master = findMaster(params.get('trial') ?? '');
+  let trial: Trial | undefined = master && master.rules.bouts > 0
+    && (!options.career || trialStatus(options.career, storyOf(options.career), master.rules) === 'open') ? master.rules : undefined;
+  let trialRun: TrialRun | undefined = trial && startTrial(trial);
+  if (trial && master?.opponent) {
+    const o = master.opponent;
+    const level = options.career?.level ?? player.level ?? 1;
+    enemy = { ...enemy, name: o.name, attributes: trialOpponentAttributes(o.attributes, level, o.edge), profile: o.profile, level, bout: undefined, nemesis: undefined, successor: undefined };
+  }
   const asked = params.get('ai');
   const profile: AiProfile = asked === 'aggressor' || asked === 'defender' ? asked : PROFILES[Math.floor(Math.random() * PROFILES.length)];
 
@@ -203,12 +218,19 @@ export async function showArena(
           techniques: career ? learnedTechniques(storyOf(career)) : player.techniques ?? parseTechniques(params.get('techniques')),
           // health carries over between bouts and potions from the temple sit in the combat slots (#191)
           ...(career && { health: boutStartHealth(career.health), slots: templeCombatSlots(career.inventory) }),
+          // a trial's rules (#296); with no healing the run's bouts carry the health left
+          ...(trial && { trialRules: trial.rules }),
+          ...(trialRun?.health !== undefined && { health: trialRun.health }),
         },
         {
           name: enemy.name, attributes: enemy.attributes, level: enemy.level, equipment: enemy.equipment ?? devLoadout(enemy.look, 'eweapon'),
           techniques: enemy.techniques ?? (career ? [] : parseTechniques(params.get('etechniques'))),
         });
       presenter.reset(start);
+      if (trial && trialRun) {
+        const rules = trial.rules.map((r) => TRIAL_RULE_TEXT[r].name).join(' · ');
+        showNotice(`Trial of ${master!.name}`, trial.bouts > 1 ? `Bout ${trialRun.won + 1} of ${trial.bouts}` : rules, trial.rules.map((r) => TRIAL_RULE_TEXT[r].text).join(' '));
+      }
       menu.setVisible(true);
       fighting = true;
       const outcome = await runFight(start, {
@@ -223,6 +245,17 @@ export async function showArena(
       await pause(1.2);
       let progress: FightProgress | undefined;
       let story: StoryScene | undefined;
+      // a trial's bout (#296): the next one of the run, the trial lost, or won and the technique learned
+      let trialWon = false;
+      if (trial && trialRun) {
+        const step = afterTrialBout(trial, trialRun, outcome.state.winner === 'player', outcome.state.fighters.player.health);
+        if (step.outcome === 'next') trialRun = step.run;
+        else {
+          trialRun = startTrial(trial);
+          trialWon = step.outcome === 'won';
+          if (!trialWon) showNotice(`Trial of ${master!.name}`, 'Failed', 'Rest, and try the trial again from the first bout.');
+        }
+      }
       let payout: FightPayout | undefined;
       if (career) {
         // health after the bout and the potions left (#191) go to the save with the XP
@@ -258,6 +291,7 @@ export async function showArena(
         const reward = getFightReward(outcome.state, fightId, championPrizeId(enemy.bout?.id));
         if (reward) payout = payFightReward(fought.character, reward);
         progress = payout?.progress ?? { earned: 0, before: fought.character, after: fought.character };
+        if (trialWon) progress = { ...progress, after: { ...progress.after, story: winTrial(storyOf(progress.after), trial!) } };
         const leveled = recordForCareer(progress.after, { type: 'level', level: progress.after.level });
         progress = { ...progress, after: leveled.character };
         career = progress.after;
@@ -265,6 +299,7 @@ export async function showArena(
         // the bar still shows the XP if saving fails; the next fight starts from it again
         await saveGame(career).catch(() => undefined);
       }
+      if (trialWon) showNotice(`Trial of ${master!.name}`, `Technique learned: ${TECHNIQUE_RULES[trial!.technique].name}`, master!.trial);
       if (story) {
         await playStory(story);
         story = undefined;
@@ -293,7 +328,9 @@ export async function showArena(
         location.search = boutUrl(ladder.bout.id);
         return;
       }
-      if (choice === 'next') {
+      // a trial's next bout (or a try again) is with the same opponent; a career's trial won is over
+      if (trialWon && career) trial = trialRun = undefined;
+      if (choice === 'next' && !trial) {
         // #187: same gear, at most 5% stronger, at most one level above the player
         enemy = enemy.successor
           ?? { ...nextOpponent(enemy, career?.level ?? player.level ?? 1), nemesis: undefined, bout: undefined, equipment: undefined, profile: undefined };

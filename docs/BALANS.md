@@ -223,3 +223,20 @@ Pierwsza walka nowego gladiatora jest łatwa (#324), więc to wystarcza.
 
 Poza modelem: nagrody tłumu w przedmiotach, materiały kuźni (bez wartości w złocie), zaklęcia i ulepszenia kuźni, tarcze.
 
+
+## Próby Mistrzów (#296)
+Zasady prób (`core/trials.ts`) nakłada się na gracza: **No Retreat** (Old Hask: bez kroku w tył i bez Sand Veil),
+**Sandstorm** (Sefa: −15 pkt trafienia dla obu stron), **No Healing** (Sefa: bez tonika, zszywek, taśmy i bukietu; HP przechodzi
+między trzema walkami serii), **Burning Blade** (Kindler: każdy trafiony cios podpala przeciwnika i niosącego). Próba Branna to loch (#307).
+Przeciwnik próby rośnie z poziomem bohatera: kształt atrybutów z `data/masters.ts` × punkty gladiatora tego poziomu × `edge`.
+
+Pomiar (300 prób na wiersz, bez sprzętu, bohater ze skupionymi atrybutami, agresor; cała seria dla Sefy):
+
+| próba | edge | poziom 5 | poziom 12 | poziom 20 |
+|---|---:|---:|---:|---:|
+| Old Hask (1 walka, No Retreat) | 1,08 | 60% | 54% | 47% |
+| Sefa (3 walki, Sandstorm + No Healing) | 0,85 | 33% | 52% | 90% |
+| Kindler (1 walka, Burning Blade) | 1,15 | 52% | 54% | 58% |
+
+Próg Księgi (10 / 50 / 70) otwiera je mniej więcej na poziomach 4–6, 14–16 i 19–22, gdzie szansa wynosi ok. 50–65%.
+Przy `edge` 1,25 szanse spadają poniżej 20%, przy 0,9 rosną powyżej 90% — wartości są wrażliwe, zmieniajcie po 0,03.

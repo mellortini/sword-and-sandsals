@@ -8,6 +8,7 @@ import type { CombatItemId, CombatSlots } from './spells';
 import type { StatusEffect, StatusResistances, StatusTick } from './status';
 import type { CombatWeapon } from './weapons';
 import type { TechniqueId } from './techniques';
+import type { TrialRule } from './trials';
 
 export type FighterSide = 'player' | 'enemy';
 export type AttackKind = 'quick' | 'normal' | 'power' | 'charge';
@@ -45,6 +46,8 @@ export interface FighterSetup {
   rhythm?: boolean;
   /** the Masters' techniques this fighter knows (#295); they need Rhythm, so `rhythm: false` leaves them out */
   techniques?: readonly TechniqueId[];
+  /** the special rules of a Master's trial this fighter takes (#296, `core/trials.ts`) */
+  trialRules?: readonly TrialRule[];
   skills?: readonly SkillId[];
   position?: number;
 }
@@ -103,6 +106,8 @@ export interface Fighter {
   stoneGuard?: boolean;
   /** behind the Sand Veil (#295) until its next turn: blows are harder to land, a miss blinds the attacker */
   veiled?: boolean;
+  /** a Master's trial taken in this bout (#296): its rules bind this fighter (a sandstorm blows on both) */
+  trialRules?: readonly TrialRule[];
   crowd: CrowdStanding;
   statuses: readonly StatusEffect[];
   statusResistances: StatusResistances;

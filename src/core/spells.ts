@@ -23,7 +23,8 @@ export interface CombatSlotOption extends CombatSlotAction {
   readonly energyCost: number;
   readonly minArcana: number;
   readonly quantity?: number;
-  readonly unavailable?: 'energy' | 'arcana';
+  /** why it cannot be used now: energy, Arcana, or the rules of a Master's trial (#296) */
+  readonly unavailable?: 'energy' | 'arcana' | 'trial';
 }
 
 interface ItemDefinition {
