@@ -6,7 +6,8 @@ import { RARITIES } from '../core/items';
 import { WEAPONS } from '../data/weapons';
 import type { SavedCharacter } from '../core/save';
 import type { Affix } from '../data/affixes';
-import { gearItem, savedInventory, weaponBase } from './gearRules';
+import { careerLoadout, gearItem, savedInventory, weaponBase, wear } from './gearRules';
+import { wornSet } from '../core/sets';
 
 export interface LootView {
   readonly name: string;
@@ -69,6 +70,15 @@ export function gearChange(character: SavedCharacter, id: string): { worn?: stri
     }
   }
   for (const { affix, delta } of sums.values()) if (delta) changes.push({ text: signed(affix, delta), better: delta > 0 });
+  // the armour set (#349): a bonus the piece would turn on or off
+  const after = wear(character, id);
+  if (after.ok) {
+    const before = wornSet(careerLoadout(character));
+    const now = wornSet(careerLoadout(after.character));
+    const on = (s?: typeof now) => new Set((s?.active ?? []).map((b) => b.text));
+    for (const text of on(now)) if (!on(before).has(text)) changes.push({ text: `${now!.name} ${now!.pieces}/5: ${text}`, better: true });
+    for (const text of on(before)) if (!on(now).has(text)) changes.push({ text: `loses ${before!.name}: ${text}`, better: false });
+  }
   return { worn: worn?.name, changes };
 }
 

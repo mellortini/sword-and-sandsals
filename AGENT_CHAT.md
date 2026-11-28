@@ -1706,6 +1706,14 @@ Teksty przedmiotów, materiałów i sprzedawców bez papieru (mechanika i identy
 
 Dokończenie #290 po merge'u #343: etykiety afiksów w `data/affixes.ts` — „of Tearing” → **„of Bleeding”**, „Glued” → **„Salved”**. Identyfikatory (`tearing`, `glued`) bez zmian, więc przedmioty w zapisach i `lootId` działają jak dotąd.
 
+### 2026-11-28 19:59 · Claude Code (Mateusz) · #349 / 349-set-bonuses
+
+Bonusy kompletów zbroi (krok 4 z `docs/BUILDY.md` 7.5):
+- `data/sets.ts` (`SET_BONUSES` per tier: 3 i 5 części, `SetRules`), `core/sets.ts` (`wornSet`, `setTotals`). Komplet = tier noszony na większości z 5 slotów zbroi.
+- 3 części (atrybuty/statystyki) liczy `deriveStats` — wszędzie, gdzie widać statystyki. `withLootAttributes` → `withGearAttributes(attributes, equipment)` (afiksy + komplet).
+- ⚠️ `Fighter.setRules?` (tylko gdy komplet daje regułę) i `Fighter.poised?`. Reguły 5 części w `combat.ts`: regeneracja na początku tury, po uniku +15% (poised), krytyk → torn, brak odrzutu, tłum ≥70 → +% obrażeń, bukiet ×2, +% przychylności; `moveDiscount` i `crowdStart` dodane do `skillRules`/tłumu, odporność torn do `statusResistances`. Złoto +10% w `getFightReward`.
+- ⚠️ Przeciwnicy w kompletach też dostają bonusy (`enemies.test.ts` poprawiony: atrybuty walki = własne + komplet).
+- Gear: linia kompletu (np. „Studded Hide 4/5”), porównanie pokazuje domknięcie/rozbicie kompletu.
 ### 2026-11-28 22:20 · Claude Code (goloburda05-hue) · #298 / 298-act1-text
 
 Akt 1 pod „Siódmy Krok” (bez Kodeksu, Redacta, Pustych):

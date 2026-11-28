@@ -8,7 +8,7 @@ import { experienceForLevel, fightExperience } from './progression';
 import { nextRandom } from './rng';
 import { COMBAT_ITEMS, combatSlotOptions, consumeSlotItem, createCombatSlots } from './spells';
 import type { CombatItemId, CombatSlotAction, CombatSlotOption } from './spells';
-import { attackDamage, attackHitChance, deriveStats, isAttack, resolveAttributes, shieldDamage, withLootAttributes } from './stats';
+import { attackDamage, attackHitChance, deriveStats, isAttack, resolveAttributes, shieldDamage, withGearAttributes } from './stats';
 import { advanceStatusDurations, applyStatus, statusModifiers, tickStatuses } from './status';
 import { actorRhythm, clampRhythm, defenderRhythm, onSeventhStep } from './rhythm';
 import type { StatusKind } from './status';
@@ -17,6 +17,9 @@ import type { TechniqueId } from './techniques';
 import { SANDSTORM_PENALTY } from './trials';
 import { carriesNet, combatWeapon, leavesHandForShield, weaponMove, weaponReach } from './weapons';
 import { findShield } from '../data/shields';
+import { NO_SET_RULES } from '../data/sets';
+import type { SetRules } from '../data/sets';
+import { setTotals } from './sets';
 import type {
   ActionOption, ActionResult, AttackKind, AttackStrike, CombatAction, CombatEvent, CombatState,
   Attributes, Fighter, FighterSetup, FighterSide, FighterStats, MoveKind,
@@ -97,16 +100,19 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
   const weapon = combatWeapon(setup.weapon) ?? combatWeapon(setup.equipment?.weapon);
   const stats = deriveStats(attributes, setup.equipment, weapon?.damage);
   for (const key of Object.keys(bonuses.stats) as (keyof FighterStats)[]) stats[key] += bonuses.stats[key] ?? 0;
-  // deriveStats counted the gear's affixes (#339); the fighter's own attributes show them too (Might for a cut, …)
-  Object.assign(attributes, withLootAttributes(attributes, setup.equipment?.loot));
+  // deriveStats counted the gear's affixes (#339) and the set (#349); the fighter's own attributes show them too
+  Object.assign(attributes, withGearAttributes(attributes, setup.equipment));
+  const set = setTotals(setup.equipment);
   stats.blockChance = Math.min(90, stats.blockChance);
   stats.criticalChance = Math.min(50, stats.criticalChance);
   const crowd = createCrowdStanding(crowdSeed);
   const zoneArmour = armourByZone(setup.equipment);
   const zoneBonus = bonuses.stats.armour ?? 0;
   const statusResistances = { ...setup.statusResistances };
-  for (const key of Object.keys(bonuses.resistance) as StatusKind[]) {
-    statusResistances[key] = Math.min(100, (statusResistances[key] ?? 0) + (bonuses.resistance[key] ?? 0));
+  for (const extra of [bonuses.resistance, set.resistances]) {
+    for (const key of Object.keys(extra) as StatusKind[]) {
+      statusResistances[key] = Math.min(100, (statusResistances[key] ?? 0) + (extra[key] ?? 0));
+    }
   }
   const health = setup.health ?? stats.maxHealth;
   if (!Number.isInteger(health) || health < 1) throw new RangeError('Combat requires a positive starting health.');
@@ -133,10 +139,12 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
     // the Masters' techniques (#295) are paid with Rhythm: no Rhythm, no techniques
     ...(setup.rhythm !== false && setup.techniques?.length && { techniques: techniquesInOrder(setup.techniques) }),
     ...(setup.trialRules?.length && { trialRules: [...new Set(setup.trialRules)] }),
-    crowd: { ...crowd, favour: crowd.favour + bonuses.rules.crowdStart },
+    crowd: { ...crowd, favour: Math.min(100, crowd.favour + bonuses.rules.crowdStart + set.rules.crowdStart) },
     statuses: [],
     statusResistances,
-    skillRules: bonuses.rules,
+    skillRules: { ...bonuses.rules, moveDiscount: bonuses.rules.moveDiscount + set.rules.moveDiscount },
+    // a full set's rules in the bout (#349); left out when the set gives none, so other fighters stay as they were
+    ...((Object.keys(NO_SET_RULES) as (keyof SetRules)[]).some((k) => set.rules[k] !== NO_SET_RULES[k]) && { setRules: set.rules }),
     slots: createCombatSlots(setup.slots),
   };
 }
@@ -418,6 +426,8 @@ export function performAction(state: CombatState, command: CombatAction | Target
     const traits = weaponMove(strike, fighter.weapon);
     const veiled = opponent.veiled === true;
     attack = resolveAttack(strike, side, fighter, opponent, traits, roll, zone);
+    // the Studded Hide's poise (#349) is spent on the first blow after the dodge
+    if (fighter.poised) fighter.poised = false;
     fighter.consecutiveMisses = attack.hit ? 0 : Math.min(MAX_PROTECTED_MISSES, fighter.consecutiveMisses + 1);
     if (option.counter) attack.counter = true;
     if (isTechnique(action)) attack.technique = action;
@@ -433,6 +443,8 @@ export function performAction(state: CombatState, command: CombatAction | Target
         opponent.statuses = applyStatus(opponent.statuses, 'burning', opponent.statusResistances);
         fighter.statuses = applyStatus(fighter.statuses, 'burning', fighter.statusResistances);
       }
+      // Chain Veteran in full (#349): a critical blow tears
+      if (attack.crit && fighter.setRules?.critTears) opponent.statuses = applyStatus(opponent.statuses, 'torn', opponent.statusResistances);
       // aimed blows: a critical to the head stuns, a hit to the legs slows
       const zoneStatus = zone === 'head' && attack.crit ? 'stunned' : zone === 'legs' ? 'slowed' : undefined;
       if (zoneStatus) opponent.statuses = applyStatus(opponent.statuses, zoneStatus, opponent.statusResistances);
@@ -446,7 +458,8 @@ export function performAction(state: CombatState, command: CombatAction | Target
         if (effect.status && opponent.health > 0) opponent.statuses = applyStatus(opponent.statuses, effect.status, opponent.statusResistances);
         knockback += effect.knockback;
       }
-      if (knockback > 0 && opponent.health > 0) move(other, opponent, 'knockback', opponent.position + direction * knockback, events);
+      // Legion Plate in full (#349) stands its ground
+      if (knockback > 0 && opponent.health > 0 && !opponent.setRules?.steadfast) move(other, opponent, 'knockback', opponent.position + direction * knockback, events);
     }
   }
 
@@ -455,10 +468,16 @@ export function performAction(state: CombatState, command: CombatAction | Target
   const previousCrowd = fighter.crowd;
   const crowd = scoreCrowdAction(previousCrowd, action, fighter.attributes.charm, attack?.hit, attack?.crit);
   fighter.crowd = crowd.standing;
+  // Champion's Bronze and Gilded Legend (#349): every gain in favour goes a little further
+  const gain = crowd.standing.favour - previousCrowd.favour;
+  const crowdBonus = fighter.setRules?.crowdBonus ?? 0;
+  if (gain > 0 && crowdBonus > 0) {
+    fighter.crowd = { ...crowd.standing, favour: Math.min(100, previousCrowd.favour + Math.round(gain * (1 + crowdBonus / 100))) };
+  }
   if (crowd.gift) {
     // no bouquet heals in Sefa's trial (#296)
     const amount = crowd.gift === 'bouquet'
-      ? fighter.trialRules?.includes('no_healing') ? 0 : Math.min(8, fighter.stats.maxHealth - fighter.health)
+      ? fighter.trialRules?.includes('no_healing') ? 0 : Math.min(8 * (fighter.setRules?.bouquetHeal ?? 1), fighter.stats.maxHealth - fighter.health)
       : crowd.standing.giftGold - previousCrowd.giftGold;
     if (crowd.gift === 'bouquet') fighter.health += amount;
     events.push({ type: 'crowd_gift', fighter: side, gift: crowd.gift, amount });
@@ -522,6 +541,9 @@ function startNextTurn(
     fighter.health = tick.health;
     for (const effect of tick.ticks) events.push({ type: 'status', fighter: active, ...effect });
     if (fighter.health === 0) return finishCombat(fighters, opposingSide(active), rngState, events);
+    // Padded Linen in full (#349): a little health back every turn
+    const regeneration = fighter.setRules?.regeneration ?? 0;
+    if (regeneration > 0) fighter.health = Math.min(fighter.stats.maxHealth, fighter.health + regeneration);
     // Keep effects with zero turns through this action so their modifiers still apply.
     fighter.statuses = advanceStatusDurations(fighter.statuses);
     if (!tick.skip) {
@@ -572,7 +594,10 @@ function resolveAttack(
   const offense = {
     ...attacker.stats,
     attackPower: attacker.stats.attackPower * traits.damageMultiplier * crowdDamageMultiplier(attacker.crowd)
-      * (kind === 'charge' ? 1 + attacker.skillRules.chargePower / 100 : 1),
+      * (kind === 'charge' ? 1 + attacker.skillRules.chargePower / 100 : 1)
+      // the full sets (#349): Studded Hide right after a dodge, Champion's Bronze before a roaring crowd
+      * (attacker.poised ? 1 + (attacker.setRules?.dodgeStrike ?? 0) / 100 : 1)
+      * (attacker.crowd.favour >= 70 ? 1 + (attacker.setRules?.crowdFury ?? 0) / 100 : 1),
   };
   const defense = {
     ...defender.stats,
@@ -622,6 +647,8 @@ function resolveAttack(
     if (hit) defender.guarding = false;
     strikes.push({ hit, blocked, crit, damage });
   }
+  // Studded Hide in full (#349): a dodged blow leaves the defender poised for the next own blow
+  if (defender.setRules?.dodgeStrike && defender.health > 0 && strikes.some((strike) => !strike.hit)) defender.poised = true;
 
   const damage = strikes.reduce((total, strike) => total + strike.damage, 0);
   return {

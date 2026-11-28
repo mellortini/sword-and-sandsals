@@ -60,4 +60,14 @@ describe('gear with affixes in the game (#342)', () => {
     expect(boots.changes.map((c) => c.text)).toEqual([expect.stringMatching(/^Armour \+\d+$/), '+6 evasion']);
     expect(wornAffixes(hero)).toEqual(['+10 health']);
   });
+
+  it('tells when a piece completes or breaks the armour set (#349)', () => {
+    const studded = { ...hero, armourImprovements: undefined, armourLoot: undefined,
+      look: { ...hero.look, helmet: 4, armor: 4, shoulders: 4, greaves: 4, boots: 0 }, inventory: ['boots4', 'helmet6'] };
+    expect(gearChange(studded, 'boots4')!.changes).toContainEqual({ text: 'Studded Hide 5/5: after a dodge, the next blow +15%', better: true });
+    // four pieces stay three without the helmet: the bonus holds; three become two: it goes
+    expect(gearChange(studded, 'helmet6')!.changes.some((c) => c.text.includes('Studded'))).toBe(false);
+    const three = { ...studded, look: { ...studded.look, greaves: 0 } };
+    expect(gearChange(three, 'helmet6')!.changes).toContainEqual({ text: 'loses Studded Hide: +5 evasion', better: false });
+  });
 });

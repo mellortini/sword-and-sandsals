@@ -1,3 +1,4 @@
+import type { SetRules } from '../data/sets';
 import type { LootBonus } from './lootId';
 import type { SkillId } from '../data/skills';
 import type { SkillRules } from './skills';
@@ -116,6 +117,10 @@ export interface Fighter {
   statusResistances: StatusResistances;
   slots: CombatSlots;
   skillRules: SkillRules;
+  /** the full armour set's rules in this bout (#349); absent = none */
+  setRules?: SetRules;
+  /** dodged a blow with the Studded Hide set on (#349): the next own blow hits harder */
+  poised?: boolean;
 }
 
 export interface CombatState {

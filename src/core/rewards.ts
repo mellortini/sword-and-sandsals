@@ -56,7 +56,8 @@ export function getFightReward(state: CombatState, fightId: string, championPriz
   const loot = won ? fightLoot(state, fightId, !!championPrizeId && !!weapon) : undefined;
   return {
     fightId,
-    gold: crowdGoldReward(won ? victoryGold(enemy.level) : 0, player.crowd),
+    // Beggar's Rags (#349): a little more for the underdog
+    gold: Math.round(crowdGoldReward(won ? victoryGold(enemy.level) : 0, player.crowd) * (1 + (player.setRules?.goldBonus ?? 0) / 100)),
     experience: state.rewards?.experience ?? fightExperience(state.winner, player.level, enemy.level),
     weapon,
     ...(won && { forgeMaterials: forgeFightLoot(state) }),
