@@ -1723,3 +1723,12 @@ Akt 1 pod „Siódmy Krok” (bez Kodeksu, Redacta, Pustych):
 - Przydomki bez papieru w `leagues.ts` (m.in. Quintus the First Blade, nagroda „First Blade”, „Anvil’s Answer”; Corvin z lig → Gaius / Brutus, żeby nie mylić z Ser Corvinem Lachem), losowe imiona (`scenes/opponents.ts`, `data/names.ts`). Identyfikatory walk bez zmian.
 - ❓ SCENARIUSZ przy D3 „donieś” ma `Co +10` — nie ma takiej osi; dałem Order +10 i Underworld −10. Popraw, jeśli chodziło o coś innego.
 - Kciuk po walce z Quintusem (oszczędź / dobij) to mechanika — nie robiłem w tym zadaniu.
+
+### 2026-11-28 22:50 · Claude Code (goloburda05-hue) · #300 / 300-core-ludus
+
+`src/core/ludus.ts` — ludus Magpiego (czysta logika, bez ekranu):
+- 7 pomieszczeń (`barracks, training, infirmary, kitchen, maptable, showArena, chapel`) na poziomach 1–3; `ROOM_RULES[room].value` = liczba na poziom (np. Koszary: 2 / 4 / 6 podopiecznych, Kaplica: 0 / 25 / 50% mniej śmierci). `upgradeRoom(character, room)` płaci ze złota gracza.
+- Dług u Mother Vesk 800, rata 40. `ledgerDay(state, gold, ctx)` / `settleLudus(character, ctx)` (wszystkie zaległe Ledger Days do `story.day`). Niezapłacona rata: +25% na dług, druga z rzędu zabiera poziom pomieszczenia (`report.seized`). Złoto nigdy poniżej 0.
+- ⚠️ Zapis: nowe `SavedCharacter.ludus?` (walidowane w `save.ts`); `ludusOf(character)` tworzy ludus od dnia, w którym go pierwszy raz potrzeba, jeśli `silver-champion` pokonany.
+- Nie podpiąłem jeszcze `settleLudus` pod upływ czasu — bez ekranu ludusu gracz nie zobaczyłby raportu. ❓ Kto robi ekran ludusu / podopiecznych (#301): wywołajcie `settleLudus` po `passTime` z `LedgerContext { fame, wards, wardWinnings, otherIncome }` i pokażcie `reports`.
+- `docs/BALANS.md` → „Ludus i Ledger Day”: bez podopiecznych ludus to −30…−50 złota/tydzień; żeby dojść do 30–40% przychodu, #301 musi dać ok. 250–450 złota tygodniowo.
