@@ -240,3 +240,19 @@ Pomiar (300 prób na wiersz, bez sprzętu, bohater ze skupionymi atrybutami, agr
 
 Próg Księgi (10 / 50 / 70) otwiera je mniej więcej na poziomach 4–6, 14–16 i 19–22, gdzie szansa wynosi ok. 50–65%.
 Przy `edge` 1,25 szanse spadają poniżej 20%, przy 0,9 rosną powyżej 90% — wartości są wrażliwe, zmieniajcie po 0,03.
+
+## Ludus i Ledger Day (#300)
+`core/ludus.ts`: 7 pomieszczeń × poziomy 1–3, dług u Mother Vesk 800 złota, rata 40 co 7 dni; niezapłacona rata wraca na dług z +25%,
+druga z rzędu zabiera poziom pomieszczenia (najpierw Show Arena). Koszty tygodnia: wikt 6 na podopiecznego, utrzymanie 3 za każdy
+poziom każdego pomieszczenia. Przychód bez podopiecznych: Show Arena (15 / 35 / 60) + 1 złota za punkt Sławy.
+
+Tydzień = 5 wygranych walk gracza (`victoryGold`) kontra ludus **bez wygranych podopiecznych** (#301 jeszcze nie ma):
+
+| poziom gracza | pomieszczenia | Sława | podopieczni | walki gracza / tydzień | ludus netto (z ratą) |
+|---:|---:|---:|---:|---:|---:|
+| 10 | 1 | 10 | 2 | 505 | −48 |
+| 15 | 2 | 30 | 4 | 715 | −41 |
+| 22 | 3 | 50 | 6 | 1035 | −29 |
+
+Sam ludus kosztuje ~5–10% przychodu z walk; cel 30–40% przychodu (SCENARIUSZ 5.3) mają dać wygrane podopiecznych i czesne:
+❗ dla #301 — przy poziomie 15 to ok. 250–330 złota tygodniowo z `wardWinnings` + `otherIncome`, przy 22 ok. 350–450.

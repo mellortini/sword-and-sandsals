@@ -13,6 +13,8 @@ import { MAX_LEVEL } from './progression';
 import { resolveAttributes } from './stats';
 import { isStoryState } from './story';
 import { isDuelBookState } from './duelBook';
+import { isLudusState } from './ludus';
+import type { LudusState } from './ludus';
 import type { DuelBookState } from './duelBook';
 import type { StoryState } from './story';
 import type { ArmourImprovements, Attributes, EquipmentLoadout } from './types';
@@ -59,6 +61,8 @@ export interface SavedCharacter {
   tavern?: TavernState;
   /** the Book of Duels (#293): the challenges signed, with their day; league wins are read from `leagueWins` */
   duelBook?: DuelBookState;
+  /** Magpie's ludus (#300): rooms, Mother Vesk's debt and the next Ledger Day; missing until the Silver champion falls */
+  ludus?: LudusState;
 }
 
 type DecodeFailure = 'invalid' | 'unsupported';
@@ -151,7 +155,8 @@ function isCharacter(value: unknown): value is SavedCharacter {
     && (value.leagueWins === undefined || (Array.isArray(value.leagueWins) && value.leagueWins.length <= 200 && value.leagueWins.every(isItemId)))
     && (value.story === undefined || isStoryState(value.story))
     && (value.tavern === undefined || isTavernState(value.tavern))
-    && (value.duelBook === undefined || isDuelBookState(value.duelBook));
+    && (value.duelBook === undefined || isDuelBookState(value.duelBook))
+    && (value.ludus === undefined || isLudusState(value.ludus));
 }
 
 export function serializeSave(character: SavedCharacter): string {
