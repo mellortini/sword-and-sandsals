@@ -7,7 +7,11 @@ export interface WeaponEnchantment {
   readonly power: EnchantPower;
 }
 
-export function readWeaponEnchantment(id?: string): { baseId?: string; enchantment?: WeaponEnchantment } {
+import { stripLoot } from './lootId';
+
+export function readWeaponEnchantment(raw?: string): { baseId?: string; enchantment?: WeaponEnchantment } {
+  // rarity and affixes (#339) sit outside the enchantment: every reader of an id starts here, so they are dropped first
+  const id = stripLoot(raw);
   const [baseId, element, power, extra] = id?.split('~') ?? [];
   if (!baseId || !ENCHANT_ELEMENTS.some((entry) => entry === element) || !['1', '2', '3'].includes(power) || extra !== undefined) {
     return { baseId: id };

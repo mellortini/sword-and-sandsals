@@ -1650,3 +1650,10 @@ Próby Mistrzów: `src/core/trials.ts` (zasady, przebieg serii, status próby), 
 - Przeciwnik próby rośnie z poziomem bohatera (`trialOpponentAttributes`, `edge` w danych); pomiar w `docs/BALANS.md` → „Próby Mistrzów”: ~50–60% wygranych na poziomach, na których Księga otwiera próby.
 - Arena: `?view=arena&trial=old-hask|sefa|kindler` gra próbę (zasady, przeciwnik, kolejne walki serii, komunikaty). Kariera: tylko gdy próba `open`; wygrana zapisuje technikę.
 - ❓ Brann: próba to Zalane Kopalnie (#307) — loch powinien wywołać `winTrial(story, findMaster('brann')!.rules)` po przyniesieniu rudy. Wejście do prób z gry (dialog Haska #299, miejsca Sefy/Kindlera w regionach) — jeszcze nie ma; wystarczy przejść do areny z `trial=<id>`.
+
+### 2026-11-28 19:36 · Claude Code (Mateusz) · #339 / 339-gear-affixes
+
+Sprzęt z afiksami, krok 1 z `docs/BUILDY.md` 7 (sam core, bez UI):
+- ⚠️ **Format id przedmiotu**: `<id>|<rarity>|<afiks><wartość>,…`, np. `armor5^+2|rare|bull2,ox2` — część z `|` jest NA ZEWNĄTRZ kuźni (`^+n`) i zaklinania (`~el~moc`). `readWeaponEnchantment` i `findShield` zdejmują ją same, więc `readForgedItem`, `combatWeapon`, `equipmentLoadout` działają bez zmian. Kto porównuje id z `ITEMS` wprost (`ITEMS.find(i => i.id === id)`), niech najpierw zrobi `stripLoot(id)` (`core/lootId.ts`).
+- `data/affixes.ts`: 13 nowych afiksów (atrybuty + krytyk/blok/unik/HP/energia), `slots`, `affixFits`, `affixScale` (tier 1–3 ×1 … 9–10 ×4), `affixValue`. `rollLoot` losuje tylko afiksy pasujące do slotu; `lootItemId(loot)` daje id.
+- `EquipmentLoadout.loot` (suma z `equipmentLoadout`); `deriveStats` dodaje atrybuty z afiksów przed wyliczeniem statystyk, potem statystyki. Walka: `fighter.attributes` też je zawiera.

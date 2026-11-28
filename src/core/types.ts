@@ -1,3 +1,4 @@
+import type { LootBonus } from './lootId';
 import type { SkillId } from '../data/skills';
 import type { SkillRules } from './skills';
 import type { WeaponEnchantment } from './enchant';
@@ -31,6 +32,8 @@ export type EquipmentSlot = Item['slot'] | HandSlot;
 export type ArmourImprovements = Partial<Record<Item['slot'], number>>;
 export type EquipmentLoadout = Partial<Record<Item['slot'], number>> & Partial<Record<HandSlot, string>> & {
   improvements?: ArmourImprovements;
+  /** what the affixes of the worn gear add (#339): equipmentLoadout() sums them from the item ids */
+  loot?: LootBonus;
 };
 
 export interface FighterSetup {

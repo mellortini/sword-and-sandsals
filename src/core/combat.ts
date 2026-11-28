@@ -8,7 +8,7 @@ import { experienceForLevel, fightExperience } from './progression';
 import { nextRandom } from './rng';
 import { COMBAT_ITEMS, combatSlotOptions, consumeSlotItem, createCombatSlots } from './spells';
 import type { CombatItemId, CombatSlotAction, CombatSlotOption } from './spells';
-import { attackDamage, attackHitChance, deriveStats, isAttack, resolveAttributes, shieldDamage } from './stats';
+import { attackDamage, attackHitChance, deriveStats, isAttack, resolveAttributes, shieldDamage, withLootAttributes } from './stats';
 import { advanceStatusDurations, applyStatus, statusModifiers, tickStatuses } from './status';
 import { actorRhythm, clampRhythm, defenderRhythm, onSeventhStep } from './rhythm';
 import type { StatusKind } from './status';
@@ -97,6 +97,8 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
   const weapon = combatWeapon(setup.weapon) ?? combatWeapon(setup.equipment?.weapon);
   const stats = deriveStats(attributes, setup.equipment, weapon?.damage);
   for (const key of Object.keys(bonuses.stats) as (keyof FighterStats)[]) stats[key] += bonuses.stats[key] ?? 0;
+  // deriveStats counted the gear's affixes (#339); the fighter's own attributes show them too (Might for a cut, …)
+  Object.assign(attributes, withLootAttributes(attributes, setup.equipment?.loot));
   stats.blockChance = Math.min(90, stats.blockChance);
   stats.criticalChance = Math.min(50, stats.criticalChance);
   const crowd = createCrowdStanding(crowdSeed);

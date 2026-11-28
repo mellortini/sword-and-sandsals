@@ -1,5 +1,6 @@
 import { equipmentTotals } from './inventory';
 import { combatWeapon } from './weapons';
+import type { LootBonus } from './lootId';
 import type { AttackKind, Attributes, CombatAction, EquipmentLoadout, FighterStats } from './types';
 
 const DEFAULT_ATTRIBUTES: Readonly<Attributes> = {
@@ -41,8 +42,11 @@ export function deriveStats(
   attributes: Readonly<Attributes>, equipment: EquipmentLoadout = {}, weaponDamage = combatWeapon(equipment.weapon)?.damage ?? 4,
 ): FighterStats {
   const { armour, weight } = equipmentTotals(equipment);
+  // the affixes of the worn gear (#339): attributes first, so everything derived from them grows too, then the stats
+  const loot = equipment.loot;
+  attributes = withLootAttributes(attributes, loot);
 
-  return {
+  const stats: FighterStats = {
     maxHealth: 40 + attributes.vitality * 6,
     maxEnergy: 20 + attributes.stamina * 4,
     armour,
@@ -58,6 +62,15 @@ export function deriveStats(
     shopDiscount: shopDiscount(attributes.charm),
     spellPower: 4 + attributes.arcana,
   };
+  for (const key of Object.keys(loot?.stats ?? {}) as (keyof FighterStats)[]) stats[key] += loot!.stats[key] ?? 0;
+  return stats;
+}
+
+/** the attributes with the gear's affixes added (#339) */
+export function withLootAttributes(attributes: Readonly<Attributes>, loot?: LootBonus): Attributes {
+  const out = { ...attributes };
+  for (const key of Object.keys(loot?.attributes ?? {}) as (keyof Attributes)[]) out[key] += loot!.attributes[key] ?? 0;
+  return out;
 }
 
 /** Accuracy, evasion and taunt are percentage points. Default Agility preserves the base chance. */

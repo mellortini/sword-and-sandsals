@@ -1,14 +1,33 @@
 import type { StatusKind } from '../core/status';
+import type { Attributes, FighterStats } from '../core/types';
+import type { EquipSlot } from '../rig/PaperRig';
+
+/** what a piece of gear is, for where an affix may roll (docs/BUILDY.md 7.3) */
+export type GearKind = EquipSlot | 'weapon' | 'shield';
 
 type StatModifier = { readonly kind: 'attack' | 'armour' | 'regeneration'; readonly value: number };
 type HitModifier = { readonly kind: 'on-hit'; readonly status: StatusKind; readonly chance: number };
+/** + `perTier` × the item's tier scale (affixScale: 1, 2, 3, 4) to an attribute (#339) */
+type AttributeModifier = { readonly kind: 'attribute'; readonly key: keyof Attributes; readonly perTier: number };
+/** the fighter stats an affix may raise (#339) */
+export type AffixStat = Extract<keyof FighterStats, 'criticalChance' | 'blockChance' | 'evasionBonus' | 'maxHealth' | 'maxEnergy'>;
+type FighterStatModifier = { readonly kind: 'stat'; readonly key: AffixStat; readonly perTier: number };
 
 export interface Affix {
   readonly id: string;
   readonly label: string;
-  readonly fits: 'weapon' | 'armour';
-  readonly modifier: StatModifier | HitModifier;
+  /** weapons or armour (the old split, kept by the first affixes) */
+  readonly fits: 'weapon' | 'armour' | 'any';
+  /** the only kinds of gear it rolls on; none = everything `fits` allows */
+  readonly slots?: readonly GearKind[];
+  readonly modifier: StatModifier | HitModifier | AttributeModifier | FighterStatModifier;
 }
+
+const ARMOUR: readonly GearKind[] = ['helmet', 'armor', 'shoulders', 'greaves', 'boots'];
+const attribute = (id: string, label: string, key: keyof Attributes, slots?: readonly GearKind[]): Affix =>
+  ({ id, label, fits: 'any', ...(slots && { slots }), modifier: { kind: 'attribute', key, perTier: 1 } });
+const stat = (id: string, label: string, key: AffixStat, perTier: number, slots: readonly GearKind[]): Affix =>
+  ({ id, label, fits: 'any', slots, modifier: { kind: 'stat', key, perTier } });
 
 export const AFFIXES: readonly Affix[] = [
   { id: 'jagged', label: 'Jagged', fits: 'weapon', modifier: { kind: 'attack', value: 2 } },
@@ -19,4 +38,42 @@ export const AFFIXES: readonly Affix[] = [
   { id: 'reinforced', label: 'Reinforced', fits: 'armour', modifier: { kind: 'armour', value: 2 } },
   { id: 'laminated', label: 'Laminated', fits: 'armour', modifier: { kind: 'armour', value: 3 } },
   { id: 'mending', label: 'of Mending', fits: 'armour', modifier: { kind: 'regeneration', value: 1 } },
+  // #339: attributes and fighter stats, growing with the item's tier
+  attribute('bull', 'of the Bull', 'might'),
+  attribute('cat', 'of the Cat', 'agility'),
+  attribute('hawk', 'of the Hawk', 'precision'),
+  attribute('tortoise', 'of the Tortoise', 'guard', [...ARMOUR, 'shield']),
+  attribute('ox', 'of the Ox', 'vitality', ARMOUR),
+  attribute('mule', 'of the Mule', 'stamina', ARMOUR),
+  attribute('herald', 'of the Herald', 'charm', ['helmet', 'armor']),
+  attribute('scribe', 'of the Scribe', 'arcana', ['helmet', 'weapon']),
+  stat('keen', 'Keen', 'criticalChance', 2, ['weapon']),
+  stat('steady', 'Steady', 'blockChance', 3, ['shield', 'shoulders']),
+  stat('nimble', 'Nimble', 'evasionBonus', 3, ['boots', 'greaves']),
+  stat('hale', 'Hale', 'maxHealth', 5, ['armor', 'helmet']),
+  stat('tireless', 'Tireless', 'maxEnergy', 3, ['boots', 'armor']),
 ];
+
+export function findAffix(id: string): Affix | undefined {
+  return AFFIXES.find((affix) => affix.id === id);
+}
+
+/** can this affix roll on that kind of gear? */
+export function affixFits(affix: Affix, kind: GearKind): boolean {
+  if (affix.slots) return affix.slots.includes(kind);
+  if (affix.fits === 'weapon') return kind === 'weapon';
+  if (affix.fits === 'armour') return kind !== 'weapon' && kind !== 'shield';
+  return true;
+}
+
+/** how much an item's tier multiplies a growing affix: tiers 1-3 ×1, 4-6 ×2, 7-8 ×3, 9-10 ×4 */
+export function affixScale(tier: number): number {
+  return tier >= 9 ? 4 : tier >= 7 ? 3 : tier >= 4 ? 2 : 1;
+}
+
+/** the value an affix rolls with on an item of this tier */
+export function affixValue(affix: Affix, tier: number): number {
+  const m = affix.modifier;
+  if (m.kind === 'attribute' || m.kind === 'stat') return m.perTier * affixScale(tier);
+  return m.kind === 'on-hit' ? m.chance : m.value;
+}
