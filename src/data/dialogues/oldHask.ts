@@ -2,7 +2,8 @@ import type { Dialogue } from '../../core/dialogue';
 
 /**
  * Old Hask in the tavern (docs/SCENARIUSZ.md 6.3): the drunk who says he is a Master of the Seventh Step, and the
- * trial that teaches Feint Step (#299 plays the trial itself; here only the talk and its flags).
+ * trial that teaches Feint Step. The tavern opens it after the Bronze league (#299); the trial is fought from there
+ * (`?view=prefight&trial=old-hask`, #296), and `oldHaskTruth.ts` follows the trial won.
  * Flags: `hask.trial` = 'accepted' | 'shown' (the easier trial), `hask.round` (the gladiator bought a round).
  */
 export const OLD_HASK: Dialogue = {

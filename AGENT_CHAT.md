@@ -1642,6 +1642,14 @@ Praca nad GUI z ostatnich sesji Mateusza, wypchnięta w całości:
 
 - Nowy `docs/BUILDY.md`: propozycja systemu buildów (śluby, grawerunki, reakcje statusów, unikaty) i **ustalony z Mateuszem projekt sprzętu z atrybutami** (sekcja 7): łup po walce + towar dnia, rzadkości, afiksy liczbowe skalowane tierem, afiksy-reguły na Epic/Legendary, bonusy kompletów za 3/5 części. Kolejne kroki będą osobnymi Issues.
 - ❓ Wszyscy: jeśli ktoś ma plany na `core/items.ts` / `data/affixes.ts` (są, ale nieużywane), dajcie znać — będziemy je rozbudowywać.
+
+### 2026-11-28 19:36 · Claude Code (Mateusz) · #339 / 339-gear-affixes
+
+Sprzęt z afiksami, krok 1 z `docs/BUILDY.md` 7 (sam core, bez UI):
+- ⚠️ **Format id przedmiotu**: `<id>|<rarity>|<afiks><wartość>,…`, np. `armor5^+2|rare|bull2,ox2` — część z `|` jest NA ZEWNĄTRZ kuźni (`^+n`) i zaklinania (`~el~moc`). `readWeaponEnchantment` i `findShield` zdejmują ją same, więc `readForgedItem`, `combatWeapon`, `equipmentLoadout` działają bez zmian. Kto porównuje id z `ITEMS` wprost (`ITEMS.find(i => i.id === id)`), niech najpierw zrobi `stripLoot(id)` (`core/lootId.ts`).
+- `data/affixes.ts`: 13 nowych afiksów (atrybuty + krytyk/blok/unik/HP/energia), `slots`, `affixFits`, `affixScale` (tier 1–3 ×1 … 9–10 ×4), `affixValue`. `rollLoot` losuje tylko afiksy pasujące do slotu; `lootItemId(loot)` daje id.
+- `EquipmentLoadout.loot` (suma z `equipmentLoadout`); `deriveStats` dodaje atrybuty z afiksów przed wyliczeniem statystyk, potem statystyki. Walka: `fighter.attributes` też je zawiera.
+
 ### 2026-11-28 20:10 · Claude Code (goloburda05-hue) · #296 / 296-master-trials
 
 Próby Mistrzów: `src/core/trials.ts` (zasady, przebieg serii, status próby), dane prób w `src/data/masters.ts` (`Master.rules`, `Master.opponent`).
@@ -1651,9 +1659,11 @@ Próby Mistrzów: `src/core/trials.ts` (zasady, przebieg serii, status próby), 
 - Arena: `?view=arena&trial=old-hask|sefa|kindler` gra próbę (zasady, przeciwnik, kolejne walki serii, komunikaty). Kariera: tylko gdy próba `open`; wygrana zapisuje technikę.
 - ❓ Brann: próba to Zalane Kopalnie (#307) — loch powinien wywołać `winTrial(story, findMaster('brann')!.rules)` po przyniesieniu rudy. Wejście do prób z gry (dialog Haska #299, miejsca Sefy/Kindlera w regionach) — jeszcze nie ma; wystarczy przejść do areny z `trial=<id>`.
 
-### 2026-11-28 19:36 · Claude Code (Mateusz) · #339 / 339-gear-affixes
+### 2026-11-28 20:50 · Claude Code (goloburda05-hue) · #299 / 299-old-hask
 
-Sprzęt z afiksami, krok 1 z `docs/BUILDY.md` 7 (sam core, bez UI):
-- ⚠️ **Format id przedmiotu**: `<id>|<rarity>|<afiks><wartość>,…`, np. `armor5^+2|rare|bull2,ox2` — część z `|` jest NA ZEWNĄTRZ kuźni (`^+n`) i zaklinania (`~el~moc`). `readWeaponEnchantment` i `findShield` zdejmują ją same, więc `readForgedItem`, `combatWeapon`, `equipmentLoadout` działają bez zmian. Kto porównuje id z `ITEMS` wprost (`ITEMS.find(i => i.id === id)`), niech najpierw zrobi `stripLoot(id)` (`core/lootId.ts`).
-- `data/affixes.ts`: 13 nowych afiksów (atrybuty + krytyk/blok/unik/HP/energia), `slots`, `affixFits`, `affixScale` (tier 1–3 ×1 … 9–10 ×4), `affixValue`. `rollLoot` losuje tylko afiksy pasujące do slotu; `lootItemId(loot)` daje id.
-- `EquipmentLoadout.loot` (suma z `equipmentLoadout`); `deriveStats` dodaje atrybuty z afiksów przed wyliczeniem statystyk, potem statystyki. Walka: `fighter.attributes` też je zawiera.
+Old Hask w tawernie i jego próba:
+- `src/ui/haskRules.ts` (`haskCorner`): po upadku `bronze-champion` Hask siedzi w tawernie. Kolejno: `talk` (dialog `old-hask`) → po przyjęciu oferty (`hask.trial`) `closed` z wartością Księgi „3 / 10” albo `ready` (przycisk „Fight Gerro: the trial” → `?view=prefight&trial=old-hask`) → po wygranej `truth` (nowy dialog `old-hask-truth`: prawda o Zakonie — czterech starych Mistrzów, ustawia `hask.truth`, opcjonalnie `rumour.grey-hood`) → `done`.
+- `src/ui/tavern.ts`: sekcja „Old Hask” na górze tawerny; dialog otwiera się nad tawerną (tawerna oddaje mu klawisze na ten czas).
+- `src/scenes/preFight.ts`: `&trial=<master>` — plakat „Trial of Old Hask”, przeciwnik próby w sprzęcie tieru broni gracza, zasada pod imieniem przeciwnika.
+- `src/data/masters.ts`: przeciwnikiem w próbie Haska jest **Gerro** (jak w SCENARIUSZ 6.3), Hask tylko patrzy. `easier`: wybór „Show me first” (`hask.trial = 'shown'`) obniża `edge` z 1,08 do 1,02. `trialOpponent(master, level, story)` — wspólne dla areny i plakatu.
+- `rumour.grey-hood` — ❓ lkaelek/Mateusz: plotka o mężczyźnie w szarym kapturze może z tego korzystać.

@@ -6,7 +6,9 @@
 import type { AiProfile } from '../core/ai';
 import { TECHNIQUES } from '../core/techniques';
 import type { TechniqueId } from '../core/techniques';
+import { trialOpponentAttributes } from '../core/trials';
 import type { Trial } from '../core/trials';
+import type { StoryState } from '../core/story';
 import type { Attributes } from '../core/types';
 import type { WeaponFamily } from './weapons';
 
@@ -34,6 +36,8 @@ export interface TrialOpponent {
   /** its attribute points over a gladiator's of the hero's level (tuned in docs/BALANS.md) */
   readonly edge: number;
   readonly family: WeaponFamily;
+  /** a story flag that makes the trial easier (Hask showed the step first, #299): the edge with it */
+  readonly easier?: { readonly flag: string; readonly value: string; readonly edge: number };
 }
 
 export const MASTERS: readonly Master[] = [
@@ -41,7 +45,8 @@ export const MASTERS: readonly Master[] = [
     id: 'old-hask', name: 'Old Hask', place: 'the tavern in Brackwater', style: 'sword, a drunk unbeaten for 30 years',
     trial: 'Win a bout without stepping back once.', technique: 'feint_step',
     rules: { master: 'old-hask', technique: 'feint_step', gate: 'trial.old-hask', rules: ['no_retreat'], bouts: 1 },
-    opponent: { name: 'Old Hask', profile: 'aggressor', edge: 1.08, family: 'sword', attributes: { might: 6, agility: 7, precision: 8, guard: 6, vitality: 6, stamina: 5, charm: 7, arcana: 1 } },
+    // Hask judges; Gerro fights (docs/SCENARIUSZ.md 6.3). Seen the step first, the trial is easier
+    opponent: { name: 'Gerro', profile: 'aggressor', edge: 1.08, easier: { flag: 'hask.trial', value: 'shown', edge: 1.02 }, family: 'sword', attributes: { might: 6, agility: 7, precision: 8, guard: 6, vitality: 6, stamina: 5, charm: 7, arcana: 1 } },
   },
   {
     id: 'brann', name: 'Brann the Anvil', place: 'the forge in the Kragmoor mountains', style: 'hammer',
@@ -63,6 +68,15 @@ export const MASTERS: readonly Master[] = [
 ];
 
 export const findMaster = (id: string) => MASTERS.find((m) => m.id === id);
+
+/** who the hero faces in a Master's trial, at the hero's level; undefined for a trial without bouts */
+export function trialOpponent(master: Master, level: number, story?: StoryState) {
+  const o = master.opponent;
+  if (!o) return undefined;
+  const easier = o.easier && story?.flags[o.easier.flag] === o.easier.value;
+  const edge = easier ? o.easier!.edge : o.edge;
+  return { name: o.name, profile: o.profile, family: o.family, level, attributes: trialOpponentAttributes(o.attributes, level, edge) };
+}
 
 export const masterOf = (technique: TechniqueId) => MASTERS.find((m) => m.technique === technique)!;
 

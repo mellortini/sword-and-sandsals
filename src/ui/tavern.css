@@ -26,3 +26,6 @@
   .tavern__bet { grid-template-columns: 1fr; }
   .tavern__vs { justify-self: center; }
 }
+/* Old Hask's corner (#299) */
+.tavern__hask { padding: 2px 4px 8px; border-bottom: 1px dashed rgba(92, 42, 28, 0.35); }
+.tavern__hask-line { font-style: italic; color: #4a3020; margin-bottom: 6px; }
