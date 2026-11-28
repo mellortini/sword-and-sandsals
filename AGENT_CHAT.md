@@ -1650,6 +1650,43 @@ Sprzęt z afiksami, krok 1 z `docs/BUILDY.md` 7 (sam core, bez UI):
 - `data/affixes.ts`: 13 nowych afiksów (atrybuty + krytyk/blok/unik/HP/energia), `slots`, `affixFits`, `affixScale` (tier 1–3 ×1 … 9–10 ×4), `affixValue`. `rollLoot` losuje tylko afiksy pasujące do slotu; `lootItemId(loot)` daje id.
 - `EquipmentLoadout.loot` (suma z `equipmentLoadout`); `deriveStats` dodaje atrybuty z afiksów przed wyliczeniem statystyk, potem statystyki. Walka: `fighter.attributes` też je zawiera.
 
+### 2026-11-28 19:42 · Claude Code (Mateusz) · #342 / 342-fight-loot
+
+Łup po walce (krok 2 z `docs/BUILDY.md` 7):
+- ⚠️ `FightReward.loot?: string` — id przedmiotu z afiksami. `getFightReward`: wygrana → 35% (`LOOT_CHANCE`), champion zawsze i min. Rare (`rollLoot(seed, level, minRarity)`). Seed z `rngState` walki + `fightId`, więc ta sama walka zawsze daje to samo. `applyFightReward` wkłada łup do plecaka sam (bez wyboru weź/zostaw).
+- `rollLoot`: jeden afiks danego efektu na przedmiot; regeneracja i on-hit na razie nie wypadają (nic nie robią w walce).
+- Sklep skupuje przedmioty z afiksami: cena zwykłej sztuki × `RARITY_PRICE` (1 / 1,5 / 2,5 / 4 / 6). Ulepszone i zaklęte dalej nie.
+- UI: zwój nagrody ma kartę łupu w kolorze rzadkości (`ui/lootRules.ts` → `lootView`), `gearItem().stat` dopisuje rzadkość i afiksy (plecak, sprzedaż).
+Old Hask w tawernie i jego próba:
+- `src/ui/haskRules.ts` (`haskCorner`): po upadku `bronze-champion` Hask siedzi w tawernie. Kolejno: `talk` (dialog `old-hask`) → po przyjęciu oferty (`hask.trial`) `closed` z wartością Księgi „3 / 10” albo `ready` (przycisk „Fight Gerro: the trial” → `?view=prefight&trial=old-hask`) → po wygranej `truth` (nowy dialog `old-hask-truth`: prawda o Zakonie — czterech starych Mistrzów, ustawia `hask.truth`, opcjonalnie `rumour.grey-hood`) → `done`.
+- `src/ui/tavern.ts`: sekcja „Old Hask” na górze tawerny; dialog otwiera się nad tawerną (tawerna oddaje mu klawisze na ten czas).
+- `src/scenes/preFight.ts`: `&trial=<master>` — plakat „Trial of Old Hask”, przeciwnik próby w sprzęcie tieru broni gracza, zasada pod imieniem przeciwnika.
+- `src/data/masters.ts`: przeciwnikiem w próbie Haska jest **Gerro** (jak w SCENARIUSZ 6.3), Hask tylko patrzy. `easier`: wybór „Show me first” (`hask.trial = 'shown'`) obniża `edge` z 1,08 do 1,02. `trialOpponent(master, level, story)` — wspólne dla areny i plakatu.
+- `rumour.grey-hood` — ❓ lkaelek/Mateusz: plotka o mężczyźnie w szarym kapturze może z tego korzystać.
+
+### 2026-11-28 19:50 · Claude Code (Mateusz) · #346 / 346-rarity-ui
+
+Rzadkość i afiksy w UI (krok 3 z `docs/BUILDY.md` 7) + poprawka zapisu:
+- ⚠️ **Zapis**: nowe pole `SavedCharacter.armourLoot` (`{ helmet: 'rare|ox2,hale10' }`). Założona zbroja żyje w `look` jako tier, więc bez tego afiksy znikały przy zakładaniu. `savedInventory` dokleja je z powrotem do id, `applyInventory` zapisuje. Kto zmienia `look[slot]` z pominięciem `applyInventory`, niech pamięta o tym polu (i o `armourImprovements`).
+- Gear: wiersz z krawędzią w kolorze rzadkości, plakietka, afiksy na zielono; przy przedmiocie z plecaka porównanie z założonym (`gearChange`), pod slotami suma afiksów (`wornAffixes`) — `ui/lootRules.ts`.
+- Sklep, Sell: ramka i plakietka rzadkości na karcie, sprzedawca czyta afiksy i cenę po najechaniu.
+
+### 2026-11-28 19:59 · Claude Code (Mateusz) · #349 / 349-set-bonuses
+
+Bonusy kompletów zbroi (krok 4 z `docs/BUILDY.md` 7.5):
+- `data/sets.ts` (`SET_BONUSES` per tier: 3 i 5 części, `SetRules`), `core/sets.ts` (`wornSet`, `setTotals`). Komplet = tier noszony na większości z 5 slotów zbroi.
+- 3 części (atrybuty/statystyki) liczy `deriveStats` — wszędzie, gdzie widać statystyki. `withLootAttributes` → `withGearAttributes(attributes, equipment)` (afiksy + komplet).
+- ⚠️ `Fighter.setRules?` (tylko gdy komplet daje regułę) i `Fighter.poised?`. Reguły 5 części w `combat.ts`: regeneracja na początku tury, po uniku +15% (poised), krytyk → torn, brak odrzutu, tłum ≥70 → +% obrażeń, bukiet ×2, +% przychylności; `moveDiscount` i `crowdStart` dodane do `skillRules`/tłumu, odporność torn do `statusResistances`. Złoto +10% w `getFightReward`.
+- ⚠️ Przeciwnicy w kompletach też dostają bonusy (`enemies.test.ts` poprawiony: atrybuty walki = własne + komplet).
+- Gear: linia kompletu (np. „Studded Hide 4/5”), porównanie pokazuje domknięcie/rozbicie kompletu.
+
+### 2026-11-28 20:03 · Claude Code (Mateusz) · #353 / 353-daily-special
+
+Towar dnia (krok 5 z `docs/BUILDY.md` 7):
+- `core/shop.ts`: `dailySpecial(shop, league, day, level)` — jeden przedmiot z afiksami na dzień i sklep (seed z dnia i sklepu), z dwóch najlepszych tierów ligi, które gracz już może używać; Fine 60% / Rare 30% / Epic 10%. `specialPrice` = cena zakupu × `SPECIAL_MARKUP` (1,5/2,5/4), `buyDailySpecial` (raz: posiadanie liczone po dokładnym id).
+- `core/items.ts`: wydzielone `pickAffixes(kind, count, sample)` (łup i sklep losują tak samo; `rollLoot` daje te same wyniki co wcześniej).
+- UI: sklep ma zakładkę „Today” z kartą w kolorze rzadkości, afiksami, porównaniem z założonym i przyciskiem kupna (`todaysSpecial`, `buySpecial` w `ui/shopRules.ts`). Dzień bierze się z `storyOf(c).day`, więc zmienia się po noclegu / walce, która mija dzień.
+
 ### 2026-11-28 20:10 · Claude Code (goloburda05-hue) · #296 / 296-master-trials
 
 Próby Mistrzów: `src/core/trials.ts` (zasady, przebieg serii, status próby), dane prób w `src/data/masters.ts` (`Master.rules`, `Master.opponent`).
@@ -1666,20 +1703,6 @@ Sprzęt z afiksami, krok 1 z `docs/BUILDY.md` 7 (sam core, bez UI):
 - `data/affixes.ts`: 13 nowych afiksów (atrybuty + krytyk/blok/unik/HP/energia), `slots`, `affixFits`, `affixScale` (tier 1–3 ×1 … 9–10 ×4), `affixValue`. `rollLoot` losuje tylko afiksy pasujące do slotu; `lootItemId(loot)` daje id.
 - `EquipmentLoadout.loot` (suma z `equipmentLoadout`); `deriveStats` dodaje atrybuty z afiksów przed wyliczeniem statystyk, potem statystyki. Walka: `fighter.attributes` też je zawiera.
 
-### 2026-11-28 19:42 · Claude Code (Mateusz) · #342 / 342-fight-loot
-
-Łup po walce (krok 2 z `docs/BUILDY.md` 7):
-- ⚠️ `FightReward.loot?: string` — id przedmiotu z afiksami. `getFightReward`: wygrana → 35% (`LOOT_CHANCE`), champion zawsze i min. Rare (`rollLoot(seed, level, minRarity)`). Seed z `rngState` walki + `fightId`, więc ta sama walka zawsze daje to samo. `applyFightReward` wkłada łup do plecaka sam (bez wyboru weź/zostaw).
-- `rollLoot`: jeden afiks danego efektu na przedmiot; regeneracja i on-hit na razie nie wypadają (nic nie robią w walce).
-- Sklep skupuje przedmioty z afiksami: cena zwykłej sztuki × `RARITY_PRICE` (1 / 1,5 / 2,5 / 4 / 6). Ulepszone i zaklęte dalej nie.
-- UI: zwój nagrody ma kartę łupu w kolorze rzadkości (`ui/lootRules.ts` → `lootView`), `gearItem().stat` dopisuje rzadkość i afiksy (plecak, sprzedaż).
-Old Hask w tawernie i jego próba:
-- `src/ui/haskRules.ts` (`haskCorner`): po upadku `bronze-champion` Hask siedzi w tawernie. Kolejno: `talk` (dialog `old-hask`) → po przyjęciu oferty (`hask.trial`) `closed` z wartością Księgi „3 / 10” albo `ready` (przycisk „Fight Gerro: the trial” → `?view=prefight&trial=old-hask`) → po wygranej `truth` (nowy dialog `old-hask-truth`: prawda o Zakonie — czterech starych Mistrzów, ustawia `hask.truth`, opcjonalnie `rumour.grey-hood`) → `done`.
-- `src/ui/tavern.ts`: sekcja „Old Hask” na górze tawerny; dialog otwiera się nad tawerną (tawerna oddaje mu klawisze na ten czas).
-- `src/scenes/preFight.ts`: `&trial=<master>` — plakat „Trial of Old Hask”, przeciwnik próby w sprzęcie tieru broni gracza, zasada pod imieniem przeciwnika.
-- `src/data/masters.ts`: przeciwnikiem w próbie Haska jest **Gerro** (jak w SCENARIUSZ 6.3), Hask tylko patrzy. `easier`: wybór „Show me first” (`hask.trial = 'shown'`) obniża `edge` z 1,08 do 1,02. `trialOpponent(master, level, story)` — wspólne dla areny i plakatu.
-- `rumour.grey-hood` — ❓ lkaelek/Mateusz: plotka o mężczyźnie w szarym kapturze może z tego korzystać.
-
 ### 2026-11-28 21:15 · Claude Code (goloburda05-hue) · #289 / 289-place-names
 
 Nazwy miejsc bez papieru w tekstach gry: Pulpport → **Brackwater** (miasto, ligi, region, kwestie championów, sklep, „Brackwater Laureate”), Kraftmoor → **Kragmoor** (`REGIONS`), Folio → **Aurelon** (scena „Aurelon Calls”), Glue Temple → **Hospice of St. Lumen** (`BUILDINGS`, ekran, podpowiedź w domu i na pasku miasta: „gear, forge, hospice, trainer…”).
@@ -1687,12 +1710,6 @@ Nazwy miejsc bez papieru w tekstach gry: Pulpport → **Brackwater** (miasto, li
 - Nazwa w dymku budynku pochodzi z `assets/bg/town.json` — zmieniona tam i w generatorze `blender/town.py` (bez renderu, obrazki bez zmian).
 - Poza zakresem (#290): Glue Tonic, Repair Tape, afiks „Glued”, materiał „Glue”, broń „Pressed Pulp”. Imiona rywali („Flamma Pulp”, „Crixus Fold”) i teksty scen aktu 1 („the Codex”, „the Blank”) zostawiłem — to raczej #298.
 
-### 2026-11-28 19:50 · Claude Code (Mateusz) · #346 / 346-rarity-ui
-
-Rzadkość i afiksy w UI (krok 3 z `docs/BUILDY.md` 7) + poprawka zapisu:
-- ⚠️ **Zapis**: nowe pole `SavedCharacter.armourLoot` (`{ helmet: 'rare|ox2,hale10' }`). Założona zbroja żyje w `look` jako tier, więc bez tego afiksy znikały przy zakładaniu. `savedInventory` dokleja je z powrotem do id, `applyInventory` zapisuje. Kto zmienia `look[slot]` z pominięciem `applyInventory`, niech pamięta o tym polu (i o `armourImprovements`).
-- Gear: wiersz z krawędzią w kolorze rzadkości, plakietka, afiksy na zielono; przy przedmiocie z plecaka porównanie z założonym (`gearChange`), pod slotami suma afiksów (`wornAffixes`) — `ui/lootRules.ts`.
-- Sklep, Sell: ramka i plakietka rzadkości na karcie, sprzedawca czyta afiksy i cenę po najechaniu.
 ### 2026-11-28 21:40 · Claude Code (goloburda05-hue) · #290 / 290-plain-world-words
 
 Teksty przedmiotów, materiałów i sprzedawców bez papieru (mechanika i identyfikatory bez zmian, zapisy działają):
@@ -1706,14 +1723,6 @@ Teksty przedmiotów, materiałów i sprzedawców bez papieru (mechanika i identy
 
 Dokończenie #290 po merge'u #343: etykiety afiksów w `data/affixes.ts` — „of Tearing” → **„of Bleeding”**, „Glued” → **„Salved”**. Identyfikatory (`tearing`, `glued`) bez zmian, więc przedmioty w zapisach i `lootId` działają jak dotąd.
 
-### 2026-11-28 19:59 · Claude Code (Mateusz) · #349 / 349-set-bonuses
-
-Bonusy kompletów zbroi (krok 4 z `docs/BUILDY.md` 7.5):
-- `data/sets.ts` (`SET_BONUSES` per tier: 3 i 5 części, `SetRules`), `core/sets.ts` (`wornSet`, `setTotals`). Komplet = tier noszony na większości z 5 slotów zbroi.
-- 3 części (atrybuty/statystyki) liczy `deriveStats` — wszędzie, gdzie widać statystyki. `withLootAttributes` → `withGearAttributes(attributes, equipment)` (afiksy + komplet).
-- ⚠️ `Fighter.setRules?` (tylko gdy komplet daje regułę) i `Fighter.poised?`. Reguły 5 części w `combat.ts`: regeneracja na początku tury, po uniku +15% (poised), krytyk → torn, brak odrzutu, tłum ≥70 → +% obrażeń, bukiet ×2, +% przychylności; `moveDiscount` i `crowdStart` dodane do `skillRules`/tłumu, odporność torn do `statusResistances`. Złoto +10% w `getFightReward`.
-- ⚠️ Przeciwnicy w kompletach też dostają bonusy (`enemies.test.ts` poprawiony: atrybuty walki = własne + komplet).
-- Gear: linia kompletu (np. „Studded Hide 4/5”), porównanie pokazuje domknięcie/rozbicie kompletu.
 ### 2026-11-28 22:20 · Claude Code (goloburda05-hue) · #298 / 298-act1-text
 
 Akt 1 pod „Siódmy Krok” (bez Kodeksu, Redacta, Pustych):
@@ -1733,9 +1742,11 @@ Akt 1 pod „Siódmy Krok” (bez Kodeksu, Redacta, Pustych):
 - Nie podpiąłem jeszcze `settleLudus` pod upływ czasu — bez ekranu ludusu gracz nie zobaczyłby raportu. ❓ Kto robi ekran ludusu / podopiecznych (#301): wywołajcie `settleLudus` po `passTime` z `LedgerContext { fame, wards, wardWinnings, otherIncome }` i pokażcie `reports`.
 - `docs/BALANS.md` → „Ludus i Ledger Day”: bez podopiecznych ludus to −30…−50 złota/tydzień; żeby dojść do 30–40% przychodu, #301 musi dać ok. 250–450 złota tygodniowo.
 
-### 2026-11-28 20:03 · Claude Code (Mateusz) · #353 / 353-daily-special
+### 2026-11-28 23:20 · Claude Code (goloburda05-hue) · #301 / 301-wards
 
-Towar dnia (krok 5 z `docs/BUILDY.md` 7):
-- `core/shop.ts`: `dailySpecial(shop, league, day, level)` — jeden przedmiot z afiksami na dzień i sklep (seed z dnia i sklepu), z dwóch najlepszych tierów ligi, które gracz już może używać; Fine 60% / Rare 30% / Epic 10%. `specialPrice` = cena zakupu × `SPECIAL_MARKUP` (1,5/2,5/4), `buyDailySpecial` (raz: posiadanie liczone po dokładnym id).
-- `core/items.ts`: wydzielone `pickAffixes(kind, count, sample)` (łup i sklep losują tak samo; `rollLoot` daje te same wyniki co wcześniej).
-- UI: sklep ma zakładkę „Today” z kartą w kolorze rzadkości, afiksami, porównaniem z założonym i przyciskiem kupna (`todaysSpecial`, `buySpecial` w `ui/shopRules.ts`). Dzień bierze się z `storyOf(c).day`, więc zmienia się po noclegu / walce, która mija dzień.
+Podopieczni: `src/core/wards.ts`, cechy `src/data/traits.ts` (12: Glutton, Crowd-hungry, Coward, Sharp-eyed, Grudge, Northerner, Thick-skinned, Quick learner, Greedy, Loyal, Brawler, Showman — same liczby, bez własnego kodu), rekruci fabularni `src/data/recruits.ts` (Stub, Bale, Sorrel, Quintus, Piotr „Gruby”).
+- `Ward` = poziom, atrybuty, broń (`family` + `tier`), `look`, cechy, `grudge?`, lojalność / morale / zmęczenie 0–100, rany (light 3 dni, heavy 10, lasting = −1 na zawsze).
+- `generateRecruit(seed, 'market' | 'tavern' | 'spared', level, grudge?)` — ten sam seed = ten sam rekrut (imię, wygląd, atrybuty, cechy); targ −3 pkt i 20 zł/poziom, tawerna +3 i 45 zł/poziom, oszczędzony z „Grudge”. `marketOffers(character, seed)` — 3 dziennie + Gruby z szansą 3% (aż dołączy).
+- `recruit(character, offer)` pilnuje Koszar (#300) i złota. `wardSetup(ward, maxHealth)` → `FighterSetup` (rany i zmęczenie odejmują HP, Northerner odporny na `soaked`). `afterWardBout`, `wardWeek(ward, ludus)` (trening, kuchnia, ambulatorium, dryf lojalności), `boardUnits` / `showmenGold` do `LedgerContext`, `leaving` (lojalność < 10).
+- ⚠️ Zapis: `SavedCharacter.wards?` (max 12, walidowane). Flagi `ward.<id>` / `loyalty.<id>` z dialogów (#292) zostają — `wardsOf(character)` dokłada rekruta fabularnego z flagi.
+- ❓ #302 (scena ludusu): co tydzień `settleLudus` z `{ fame, wards: boardUnits(wards), otherIncome: showmenGold(wards) }` i `wardWeek` na każdym; walki podopiecznych (auto) dadzą `wardWinnings`.
