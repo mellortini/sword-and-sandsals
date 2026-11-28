@@ -166,7 +166,7 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
   bar.className = 'town-bar';
   bar.innerHTML = `<span class="town-bar__who"><b></b><small></small></span>
     <span class="town-bar__gold"><i aria-hidden="true"></i><b></b><span class="town-bar__sr">gold</span></span>
-    <button type="button" data-act="home">Home</button><button type="button" data-act="gear">Gear</button><button type="button" data-act="menu">Menu</button>`;
+    <button type="button" data-act="home">Home</button><button type="button" data-act="book">Book</button><button type="button" data-act="gear">Gear</button><button type="button" data-act="menu">Menu</button>`;
   addFonts();
   document.body.append(bar);
   const hud = () => {
@@ -180,7 +180,7 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
   hud();
   bar.addEventListener('click', (e) => {
     const act = (e.target as HTMLElement).closest('button')?.dataset.act;
-    if (act === 'gear' || act === 'home') void visit(act);
+    if (act === 'gear' || act === 'home' || act === 'book') void visit(act);
     else if (act === 'menu') location.search = '?view=title';
   });
 
