@@ -15,6 +15,7 @@ import type { StatusKind } from './status';
 import { isTechnique, SAND_VEIL_EVASION, SAND_VEIL_STEP, TECHNIQUE_RULES } from './techniques';
 import type { TechniqueId } from './techniques';
 import { SANDSTORM_PENALTY } from './trials';
+import { SCOUT_BONUS } from './intel';
 import { carriesNet, combatWeapon, leavesHandForShield, weaponMove, weaponReach } from './weapons';
 import { findShield } from '../data/shields';
 import { NO_SET_RULES } from '../data/sets';
@@ -142,6 +143,7 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
     // the Masters' techniques (#295) are paid with Rhythm: no Rhythm, no techniques
     ...(setup.rhythm !== false && setup.techniques?.length && { techniques: techniquesInOrder(setup.techniques) }),
     ...(setup.trialRules?.length && { trialRules: [...new Set(setup.trialRules)] }),
+    ...(setup.intel && { intel: SCOUT_BONUS }),
     crowd: { ...crowd, favour: Math.min(100, crowd.favour + bonuses.rules.crowdStart + set.rules.crowdStart) },
     statuses: [],
     statusResistances,
@@ -281,7 +283,9 @@ function hitChance(kind: AttackKind, attacker: Readonly<Fighter>, defender: Read
   const veil = defender.veiled ? SAND_VEIL_EVASION : 0;
   // Sefa's sandstorm (#296) blows on both fighters
   const storm = attacker.trialRules?.includes('sandstorm') || defender.trialRules?.includes('sandstorm') ? SANDSTORM_PENALTY : 0;
-  const base = attackHitChance(kind, attacker.stats, defender.stats, attacker.tauntPenalty + accuracyPenalty + targetingPenalty + veil + storm);
+  // the scout's report (#306): the hero knows where the rival leaves an opening
+  const scouted = attacker.intel ?? 0;
+  const base = attackHitChance(kind, attacker.stats, defender.stats, attacker.tauntPenalty + accuracyPenalty + targetingPenalty + veil + storm - scouted);
   return protectedHitChance(base, attacker.consecutiveMisses);
 }
 

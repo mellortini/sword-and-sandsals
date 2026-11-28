@@ -16,7 +16,7 @@ import { DUEL_CHALLENGES } from '../data/duelChallenges';
 const quiet: DuelBout = {
   won: true, unarmoured: false, steppedBack: true, blocked: true, rested: true, turns: 20, healthLost: 30, healthLeft: 0.5,
   seventhStep: false, netCaught: false, counterLanded: false, headCrit: false, levelGap: 0, technique: false, taunts: 0,
-  shieldBroken: false, severed: false, powerFinish: false, favour: 50, champion: false,
+  shieldBroken: false, severed: false, scouted: false, powerFinish: false, favour: 50, champion: false,
 };
 
 function hero(): SavedCharacter {
