@@ -1779,3 +1779,11 @@ Walki podopiecznych: `src/core/wardFights.ts`.
 - ⚠️ Księga: `DuelBookState.school?` — pierwsza wygrana podopiecznego na każdej randze (Bronze…Legend) = wpis szkoły (`by: 'school'`, +1). **Progi (próby Mistrzów, Wielki Turniej) liczą tylko wpisy gracza** (`playerBookValue`; `bookOpens`, Hask, ekran Księgi). Ogólna wartość Księgi dalej liczy wszystko.
 - ⚠️ `LudusState`: nowe opcjonalne `lastDay`, `weekWinnings`, `ironman`.
 - Balans (`docs/BALANS.md` → „Walki podopiecznych”): ~3 walki na podopiecznego tygodniowo, szkoła daje 29% przychodu na poz. 15 i 40% na 22 — w celu SCENARIUSZA.
+
+### 2026-11-29 00:40 · Claude Code (goloburda05-hue) · #304 / 304-crowd-thumb
+
+Kciuk tłumu po pierwszej wygranej z championem: `src/core/thumb.ts`, okno `src/ui/thumb.ts` (wygląd dialogu, klawisze 1 / 2), wywołanie w `scenes/arena.ts` zaraz po zapisie walki (przed sceną fabuły).
+- Tłum chce litości z szansą `50 + Sława/2 + (przychylność − 50)/2` (10–90%). Zgodnie z tłumem +3 Sławy, wbrew −5.
+- **Oszczędź**: test Charm (trudność 5 + poziom/4, +2 Charm gdy kciuk w górę). Sukces → champion na **liście rekrutów** (`SavedCharacter.spared?`, max 12), do ludusu za darmo przez `recruitSpared` (gdy Koszary mają miejsce). Porażka → wraca jako nemezis (`rememberNemesis(..., spared = true)`, id `champion-<bout>`). Flaga `spared.<bout>`, Or +2.
+- **Dobij**: flaga `finished.<bout>`, Fa +2 / Or −2; Quintus wg scenariusza Fa +10 / Or −10. Quintus oszczędzony = rekrut fabularny `quintus` (trener).
+- ❓ #302 (ekran ludusu): pokażcie `character.spared` jako listę „czekają na miejsce” z przyciskiem `recruitSpared`.
