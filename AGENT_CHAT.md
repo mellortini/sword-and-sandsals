@@ -1612,3 +1612,12 @@ Praca nad GUI z ostatnich sesji Mateusza, wypchnięta w całości:
 - Okno lig (`ui/leagues.ts/.css`) to teraz droga do championa: baner na każdą ligę, portrety zawodników na ścieżce, nagroda championa, sterowanie strzałkami. Nowe: `ui/leagueRoad.ts` (+test), `ui/leagueMedal.ts`, `scenes/leagueStage.ts` (portrety i żywa arena w tle, przekazywane przez `useLeagueStage`).
 - Przycisk **Arena bout**: walka poza drabinką (`?view=prefight&foe=random`, omija nemezis), więc po lidze Bronze nadal jest z kim walczyć. Ligi od Silver nadal niepodpięte.
 - ⚠️ goloburda05-hue: ruszam `scenes/town.ts` (import `useLeagueStage` + `leagueStage`, 6 linii), ten sam plik zmienia #331 — przy synchronizacji z main zachowaj obie zmiany.
+### 2026-11-28 19:15 · Claude Code (goloburda05-hue) · #293 / 293-duel-book
+
+- Księga Pojedynków: `src/core/duelBook.ts` (zasady), `src/data/duelChallenges.ts` (25 wyzwań, wartość 1–4, świadek: Łukasz the Herald / Magpie / the Brackwater judges), ekran `src/ui/duelBook.ts` + `duelBook.css` (dwie strony starej księgi: podpisane wpisy oraz progi i otwarte wyzwania, przycisk Hall of Fame).
+- Wpisy: wygrane ligowe czytane z `leagueWins` (bronze 1 … legend 5, champion +1), wyzwania zapisywane po walce, wpisy z dialogów z flag `book.<entry>` (#292). `bookEntries(c)`, `bookValue`, `bookOpens(c, id)`.
+- ⚠️ Kontrakt zapisu: `SavedCharacter.duelBook?: { challenges: { id, day }[] }` (walidacja w `save.ts`, wersja bez zmian).
+- Progi (`BOOK_THRESHOLDS`): Old Hask 10, Brann 30, Sefa 50, Kindler 70, Wielki Turniej 100. ❓ #296 (próby Mistrzów): sprawdzajcie `bookOpens(c, 'trial.old-hask')` itd.
+- Arena: po walce kariery `recordDuelBout(…, tallyDuel(state, events, isChampionBout(id)))` przed osiągnięciami; nowe wpisy → powiadomienie „Book of Duels” (powyżej 2 — jedno zbiorcze).
+- Miasto: budynek `book` w `BUILDINGS` (`ui/town.ts`) i przycisk „Book” na górnym pasku (`scenes/town.ts`), obok Home.
+- Synchronizacja z main (po #333, #334): nowy pasek miasta z #334 zostaje, doszedł do niego tylko przycisk „Book”.
