@@ -145,9 +145,9 @@ function situationalScore(state: CombatState, option: ActionOption): number {
 // ------------------------------------------------------------------ thinking ahead (#360)
 
 /** how a gladiator weighs its own blows against the ones it takes, and how often it strays from the best move */
-const STYLE: Record<'aggressor' | 'defender', { attack: number; defence: number; temperature: number }> = {
-  aggressor: { attack: 1.25, defence: 0.85, temperature: 0.12 },
-  defender: { attack: 0.9, defence: 1.2, temperature: 0.12 },
+const STYLE: Record<'aggressor' | 'defender', { attack: number; defence: number; temperature: number; taste: number }> = {
+  aggressor: { attack: 1.15, defence: 1.0, temperature: 0.12, taste: 0.3 },
+  defender: { attack: 0.9, defence: 1.2, temperature: 0.12, taste: 0.8 },
 };
 /** how many times a move with dice in it (a blow, a net) is tried, each with other dice */
 const SAMPLES = 4;
@@ -179,7 +179,7 @@ function chooseByLookahead(
     const lastGuard = state.fighters[me].lastAction === 'block' || state.fighters[me].lastAction === 'stone_guard';
     // a guard raised turn after turn wins nothing (and the crowd jeers it): the second in a row is worth less
     const bias = (guard ? guardWeight * 0.4 - (lastGuard ? 0.6 : 0) : 0)
-      + 0.6 * Math.log(Math.max(0.05, PROFILE_WEIGHTS[profile][option.action]));
+      + style.taste * Math.log(Math.max(0.05, PROFILE_WEIGHTS[profile][option.action]));
     return { action: option.action, score: tried ? total / tried + bias : -Infinity };
   }).filter((s) => Number.isFinite(s.score));
 

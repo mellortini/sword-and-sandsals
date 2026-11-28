@@ -317,3 +317,78 @@ ok. **3 walki tygodniowo**. Rywal: zawodnik ligi o poziom wyżej (`wardOpponent`
 | 22 | 6 | 3 / 50 | 37% | 709 | +680 | 1035 | 40% |
 
 Cel z SCENARIUSZ 5.3 (30–40% w środku gry, nigdy więcej niż walki gracza) spełniony od poziomu ~15. Test pilnuje widełek (`wardFights.test.ts`).
+
+## Myślące AI i dalsze testy (#360)
+
+AI agresora i obrońcy próbuje każdy legalny ruch prawdziwym silnikiem i wybiera po ocenie stanu (`core/ai.ts`).
+Wagi: agresor atak 1,15 / obrona 1,0 / gust 0,3; obrońca 0,9 / 1,2 / 0,8. Nowe AI wygrywa ze starym ok. 66–73%.
+Z pierwszymi wagami roboczymi agresor wygrywał z obrońcą tylko 42–47%.
+
+**Profile i pancerz** (250 par na wiersz). Starsze tabele wyżej liczono starym AI.
+
+| poziom / tier | agresor z obrońcą | komplet z brakiem pancerza | tarcza: obrońca | tarcza: agresor |
+|---|---:|---:|---:|---:|
+| 1 / 1 | 52,4% | 75,8% | 43,8% | 48,2% |
+| 5 / 3 | 49,0% | 88,4% | 49,6% | 49,6% |
+| 12 / 6 | 50,0% | 96,0% | 48,0% | 50,2% |
+| 25 / 9 | 50,2% | 99,0% | 46,6% | 48,2% |
+
+Sąsiedni tier wygrywa 61–62% na 6/5 i 9/8 (jak wcześniej 61–64%), ale na 3/2 już 75–76% (było 60–62%).
+Sam ciężar nadal daje 50,0%: silnik go nie używa.
+
+**Sprzęt z afiksami** (`GEAR_PAIRS=200 GEAR_KITS=8`), poziomy 5 / 12 / 25, nowe AI:
+Fine broń 60 / 60 / 60%, Rare 64 / 62 / 70%, Epic 67 / 71 / 70%, Legendary 71 / 79 / 76%; cały komplet Fine 87 / 91 / 95%,
+Rare 97–100%, Epic i Legendary 100%. Reguły 47,5–60,5% (Thirsty Edge 60,5, Last Stand 58,5, Spiked Rim 47,5).
+Komplety 5-częściowe 51–66%. Wartości z #358 zostają bez zmian.
+
+## Drabinka, bronie i atrybuty (#360)
+
+`tools/ladderBalance.ts`; pełny przebieg:
+`$env:LADDER_BOUTS=400; $env:LADDER_PAIRS=300; npm test -- src/core/ladderBalance.test.ts --silent=false`.
+
+**Drabinka (36 walk, 400 na walkę).** Bohater ma poziom przeciwnika, punkty jak w grze (10 + 5 na poziom, równo w 6 bojowych)
+i miecz; steruje nim AI agresora, rusza pierwszy.
+
+| wariant | wynik bohatera |
+|---|---|
+| komplet i miecz tieru przeciwnika | 99–100% we wszystkich 36 walkach |
+| tier niżej | 96–100% |
+| bez pancerza | 90–100% |
+| komplet tieru przeciwnika, atrybuty rosnące tak wolno jak u przeciwników | 95% → 0% (championi: 29, 11, 6, 0,5, 3, 0%) |
+
+Przyczyna: `leagueContender` daje przeciwnikowi bazę `5 + floor((poziom − 1) / 4)` na atrybut (ok. +2 punkty na poziom razem),
+gracz dostaje 5 punktów na poziom. Na poziomie 32 to ok. 12 wobec 30 na atrybut. Kragmoor ma stałe atrybuty 11–21 przy
+poziomach 33–40. `tools/economy.ts` mierzy walki z równym sobie, więc zaniża odsetek wygranych na drabince.
+
+**Próba na sucho** (gra bez zmian): przeciwnik dostaje tę samą pulę punktów bojowych co bohater × `edge`, w proporcjach
+swojego obecnego kształtu, 300 walk na szczebel. Średnia wygranych bohatera, ten sam tier (w nawiasie tier niżej):
+
+| edge | Bronze | Silver | Gold | Champion | Legend | Kragmoor |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0,85 | 93 (80) | 90 (68) | 96 (92) | 99 (97) | 100 (99) | 98 (96) |
+| 0,90 | 86 (68) | 81 (56) | 90 (82) | 95 (88) | 98 (95) | 94 (90) |
+| 1,00 | 71 (48) | 49 (24) | 61 (47) | 65 (46) | 76 (64) | 65 (52) |
+
+Przy 1,00 rozrzut między szczeblami to 24–97%, więc po wspólnym `edge` trzeba dostroić pojedynczych przeciwników.
+
+**Rodziny broni** (te same atrybuty i pancerz, 300 par na zestawienie, średnia przeciw pozostałym czterem):
+
+| tier | młot | topór | trójząb | miecz | włócznia |
+|---|---:|---:|---:|---:|---:|
+| 3 | 71% | 63% | 37% | 40% | 38% |
+| 6 | 65% | 55% | 45% | 43% | 42% |
+| 9 | 68% | 53% | 45% | 42% | 42% |
+
+**Atrybuty:** +6 w jeden atrybut przeciw +1 w każdy z sześciu bojowych (wygrane skupionego, 500 par):
+
+| poziom | Guard | Precision | Agility | Might | Vitality | Stamina |
+|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 59% | 58% | 47% | 52% | 46% | 30% |
+| 12 | 68% | 65% | 53% | 42% | 48% | 30% |
+| 25 | 65% | 70% | 57% | 30% | 32% | 21% |
+
+**Próby Mistrzów** (400 prób, bohater równo rozwinięty, obie strony w pancerzu tieru; inna metoda niż w tabeli #296,
+więc liczb nie należy porównywać wprost), poziomy 5 / 12 / 20: Old Hask 77 / 79 / 75%, Sefa 44 / 77 / 94%, Kindler 61 / 80 / 83%.
+
+**Do decyzji:** (1) przeskalowanie drabinki i docelowa krzywa, (2) osłabienie młota i topora albo wzmocnienie reszty,
+(3) wzmocnienie Staminy, a na wyższych poziomach Might i Vitality.
