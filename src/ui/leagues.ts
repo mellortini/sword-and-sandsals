@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import { boutPlace, whereabouts } from '../core/travel';
+import { findPlace } from '../data/kingdom';
 import { beastHead } from './beastHead';
 import type { SavedCharacter } from '../core/save';
 import { WEAPONS } from '../data/weapons';
@@ -45,7 +47,10 @@ const STYLE: Readonly<Record<string, string>> = {
  */
 export function openLeagues(character: SavedCharacter): Promise<SavedCharacter> {
   const standings = leagueStandings(character);
-  const next = nextBout(character);
+  const ladder = nextBout(character);
+  // a bout is fought where its league is (#68): elsewhere the button sends the gladiator to Bartek's cart
+  const away = ladder && boutPlace(ladder.bout.id) !== whereabouts(character) ? findPlace(boutPlace(ladder.bout.id))! : undefined;
+  const next = away ? undefined : ladder;
   const { stage, remove } = posterStage(`league-stage${scene ? '' : ' league-stage--plain'}`, `
     <nav class="league-banners" data-group="banners" aria-label="Leagues">${standings.map((s, i) => bannerHtml(s, i)).join('')}</nav>
     <div class="league-sheet" aria-hidden="true"></div>
@@ -54,8 +59,8 @@ export function openLeagues(character: SavedCharacter): Promise<SavedCharacter> 
     <div class="league-prize"></div>
     <div class="league-actions" data-group="actions">
       <button type="button" class="league-back" data-act="close">← Town</button>
-      <button type="button" class="league-fight" data-act="fight"${next ? ` title="Fight ${escapeHtml(next.bout.name)}"` : ' disabled'}>${
-        next ? `Fight ${next.bout.beast ? `the ${next.bout.beast}` : escapeHtml(next.bout.name.split(' ')[0])}` : 'No bout waiting'}</button>
+      <button type="button" class="league-fight" data-act="fight"${next ? ` title="Fight ${escapeHtml(next.bout.name)}"` : away ? ` disabled title="Bartek’s cart in town goes to ${away.name}"` : ' disabled'}>${
+        next ? `Fight ${next.bout.beast ? `the ${next.bout.beast}` : escapeHtml(next.bout.name.split(' ')[0])}` : away ? `Travel to ${away.name} first` : 'No bout waiting'}</button>
       <button type="button" class="league-arena" data-act="arena" title="A fight outside the ladder, against a random opponent">Arena bout</button>
     </div>`);
   stage.setAttribute('role', 'dialog');

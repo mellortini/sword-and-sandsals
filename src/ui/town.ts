@@ -1,4 +1,7 @@
 /// <reference types="vite/client" />
+import { openKingdomMap } from './kingdomMap';
+import { whereabouts } from '../core/travel';
+import { findPlace } from '../data/kingdom';
 import type { SavedCharacter } from '../core/save';
 import { sleepQuote } from '../core/home';
 import { templeHealingQuote } from '../core/temple';
@@ -105,6 +108,11 @@ export const BUILDINGS: readonly Building[] = [
   {
     id: 'book', name: 'Book of Duels', purpose: 'Your witnessed bouts and challenges',
     note: (c) => `${bookValue(bookEntries(c))} / ${BOOK_FULL}`, open: (c) => openDuelBook(c),
+  },
+  {
+    // #68: the kingdom's map; the cart takes the gladiator between the five places
+    id: 'map', name: 'Bartek’s Cart', purpose: 'Travel the kingdom', note: (c) => `In ${findPlace(whereabouts(c))!.name}`,
+    open: (c, save) => openKingdomMap(c, save),
   },
   { id: 'trophies', name: 'Hall of Fame', purpose: 'Your achievements and record', note: (c) => `${trophyCount(c)} earned`, open: (c) => openTrophies(c) },
 ];
