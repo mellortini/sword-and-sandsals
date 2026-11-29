@@ -25,8 +25,11 @@ import { liveCrowd } from './liveCrowd';
 import { ENEMY_NAMES } from './opponents';
 import { findMaster, trialOpponent } from '../data/masters';
 import { heraldName } from '../data/cameos';
+import { FESTIVAL_FLAG, PROLOGUE_FESTIVAL, STRONGMAN, festivalDue } from '../data/prologue';
+import { playStory } from '../ui/storyPlayer';
+import { saveGame } from '../core/save';
 import { showNotice } from '../ui/achievementToast';
-import { storyOf } from '../core/story';
+import { setFlag, storyOf } from '../core/story';
 import type { AiProfile } from '../core/ai';
 
 export interface PreFightFighter extends ComparedFighter {
@@ -131,6 +134,13 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
     await playBanner(context.world, context.app.ticker, ['Arena', 'Battle'], { width: W, y: H * 0.46 });
 
     const back = saved ? 'Town' : 'Menu';
+    // the prologue (#297): Kamionka's festival and the brawl, before a new gladiator's very first bout, once
+    let fresh = saved;
+    if (fresh && isFirstBout(fresh) && festivalDue(fresh)) {
+      await playStory(PROLOGUE_FESTIVAL);
+      fresh = { ...fresh, story: setFlag(storyOf(fresh), FESTIVAL_FLAG) };
+      await saveGame(fresh).catch(() => undefined);
+    }
     // a league bout chosen on the ladder (#58) comes first, then a waiting nemesis (#209)
     const bout = saved && context.params.get('bout') ? findBout(saved, context.params.get('bout')!) : undefined;
     // a Master's trial (#299): the arena applies its rules; here the poster and its opponent
@@ -169,7 +179,11 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
       const rival = nemesisRival(nemesis, saved.level);
       enemy = preFightFighter(rival.name, rival.level, rival.look, rival.attributes, rival.equipment);
       labels = { back, title: 'Nemesis bout', enemyNote: nemesisLine(nemesis) };
-    } else enemy = rookie ? rookieEnemy() : randomEnemy(tier);
+    } else if (rookie) {
+      // the first bout is the village brawl (#297)
+      enemy = { ...rookieEnemy(), name: STRONGMAN };
+      labels = { back, title: 'Village brawl', enemyNote: 'Kamionka’s strongman. Adi gives ten to one against you.' };
+    } else enemy = randomEnemy(tier);
 
     if (await openPreFight(context, player, enemy, labels) === 'leave') {
       if (saved) location.search = '?view=town';
@@ -188,7 +202,7 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
         // "Next opponent" after the rookie is an ordinary one, not another near-rookie
         ...(rookie && { profile: 'defender' as const, successor: randomEnemy(tier) }),
       },
-    ], { career: saved ?? undefined })) ?? undefined;
+    ], { career: fresh ?? undefined })) ?? undefined;
   })();
   return (dt) => update?.(dt);
 }

@@ -1896,3 +1896,11 @@ Nowe popiersia w `blender/npcs.py` (render 64 próbki): **Old Hask** (siwa szcze
 
 Pomnik Pierwszego Kroku na forum: posąg po prawej od drogi (był w tle jako „marble gladiator”) jest teraz osobną warstwą `monument` w `blender/town.py` — szewc-mistrz w wykroku, miecz w górze, brązowa tabliczka na cokole, wieniec laurowy u stóp. Wyrenderowane tylko `bg` (zmiana wyłącznie w miejscu posągu) i `monument`; `town_lights.png` bez zmian. `assets/bg/town.json`: nowy wpis `monument`.
 - `src/ui/town.ts`: `monument` w `BUILDINGS` — najechanie podświetla i podpisuje, kliknięcie pokazuje tablicę Pierwszego Kroku z napisem z cokołu (`data/cameos.ts`). Nic nie zapisuje, nie zabiera czasu.
+
+### 2026-11-29 08:50 · Claude Code (goloburda05-hue) · #297 / 297-prologue
+
+Prolog w Kamionce:
+- Dioramy `blender/story_prolog.py` → `assets/story/prolog_p1..p4.jpg` (ta sama kamera i papier co akt 1; postacie jako sylwetki): festyn (proporczyki, latarnie, posążek Pierwszego Kroku, lutnia Fabiana, świnia Grubego), bójka (krąg wieśniaków, słoma, tablica zakładów Adiego), sprzedana koza i sakiewka, wóz Bartka w drodze do portu.
+- `src/data/prologue.ts`: sceny `PROLOGUE_FESTIVAL` i `PROLOGUE_ROAD`, dialog **D1** `prologue-start` (flaga `prologue.start` = sword / hammer / dream; dream: +60 złota, Fa +5), `applyStart` daje broń do ręki (`sword1` / `hammer1`).
+- `scenes/preFight.ts`: przed pierwszą walką nowego gladiatora festyn (raz, flaga `prologue.festival`); pierwsza walka to „Village brawl” z **Wojtkiem the Strongman** (dotychczasowy rookie). `scenes/arena.ts`: po pierwszej walce droga i D1 (raz), zapis od razu.
+- Sprawdzone w przeglądarce na nowej tymczasowej postaci (usunięta): festyn → plakat bójki → wygrana z samouczkiem Magpiego → droga → wybór młota → `hands.weapon = hammer1`.
