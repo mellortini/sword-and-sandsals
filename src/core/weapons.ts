@@ -56,6 +56,20 @@ export function weaponReach(weapon?: CombatWeapon): number {
   return weapon?.range ?? DEFAULT_WEAPON_REACH;
 }
 
+/**
+ * What a family's blows cost over the sword's (#406): a heavy weapon hits harder and tires its bearer sooner, so
+ * Stamina is worth more behind an axe or a hammer. Swords, tridents, daggers and bare fighters pay no surcharge.
+ */
+const ENERGY_SURCHARGE: Partial<Record<CombatWeapon['family'], Record<AttackKind, number>>> = {
+  spear: { quick: 0, normal: 1, power: 1, charge: 1 },
+  axe: { quick: 1, normal: 2, power: 3, charge: 2 },
+  hammer: { quick: 2, normal: 3, power: 4, charge: 3 },
+};
+
+export function weaponEnergySurcharge(kind: AttackKind, weapon?: Pick<CombatWeapon, 'family'>): number {
+  return (weapon && ENERGY_SURCHARGE[weapon.family]?.[kind]) ?? 0;
+}
+
 export function weaponMove(kind: AttackKind, weapon?: CombatWeapon): WeaponMove {
   if (weapon?.family === 'daggers') return { ...STANDARD, strikes: 2, damageMultiplier: 0.6 };
   if (weapon?.family === 'axe' && (kind === 'power' || kind === 'charge')) return { ...STANDARD, status: 'torn' };

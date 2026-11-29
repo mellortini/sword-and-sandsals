@@ -1,4 +1,4 @@
-import { blockChance, getActionOptions, getDistance, MIN_MELEE_ENERGY, performAction, strikeOf } from './combat';
+import { blockChance, getActionOptions, getDistance, minMeleeEnergy, performAction, strikeOf } from './combat';
 import { RHYTHM_MAX } from './rhythm';
 import { nextRandom } from './rng';
 import { attackDamage, attackHitChance, isAttack } from './stats';
@@ -103,7 +103,7 @@ function situationalScore(state: CombatState, option: ActionOption): number {
   const inMelee = distance <= weaponReach(me.weapon);
   const health = me.health / me.stats.maxHealth;
   const energy = me.energy / me.stats.maxEnergy;
-  const foeCanStrike = distance <= weaponReach(foe.weapon) && foe.energy >= MIN_MELEE_ENERGY;
+  const foeCanStrike = distance <= weaponReach(foe.weapon) && foe.energy >= minMeleeEnergy(foe);
 
   // a Master's technique (#295) spends Rhythm: close to the Seventh Step it is worth less, the step is worth more
   const rhythmCost = option.rhythmCost ? Math.max(0.3, 1 - (me.rhythm ?? 0) / RHYTHM_MAX * 0.7) : 1;
@@ -134,7 +134,7 @@ function situationalScore(state: CombatState, option: ActionOption): number {
     }
     case 'rest': {
       // out of breath: nothing else helps
-      if (me.energy < MIN_MELEE_ENERGY) return 20;
+      if (me.energy < minMeleeEnergy(me)) return 20;
       const tired = (1 - energy) ** 2 * 3;
       // resting at a distance is safe, resting in the foe's reach is a gamble
       return foeCanStrike ? tired * 0.5 : tired * 1.5;
@@ -262,7 +262,7 @@ function evaluate(state: CombatState, me: FighterSide, style: { attack: number; 
     }
     const inReach = best > 0;
     // a guard lasts until my next turn: it stops only a blow that can come now, not one a turn away
-    threat = (inReach ? best * guarded : foeBlow * 0.9) * (foe.energy >= MIN_MELEE_ENERGY ? 1 : 0.4);
+    threat = (inReach ? best * guarded : foeBlow * 0.9) * (foe.energy >= minMeleeEnergy(foe) ? 1 : 0.4);
     // Stone Guard (#295): a blow it stops earns a counter for sure
     if (mine.stoneGuard && inReach) stoneCounter = style.attack * 0.6 * (blockChance(mine) / 100);
   }
@@ -270,7 +270,7 @@ function evaluate(state: CombatState, me: FighterSide, style: { attack: number; 
   const foeHealth = Math.max(0, foe.health + statusHealth(foe));
   let score = style.defence * (myHealth / foeBlow) - style.attack * (foeHealth / myBlow);
   // out of breath means a lost turn to rest
-  if (mine.energy < MIN_MELEE_ENERGY) score -= 1;
+  if (mine.energy < minMeleeEnergy(mine)) score -= 1;
   score += ENERGY_WEIGHT * (mine.energy / mine.stats.maxEnergy - foe.energy / foe.stats.maxEnergy);
   score += ((mine.rhythm ?? 0) / RHYTHM_MAX) * 0.6;
   // a blow loaded by the gear (#349, #356): Coiled Spring after a step back, the Studded Hide's poise after a dodge

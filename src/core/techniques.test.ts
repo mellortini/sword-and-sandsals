@@ -135,8 +135,8 @@ describe('the Masters’ techniques (#295)', () => {
 
   it('Ser Corvin Lach’s AI uses all of them', () => {
     const used = new Set<CombatAction>();
-    for (let seed = 1; seed < 40; seed++) {
-      let state = createCombat(spread(seed), { level: 20, attributes: { might: 12, guard: 12 } }, {
+    for (let seed = 1; seed < 400; seed++) {
+      let state = createCombat(seed * 7919, { level: 20, attributes: { might: 12, guard: 12 } }, {
         level: CORVIN_LACH.level, attributes: CORVIN_LACH.attributes, techniques: CORVIN_LACH.techniques,
       });
       let rng = seed;
@@ -148,5 +148,5 @@ describe('the Masters’ techniques (#295)', () => {
       }
     }
     expect([...used].sort().join()).toBe([...TECHNIQUES].sort().join());
-  });
+  }, 60_000);   // the two stances come up rarely: enough bouts to see them
 });

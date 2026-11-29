@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { ITEMS } from './equipment';
 import { WEAPONS, WEAPON_FAMILIES, weapon } from './weapons';
+import { actionEnergy } from '../core/combat';
 
 it('defines ten progressively stronger weapons per family with unique identifiers', () => {
   expect(WEAPONS).toHaveLength(50);
@@ -33,7 +34,22 @@ it('prices weapons against armour from the same tier and uses the same minimum l
 
 it('models distinct family roles at the same tier', () => {
   expect(weapon('sword', 5)).toMatchObject({ damageType: 'cut', damage: 15, range: 2, speed: 1 });
-  expect(weapon('axe', 5)).toMatchObject({ damageType: 'cut', damage: 14 });
+  expect(weapon('axe', 5)).toMatchObject({ damageType: 'cut', damage: 15, minMight: 14 });
   expect(weapon('spear', 5)).toMatchObject({ damageType: 'pierce', damage: 16, range: 3 });
-  expect(weapon('hammer', 5)).toMatchObject({ damageType: 'crush', damage: 14, speed: 0.72 });
+  expect(weapon('hammer', 5)).toMatchObject({ damageType: 'crush', damage: 19, minMight: 16, speed: 0.72 });
+});
+
+it('gives the heavy families costlier blows, harder hits and a real Might requirement (#406)', () => {
+  const cost = (family: 'sword' | 'axe' | 'spear' | 'hammer' | 'trident') =>
+    (['quick', 'normal', 'power', 'charge'] as const).map((kind) => actionEnergy(kind, weapon(family, 5)));
+  expect(cost('sword')).toEqual([3, 5, 11, 10]);
+  expect(cost('trident')).toEqual(cost('sword'));
+  expect(cost('spear')).toEqual([3, 6, 12, 11]);
+  expect(cost('axe')).toEqual([4, 7, 14, 12]);
+  expect(cost('hammer')).toEqual([5, 8, 15, 13]);
+  for (let tier = 3; tier <= 10; tier++) {
+    expect(weapon('hammer', tier)!.damage).toBeGreaterThan(weapon('sword', tier)!.damage);
+    expect(weapon('hammer', tier)!.minMight).toBeGreaterThan(weapon('axe', tier)!.minMight);
+    expect(weapon('axe', tier)!.minMight).toBeGreaterThan(weapon('sword', tier)!.minMight + 5);
+  }
 });

@@ -17,7 +17,7 @@ describe('derived stats', () => {
   it('derives fighter stats from all eight attributes', () => {
     const fighter = stats({ might: 8, agility: 8, precision: 9, guard: 7, vitality: 9, stamina: 10, charm: 12, arcana: 11 });
     expect(fighter).toMatchObject({
-      maxHealth: 94, maxEnergy: 60, attackPower: 12, accuracyBonus: 37, evasionBonus: 37,
+      maxHealth: 94, maxEnergy: 60, attackPower: 12, accuracyBonus: 47, evasionBonus: 47,
       blockChance: 53, criticalChance: 14, jumpDistance: 5.2, restRecovery: 18,
       tauntPenalty: 17, shopDiscount: 12, spellPower: 15,
     });

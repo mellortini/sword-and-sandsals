@@ -22,7 +22,7 @@ describe('inventory', () => {
     expect(equipItem(inventory, 'unknown', hero)).toEqual({ ok: false, inventory, reason: 'unknown-item' });
     expect(equipItem(inventory, 'armor5', { ...hero, level: 8 })).toEqual({ ok: false, inventory, reason: 'level' });
     expect(equipItem(inventory, 'axe5', hero, 'offHand')).toEqual({ ok: false, inventory, reason: 'might' });
-    expect(equipItem(inventory, 'axe5', { ...hero, level: 9, might: 7 }, 'offHand').ok).toBe(true);
+    expect(equipItem(inventory, 'axe5', { ...hero, level: 9, might: 14 }, 'offHand').ok).toBe(true);
   });
 
   it('supports both hands and returns one copy to the backpack on unequip', () => {
