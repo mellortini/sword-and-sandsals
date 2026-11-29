@@ -47,7 +47,9 @@ export const DUNGEONS: readonly DungeonDef[] = [
   },
   {
     id: 'dune-tombs', name: 'The Tombs Under the Dune', surroundings: 'wind', place: 'red-sands', rooms: [10, 13], levelEdge: 2,
-    foes: ['Tomb Robber', 'Sand Wraith', 'Dune Guard'], boss: 'The Buried Champion', picture: 'bg/dungeon_dune_tombs.jpg',
+    foes: ['Tomb Robber', 'Sand Wraith', 'Dune Guard'], picture: 'bg/dungeon_dune_tombs.jpg',
+    // #314: the Grey Hand waits at the bottom; beaten, he leaves his mask
+    boss: 'The Grey Hand', prize: { flag: 'greyhand.mask', name: 'the Grey Hand’s mask' },
   },
   {
     id: 'arena-crypts', name: 'The Crypts Under the Arena', surroundings: 'dark', place: 'aurelon', rooms: [11, 13], levelEdge: 2,

@@ -1,4 +1,5 @@
 import { Container, Sprite } from 'pixi.js';
+import { oasisDue } from '../core/act3';
 import { boutPlace, whereabouts } from '../core/travel';
 import type { AiProfile } from '../core/ai';
 import { createCombat, getAttackZoneOptions } from '../core/combat';
@@ -41,7 +42,7 @@ import { showAchievements, showNotice } from '../ui/achievementToast';
 import { afterBout } from '../ui/nemesisRules';
 import { nextBout, recordLeagueWin } from '../ui/leagueRules';
 import { boutUrl } from '../ui/leagues';
-import { sceneAfter } from '../data/story';
+import { SEFA_TRIAL_WON, sceneAfter } from '../data/story';
 import type { StoryScene } from '../data/story';
 import { playStory } from '../ui/storyPlayer';
 import { championBout, crowdThumb, decideThumb, joinChance } from '../core/thumb';
@@ -374,6 +375,12 @@ export async function showArena(
         await saveGame(career).catch(() => undefined);
       }
       if (trialWon) showNotice(`Trial of ${master!.name}`, `Technique learned: ${TECHNIQUE_RULES[trial!.technique].name}`, master!.trial);
+      // Sefa's trial won (#314): smoke over the oasis, and D5
+      if (career && oasisDue(career)) {
+        await playStory(SEFA_TRIAL_WON);
+        career = await openDialogue(career, DIALOGUES[SEFA_TRIAL_WON.dialogue!], saveGame);
+        if (progress) progress = { ...progress, after: career };
+      }
       if (story) {
         await playStory(story);
         // a scene may end in a choice (#298: Corvin's contract, Mirra's fire); it is saved as it is made

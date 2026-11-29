@@ -1966,3 +1966,11 @@ Akt 2 Kragmoor (#313):
 - Próba Branna wygrana w lochu → scena `BRANN_FALLS` i `brannFalls` (`core/act2.ts`): Brann martwy (`master.brann.dead`), `greyhand.met = 'lost'`, zdrowie 30% (skryptowana przegrana).
 - **Wejście do lochów z miasta** (wcześniej nie było żadnego!): budynek „Dungeons” → lochy miejsca, w którym jest bohater (`DungeonDef.place`: Port Sewers i Pits w Brackwater, Mines w Kragmoor, Tombs w Red Sands, Crypts w Aurelon, grobowiec w Kamionce).
 - Do zrobienia osobno: hub Kragmoor jako własne miasto (`town_kragmoor.py`) — miasto nadal wygląda jak Brackwater; doły Bale jako 3 prawdziwe walki bez leczenia (teraz test Might).
+
+### 2026-11-29 08:05 · Claude Code (goloburda05-hue) · #314 / 314-act3-red-sands
+Akt 3 Red Sands (#314):
+- Sceny `ACT3` w `data/story.ts` po walkach ligi Red Sands: po 1. „The Caravan Town” (Sefa), po 3. „Small, Neat Hand” + D6 (`sorrel-spy`: podwójny agent — test Charm 10 / wyrzuć / oddaj straży `Co +10`; bez Sorrel w ludusie listy się pali), po championie „The Capital” (list: Kindler pod Aurelonem). Obrazy: `blender/story_act3.py` → `assets/story/act3_b1..b5.jpg`.
+- Budynek „Sefa’s Oasis” (tylko w Red Sands, po 1. walce tam): stan próby Sefy, przy otwartej → `?view=prefight&trial=sefa`. Po wygranej próbie arena gra `SEFA_TRIAL_WON` + D5 (`sefa-oasis`: obrona oazy → `sefa.alive`, `Or +10` / pościg → `greyhand.proof`, `master.sefa.dead`).
+- Grobowce Pod Wydmą: boss to **The Grey Hand** (dwie fazy z #61), nagroda `greyhand.mask` → po lochu scena `THE_MASK` (Corvin), flaga `greyhand.unmasked`.
+- Nowy efekt dialogu `{ kind: 'dismiss', ward }` (wyrzuca podopiecznego z ludusu, `ward.<id> = false`).
+- Dla #315 (Aurelon): `sefa.alive`/`master.sefa.dead` (Kindler ginie, jeśli Sefa zginęła i nie ostrzeżono go), `sorrel.side === 'double'`, `greyhand.proof`, `greyhand.unmasked`.

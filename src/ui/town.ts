@@ -23,7 +23,8 @@ import { openSkillTree } from './skillTree';
 import { openTavern } from './tavern';
 import { openTemple } from './temple';
 import { openLudus } from './ludus';
-import { openDungeonGate, openRoomNote } from './dungeonMap';
+import { openChoiceNote, openDungeonGate, openRoomNote } from './dungeonMap';
+import { SEFA_TRIAL_URL, oasis } from '../core/act3';
 import { DUNGEONS } from '../data/dungeons';
 import { FIRST_STEP_MONUMENT, FIRST_STEP_TABLET } from '../data/cameos';
 import { ludusOf } from '../core/ludus';
@@ -46,6 +47,20 @@ interface Building {
   /** `preview` draws the gladiator in a look, for screens that try things on (the shops, #34) */
   readonly open: (c: SavedCharacter, save: Save, preview?: LookPreview) => Promise<SavedCharacter>;
 }
+
+/** what the oasis says (#314), by what it offers */
+const OASIS_TEXT: Readonly<Record<'away' | 'unknown' | 'open' | 'closed' | 'won' | 'dead', string>> = {
+  away: 'Beyond the Red Sands caravan town, where the wells are. Bartek’s cart goes south.',
+  unknown: 'The caravan town talks about a woman at the oasis who fights with the wind. Win a bout in its arena first.',
+  closed: 'Sefa reads your Book of Duels and hands it back. “Thin. Come back when the wind knows your name.”',
+  won: 'The oasis is quiet. Sand Veil is yours: step into the wind and leave it blind.',
+  dead: 'Her knives lie by the well, where she fell. The wind keeps the sand off them.',
+  open: 'Sefa waits by the well.',
+};
+const oasisNote = (c: SavedCharacter) => {
+  const at = oasis(c);
+  return at.kind === 'away' ? 'on the Red Sands' : at.kind === 'unknown' ? 'not met yet' : at.status === 'open' ? 'her trial waits' : at.status;
+};
 
 /** the dungeons whose gate is where the gladiator is (#313) */
 const dungeonsHere = (c: SavedCharacter) => DUNGEONS.filter((d) => d.place === whereabouts(c));
@@ -120,6 +135,21 @@ export const BUILDINGS: readonly Building[] = [
     open: async (c) => {
       const pick = await openDungeonGate(dungeonsHere(c), findPlace(whereabouts(c))!.name);
       if (pick !== 'back') location.search = `?view=arena&dungeon=${pick}`;
+      return c;
+    },
+  },
+  {
+    // #314: Sefa of the Dunes keeps the oasis beyond the Red Sands caravan town; her trial is fought from there
+    id: 'oasis', name: 'Sefa’s Oasis', purpose: 'A Master of the Order, on the Red Sands', note: oasisNote,
+    open: async (c) => {
+      const at = oasis(c);
+      if (at.kind !== 'trial' || at.status !== 'open') {
+        await openRoomNote('Sefa’s Oasis', OASIS_TEXT[at.kind === 'trial' ? at.status : at.kind]);
+        return c;
+      }
+      const pick = await openChoiceNote('Sefa’s Oasis', 'Sefa looks at your book, then at the sky. “The wind is up. Three bouts in the storm, and no healing between them.”',
+        [{ pick: 'trial', label: 'Take Sefa’s trial' }, { pick: 'back', label: 'Not yet' }], 'back');
+      if (pick === 'trial') location.search = SEFA_TRIAL_URL;
       return c;
     },
   },
