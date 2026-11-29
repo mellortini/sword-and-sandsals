@@ -10,7 +10,9 @@
  */
 import { generateEnemy } from './enemies';
 import type { GeneratedEnemy } from './enemies';
+import { LEAGUE_MAX_TIER } from './leagues';
 import type { League } from './leagues';
+import { WEAPONS } from '../data/weapons';
 import { nextRandom } from './rng';
 import type { SavedCharacter } from './save';
 import { passTime, setFlag, storyOf } from './story';
@@ -169,8 +171,13 @@ export function enterRoom(run: DungeonRun, roomId: string): DungeonRun {
 
 const leagueOf = (level: number): League => (level <= 4 ? 'bronze' : level <= 10 ? 'silver' : level <= 16 ? 'gold' : level <= 22 ? 'champion' : 'legend');
 
+/** a room's foe; the boss (#61) fights in two phases, bigger, with its dungeon's weapon */
+export interface DungeonFoe extends GeneratedEnemy {
+  readonly boss?: true;
+}
+
 /** the foe of a fight, elite or boss room: grown from the run's seed and the room; elites and the boss are stronger */
-export function roomFoe(run: DungeonRun, roomId: string): GeneratedEnemy {
+export function roomFoe(run: DungeonRun, roomId: string): DungeonFoe {
   const room = roomOf(run, roomId);
   const def = findDungeon(run.map.dungeon)!;
   if (!room || (room.kind !== 'fight' && room.kind !== 'elite' && room.kind !== 'boss')) throw new RangeError('No foe in this room.');
@@ -182,6 +189,13 @@ export function roomFoe(run: DungeonRun, roomId: string): GeneratedEnemy {
   const name = room.kind === 'boss' ? def.boss : def.foes[Math.floor(roll() * def.foes.length)];
   const edge = room.kind === 'fight' ? 0 : room.kind === 'elite' ? 2 : 3;
   const attributes = Object.fromEntries(Object.entries(foe.attributes).map(([k, v]) => [k, v + edge])) as unknown as GeneratedEnemy['attributes'];
+  if (room.kind === 'boss') {
+    // the boss's own weapon: the best of its family it can carry at this level
+    const weapon = def.bossWeapon && WEAPONS.filter((w) => w.family === def.bossWeapon && w.tier <= LEAGUE_MAX_TIER[leagueOf(level)] && w.minLevel <= level).at(-1);
+    const equipment = weapon ? { ...foe.equipment, weapon: weapon.id } : foe.equipment;
+    const look = weapon ? { ...foe.look, weapon: weapon.id } : foe.look;
+    return { ...foe, name, attributes, equipment, look, boss: true };
+  }
   return { ...foe, name: room.kind === 'elite' ? `${name}, the Elite` : name, attributes };
 }
 

@@ -3,6 +3,8 @@
  * from room to room. Each has its surroundings (dark, water, wind), its foes' names and its boss; the Flooded Mines are
  * Brann the Anvil's trial (#296), the First Step's tomb shuts out the Masters' techniques, the Pits never end.
  */
+import type { WeaponFamily } from './weapons';
+
 export type DungeonSurroundings = 'dark' | 'water' | 'wind';
 
 export interface DungeonDef {
@@ -25,6 +27,8 @@ export interface DungeonDef {
   readonly endless?: boolean;
   /** its background behind the fights, under assets/ (blender/dungeon_bg.py); without one the scene draws a vault */
   readonly picture?: string;
+  /** the weapon family its boss swings (#61: the Foreman's pickaxe is a hammer); without one, a sword */
+  readonly bossWeapon?: WeaponFamily;
 }
 
 export const DUNGEONS: readonly DungeonDef[] = [
@@ -36,6 +40,7 @@ export const DUNGEONS: readonly DungeonDef[] = [
   {
     id: 'flooded-mines', name: 'The Flooded Mines', surroundings: 'water', rooms: [10, 12], levelEdge: 1,
     foes: ['Pit Scavenger', 'Collapsed Shift', 'Ore Thief'], boss: 'The Foreman Below', trial: 'brann', prize: { flag: 'brann.ore', name: 'Brann’s ore' }, picture: 'bg/dungeon_flooded_mines.jpg',
+    bossWeapon: 'hammer',
   },
   {
     id: 'dune-tombs', name: 'The Tombs Under the Dune', surroundings: 'wind', rooms: [10, 13], levelEdge: 2,

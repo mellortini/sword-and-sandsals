@@ -1,4 +1,5 @@
 import { Assets, Container, Graphics, Sprite } from 'pixi.js';
+import { showNotice } from '../ui/achievementToast';
 import type { Texture } from 'pixi.js';
 import { applyCombatStatus, createCombat, getAttackZoneOptions } from '../core/combat';
 import {
@@ -149,7 +150,9 @@ export async function showDungeon(context: SceneContext): Promise<SceneUpdate | 
     }
     await P.setLook(drawableLook(kit, look));
     await E.setLook(drawableLook(kit, foe.look));
-    let start = createCombat(Math.floor(Math.random() * 1e9), setup, { name: foe.name, level: foe.level, attributes: foe.attributes, equipment: foe.equipment });
+    // the boss (#61) fights in two phases
+    let start = createCombat(Math.floor(Math.random() * 1e9), setup,
+      { name: foe.name, level: foe.level, attributes: foe.attributes, equipment: foe.equipment, ...(foe.boss && { boss: {} }) });
     // knee-deep water soaks whoever steps in first
     if (def.surroundings === 'water') start = applyCombatStatus(start, 'player', 'soaked');
     presenter.reset(start);
@@ -163,7 +166,10 @@ export async function showDungeon(context: SceneContext): Promise<SceneUpdate | 
         player: ward ? aiPicker(ORDER_PROFILE[naturalOrder(ward)], seed) : heroPicker,
         enemy: aiPicker(room.kind === 'fight' ? 'defender' : 'aggressor', seed ^ 0x85ebca6b),
       },
-      present: (events, after) => presenter.present(events, after),
+      present: (events, after) => {
+        if (events.some((e) => e.type === 'phase')) showNotice(foe.name, 'Enraged', 'Wounded, it comes on harder and faster, and hardly guards any more.');
+        return presenter.present(events, after);
+      },
       pause: (next: FighterSide) => (next === 'enemy' || ward ? pause(ENEMY_PAUSE) : Promise.resolve()),
     });
     menu.close();

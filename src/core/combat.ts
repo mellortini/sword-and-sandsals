@@ -145,6 +145,7 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
     ...(setup.trialRules?.length && { trialRules: [...new Set(setup.trialRules)] }),
     ...(setup.intel && { intel: SCOUT_BONUS }),
     ...(setup.rain && { rain: true }),
+    ...(setup.boss && { boss: { phase: 1 as const, phase2At: setup.boss.phase2At ?? BOSS_PHASE2_AT } }),
     crowd: { ...crowd, favour: Math.min(100, crowd.favour + bonuses.rules.crowdStart + set.rules.crowdStart) },
     // in Kragmoor's rain (#67) the bout starts wet
     statuses: setup.rain ? applyStatus([], 'soaked', statusResistances) : [],
@@ -541,6 +542,7 @@ function endTurn(
   fighter.statuses = fighter.statuses.filter((effect) => effect.turns > 0);
   fighter.counterReady = false;
   if (opponent.health === 0) return finishCombat(fighters, side, rngState, events);
+  enterBossPhases(fighters, events);
 
   return startNextTurn(fighters, other, rngState, events);
 }
@@ -560,6 +562,7 @@ function startNextTurn(
     fighter.health = tick.health;
     for (const effect of tick.ticks) events.push({ type: 'status', fighter: active, ...effect });
     if (fighter.health === 0) return finishCombat(fighters, opposingSide(active), rngState, events);
+    enterBossPhases(fighters, events);
     // Padded Linen in full (#349), only while below half health (balance #358), and the gear's regeneration (#356)
     const wounded = fighter.health < fighter.stats.maxHealth / 2;
     const regeneration = (wounded ? fighter.setRules?.regeneration ?? 0 : 0) + (fighter.gear?.regeneration ?? 0);
@@ -574,6 +577,24 @@ function startNextTurn(
     fighter.tauntPenalty = 0;
     fighter.counterReady = false;
     active = opposingSide(active);
+  }
+}
+
+/** a boss's second phase (#61) starts once its health falls to this share of the maximum */
+export const BOSS_PHASE2_AT = 0.5;
+/** how much harder an enraged boss hits */
+export const BOSS_RAGE_POWER = 1.2;
+
+/** a wounded boss (#61) turns enraged once: it hits harder, gets its energy back, and its AI changes its attacks */
+function enterBossPhases(fighters: Record<FighterSide, Fighter>, events: CombatEvent[]) {
+  for (const side of ['player', 'enemy'] as const) {
+    const fighter = fighters[side];
+    if (fighter.boss?.phase !== 1 || fighter.health <= 0) continue;
+    if (fighter.health > fighter.stats.maxHealth * fighter.boss.phase2At) continue;
+    fighter.boss = { ...fighter.boss, phase: 2 };
+    fighter.stats = { ...fighter.stats, attackPower: Math.round(fighter.stats.attackPower * BOSS_RAGE_POWER) };
+    events.push({ type: 'phase', fighter: side, phase: 2 });
+    changeEnergy(side, fighter, fighter.stats.maxEnergy, events);
   }
 }
 

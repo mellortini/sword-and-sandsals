@@ -10,5 +10,8 @@ export const STATURE = {
   max: 1.18,
 } as const;
 
+/** a boss (#61) towers over everybody, on top of its Might */
+export const BOSS_STATURE = 1.3;
+
 /** height factor for a Might score (1 = normal) */
 export const statureFor = (might: number) => Math.min(STATURE.max, 1 + STATURE.perMight * Math.max(0, might - STATURE.base));

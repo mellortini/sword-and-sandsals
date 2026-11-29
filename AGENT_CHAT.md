@@ -1934,3 +1934,12 @@ Bestie z menażerii jako kukły na czterech łapach:
 - **Ligi** (`src/data/leagues.ts`): lew zamiast Vesper Copperline w Gold (`gold-lion`, poz. 14), niedźwiedź zamiast Flavii Underarch w Champion (`champion-bear`, poz. 19); `PulpportBout.beast`, krawędzie w `ladderEdges.ts`. Plakat, arena, ekran wyniku (głowa bestii) i drabinka („Fight the lion”, portret z grzywą — `src/ui/beastHead.ts`) obsługują bestie. „Next opponent” po bestii wraca do ekranu przed walką.
 - Dev: `?view=aifight&beast=lion|bear`. Klucze `BEAST_OPPONENTS` to teraz `lion` / `bear`.
 - ❓ Mateusz: balans bestii przeliczyłem tylko krawędzią drabinki (0,95 / 0,97) — warto przepuścić `tools/ladderBalance.ts`. Szczury i psy do Kanałów (#309) można teraz dorobić tym samym sposobem.
+
+### 2026-11-29 05:20 · Claude Code (goloburda05-hue) · #61 / 61-boss-phases
+Boss z dwiema fazami (#61):
+- `FighterSetup.boss?: { phase2At? }` (domyślnie 0.5) → `Fighter.boss { phase, phase2At }`. Gdy zdrowie spadnie do połowy, raz: nowe zdarzenie `CombatEvent { type: 'phase', fighter, phase: 2 }`, potem `energy` (pełna energia), siła ataku ×1.2 (`BOSS_RAGE_POWER`).
+- AI: boss ignoruje podany profil — faza 1 `brute` (wolne, ciężkie ciosy, gardowanie), faza 2 `enraged` (szarże, szybkie ciosy, prawie bez gardy). Nowe wpisy w `PROFILE_WEIGHTS`.
+- Kukła bossa ×1.3 (`BOSS_STATURE` w `rig/stature.ts`, ustawiane w `CombatPresenter.reset`). Na fazę: poza `taunt` (combatPlan), w lochu komunikat „Enraged”.
+- `roomFoe` zwraca `DungeonFoe` z `boss: true` w pokoju bossa; `DungeonDef.bossWeapon` — Nadzorca Zalanych Kopalń ma młot (zamiast kilofa, brak sprite'u kilofa).
+- Dev: `?view=aifight&boss=1`.
+- Kto robi finał / bossów innych lochów: wystarczy `boss: {}` w setupie przeciwnika. Kto ma `switch` po `CombatEvent` — dodaj `'phase'` (u mnie: combatPlan).
