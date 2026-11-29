@@ -143,6 +143,27 @@ export const EN = {
   'motion.reduced': 'Reduced',
   'town.leave': 'Leave',
   'town.gold': 'Gold',
+  // the fight's result (#78, part 3)
+  'result.victory': 'Victory',
+  'result.defeat': 'Defeat',
+  'result.wonIn': 'Won in {rounds} rounds',
+  'result.wonIn1': 'Won in 1 round',
+  'result.fellAfter': 'Fell after {rounds} rounds',
+  'result.fellAfter1': 'Fell after 1 round',
+  'result.winner': 'Winner',
+  'result.defeated': 'Defeated',
+  'result.stamp': 'DEFEATED',
+  'result.again': 'Fight again',
+  'result.next': 'Next opponent',
+  'result.leave': 'Leave',
+  'result.keys': '← →  choose    Enter  confirm    Esc  leave',
+  'summary.damage': 'Damage dealt',
+  'summary.best': 'Best hit',
+  'summary.hits': 'Hits',
+  'summary.misses': 'Misses',
+  'summary.crits': 'Critical hits',
+  'summary.blocked': 'Blocked by foe',
+  'summary.gifts': 'Crowd gifts',
 } as const;
 
 export type TextKey = keyof typeof EN;
