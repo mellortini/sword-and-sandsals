@@ -1,4 +1,5 @@
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { t } from '../i18n';
 import type { CrowdGift } from '../core/crowd';
 import { CrowdMeter } from './crowdMeter';
 import { RhythmTrack } from './rhythmTrack';
@@ -126,8 +127,8 @@ class FighterPanel extends Container {
   private readonly nameText = new Text({
     style: { fontFamily: 'Georgia', fontSize: 34, fontWeight: 'bold', fill: '#fff0cb' },
   });
-  private readonly health = new Flask('HEALTH', 0xcf493d, 0xff987a);
-  private readonly energy = new Flask('ENERGY', 0x377bb1, 0x9adcff);
+  private readonly health = new Flask(t('hud.health'), 0xcf493d, 0xff987a);
+  private readonly energy = new Flask(t('hud.energy'), 0x377bb1, 0x9adcff);
   private readonly crowd = new CrowdMeter(PANEL_WIDTH - 36);
   private readonly shield = new ShieldBadge();
   private readonly rhythm = new RhythmTrack(PANEL_WIDTH - 36);

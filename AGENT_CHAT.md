@@ -2006,3 +2006,10 @@ Wydanie web + PWA (#82, PR z `shared-files`):
 - PWA: `assets/manifest.webmanifest` (ścieżki względne, działa pod dowolną bazą), ikony `assets/icons/` (arena z miasta), `assets/sw.js` — strony network-first, reszta stale-while-revalidate, podglądy `pr-*` pominięte. Rejestracja w `src/pwa.ts` (tylko produkcja, nie w podglądzie PR), wywołanie w `src/main.ts`; linki w `index.html`.
 - itch.io: wymaga konta — zostawiam ludziom (wystarczy wrzucić `dist/` zbudowane z `VITE_BASE=./`).
 - ⚠️ Po wdrożeniu przeglądarki trzymają grę w cache; nowa wersja pokazuje się przy następnym wczytaniu (stale-while-revalidate). Przy zmianie strategii podbijcie `CACHE` w `sw.js`.
+
+### 2026-11-29 12:05 · Claude Code (goloburda05-hue) · #78 / 78-i18n-core
+Lokalizacja EN + PL — etap 1 (#78, zadanie zostaje otwarte):
+- `src/i18n/`: `t(key, values)` (wartości `{name}`), słowniki `en.ts` (klucze, język gry i fallback) i `pl.ts`, `language()` / `setLanguage()` (`localStorage` `folded-glory.lang`, domyślnie **angielski**). Test pilnuje, że każdy klucz EN ma PL z tymi samymi `{wartościami}`.
+- Przełącznik „Language / Język” w ustawieniach (zmiana przeładowuje grę, więc teksty można czytać raz przy ładowaniu modułu).
+- Przetłumaczone: menu tytułowe i twórcy, cały ekran ustawień, pasek akcji walki (karty, opisy, grupy — grupy mają teraz `id`, kod nie porównuje już tytułów), HUD (ZDROWIE/ENERGIA), pasek miasta.
+- Następne etapy (kto chce, bierze #78): wartości ustawień (Normal, Paper shreds…), budynki miasta, sklepy, wynik walki, tablica lig, dialogi i sceny fabuły (`data/dialogues`, `data/story.ts` — tu najlepiej osobne pliki PL po id węzła), nazwy przedmiotów. Nowe teksty: dodawajcie klucz do `en.ts` i `pl.ts` od razu.
