@@ -1,6 +1,7 @@
 import { Assets, Container, Graphics, Sprite } from 'pixi.js';
+import { maskDue, unmask } from '../core/act3';
 import { brannFallDue, brannFalls } from '../core/act2';
-import { BRANN_FALLS } from '../data/story';
+import { BRANN_FALLS, THE_MASK } from '../data/story';
 import { playStory } from '../ui/storyPlayer';
 import { showNotice } from '../ui/achievementToast';
 import type { Texture } from 'pixi.js';
@@ -248,6 +249,12 @@ export async function showDungeon(context: SceneContext): Promise<SceneUpdate | 
     if (brannFallDue(career)) {
       await playStory(BRANN_FALLS);
       career = brannFalls(career);
+      await saveGame(career).catch(() => undefined);
+    }
+    // the Grey Hand beaten in the Tombs Under the Dune (#314): the mask comes off
+    if (maskDue(career)) {
+      await playStory(THE_MASK);
+      career = unmask(career);
       await saveGame(career).catch(() => undefined);
     }
     location.search = '?view=town';

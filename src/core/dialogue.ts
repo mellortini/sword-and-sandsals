@@ -32,6 +32,8 @@ export type Effect =
   | { readonly kind: 'item'; readonly item: string }
   /** a recruit joins the ludus (flag `ward.<id>` until #301) */
   | { readonly kind: 'recruit'; readonly ward: string }
+  /** a ward leaves the ludus for good (#314: Sorrel thrown out or handed over) */
+  | { readonly kind: 'dismiss'; readonly ward: string }
   /** a ward's loyalty changes (flag `loyalty.<id>` until #301) */
   | { readonly kind: 'loyalty'; readonly ward: string; readonly amount: number }
   /** an entry in the Book of Duels (flag `book.<entry>` until #293) */
@@ -174,6 +176,10 @@ export function applyEffects(character: SavedCharacter, effects: readonly Effect
         break;
       }
       case 'duelBook': story = setFlag(story, `book.${e.entry}`, e.value); break;
+      case 'dismiss':
+        story = setFlag(story, `ward.${e.ward}`, false);
+        if (c.wards?.some((w) => w.id === e.ward)) c = { ...c, wards: c.wards.filter((w) => w.id !== e.ward) };
+        break;
     }
   }
   return story === before && c === character ? character : { ...c, story };

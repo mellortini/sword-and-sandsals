@@ -127,3 +127,7 @@ export function openDungeonGate(dungeons: readonly DungeonDef[], place: string):
     : `<p>No way down in ${escapeHtml(place)}. Bartek’s cart goes to places that have one.</p>`;
   return panel(`Dungeons of ${place}`, body, [...dungeons.map((d) => ({ pick: d.id, label: `Go down: ${d.name}` })), { pick: 'back', label: 'Back' }], 'back');
 }
+
+/** a note with choices (#314: Sefa's oasis): the pick, or `escape` */
+export const openChoiceNote = (title: string, text: string, buttons: readonly { pick: string; label: string; disabled?: boolean }[], escape: string) =>
+  panel(title, `<p>${escapeHtml(text)}</p>`, buttons, escape);

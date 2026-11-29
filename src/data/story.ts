@@ -157,9 +157,65 @@ export const BRANN_FALLS: StoryScene = {
 /** the health the Grey Hand leaves the hero with after Brann's fall, as a share of the maximum */
 export const GREY_HAND_LEAVES = 0.3;
 
+/**
+ * Act 3 on the Red Sands (#314): scenes after Red Sands' league bouts (#69); the oasis after Sefa's trial
+ * (`SEFA_TRIAL_WON`, played by the arena, then D5) and the mask after the Grey Hand falls in the Tombs Under the Dune
+ * (`THE_MASK`, played by the dungeon). Pictures by blender/story_act3.py (assets/story/act3_<shot>.jpg).
+ */
+export const ACT3: readonly StoryScene[] = [
+  {
+    id: 'act3-caravan-town', after: 'redsands-kesra', title: 'The Caravan Town',
+    shots: [
+      { image: 'story/act3_b1.jpg', drift: [0.02, 0.0], lines: [
+        'Red Sands: a town of tents and sandstone that moves a little every year, wherever the wells are.',
+        'Sefa of the Dunes keeps the oasis beyond it. “Your book is thin,” she said. “Come back when the wind knows your name.”',
+      ] },
+    ],
+  },
+  {
+    id: 'act3-letters', after: 'redsands-nadia', title: 'Small, Neat Hand', dialogue: 'sorrel-spy',
+    shots: [
+      { image: 'story/act3_b3.jpg', drift: [0.0, -0.02], lines: [
+        'Every night, after lights out, a candle in the barracks. Every morning, a rider on the road north.',
+      ] },
+    ],
+  },
+  {
+    id: 'act3-the-capital', after: 'redsands-mirage', title: 'The Capital',
+    shots: [
+      { image: 'story/act3_b5.jpg', drift: [-0.02, 0.02], lines: [
+        'The Mirage fell, and the sand covered the place before the crowd had stopped shouting.',
+        'A letter waited at the caravanserai: the Kindler, in a burned chapel under Aurelon. The capital. The Great Tournament.',
+      ] },
+    ],
+  },
+];
+
+/** Sefa's trial won (#314): the oasis burns that evening; D5 follows (`sefa-oasis`) */
+export const SEFA_TRIAL_WON: StoryScene = {
+  id: 'act3-smoke', after: 'trial.sefa', title: 'Smoke over the Oasis', dialogue: 'sefa-oasis',
+  shots: [
+    { image: 'story/act3_b2.jpg', drift: [0.02, -0.02], lines: [
+      'Sefa taught you to step into the wind and leave it behind you, blind. Then she smelled the smoke.',
+    ] },
+  ],
+};
+
+/** the Grey Hand beaten at the bottom of the Tombs Under the Dune (#314): the mask comes off */
+export const THE_MASK: StoryScene = {
+  id: 'act3-the-mask', after: 'greyhand.mask', title: 'The Mask',
+  shots: [
+    { image: 'story/act3_b4.jpg', drift: [0.0, 0.02], lines: [
+      'He went down on one knee in the sand of the tomb, and the mask came away in your hand.',
+      'Under the grey hood, a golden collar. Ser Corvin Lach smiled, practised in a mirror. “Eleven champions,” he said. “And now the masters.”',
+      'Then the floor gave way under the tomb’s old trap, and when the dust settled he was gone. North-east. To the capital.',
+    ] },
+  ],
+};
+
 /** the scene a league win unlocks, if any */
 export function sceneAfter(boutId: string): StoryScene | undefined {
-  return ACT1.find((s) => s.after === boutId) ?? ACT2.find((s) => s.after === boutId);
+  return [...ACT1, ...ACT2, ...ACT3].find((s) => s.after === boutId);
 }
 
 /** seconds a subtitle stays when there is no recording: about the pace of a narrator, never rushed */
