@@ -90,8 +90,8 @@ export function ladderTarget(league: string, step: number, champion: boolean): {
 }
 
 /** bisects every bout's edge until the hero wins its target share; the result goes into `data/ladderEdges.ts` */
-export function calibrateLadder(bouts = 1000, league?: string) {
-  return rungs().filter((r) => !league || r.league === league).map(({ league, step, isChampion, id, level, profile, setup }) => {
+export function calibrateLadder(bouts = 1000, league?: string, only?: string) {
+  return rungs().filter((r) => (!league || r.league === league) && (!only || r.id === only)).map(({ league, step, isChampion, id, level, profile, setup }) => {
     const target = ladderTarget(league, step, isChampion);
     const tier = weaponTier(setup) - (target.below ? 1 : 0);
     const hero = { level, attributes: heroAttributes(level), equipment: kit(tier) };

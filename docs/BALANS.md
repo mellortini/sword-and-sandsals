@@ -482,3 +482,13 @@ włócznia 50 / 48 / 50%, topór 51 / 50 / 54%, młot 52 / 53 / 53%. Miecz i top
 
 Samo zdrowie, większy zapas energii, mocniejszy odpoczynek i odnawianie energii co turę podnosiły Staminę najwyżej o kilka
 punktów: na poziomie 25 energii przed zmianą brakowało tylko w 1,4% tur. Might i Vitality zostają słabe (osobny temat).
+
+**Drabinka po ponownej kalibracji** (45 walk). Kontrola na innych losowaniach niż kalibracja (miecz 600 walk, reszta 300;
+zwykli / championi): miecz 77 / 58, topór 78 / 64, włócznia 77 / 60, trójząb 77 / 61, **młot 81 / 72**. Z mieczem każda
+walka mieści się w 6 pkt od celu (ponad 5: trzy zwykłe w Kragmoor +5–6, finał turnieju −6).
+`LADDER_VITALITY` (zastępuje wartości z „Rodziny broni”): foreman 11, półfinał 14, finał 15, kraftmoor-layer 5,
+redsands-lina 5.
+
+Otwarte: młot pokonuje championów drabinki o ok. 14 pkt częściej niż miecz, choć w walce rodzin ma 52–53%. Osłabienie
+młota wymaga ponownej kalibracji walk z przeciwnikami, którzy sami noszą młot. Tabele sprzętu i Prób liczono przed tą
+zmianą.

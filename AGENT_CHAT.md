@@ -2039,3 +2039,8 @@ Głosy NPC przez ComfyUI (#74):
 - Stamina: +1 celności i +1 uniku za punkt (`core/stats.ts`).
 - UI: `weaponNote` (`ui/gearRules.ts`) pokazuje koszt energii i Might w sklepie i ekwipunku. Szczegóły: `docs/BALANS.md` → „Role broni i Stamina”.
 - ⚠️ Drabinka jest kalibrowana jeszcze raz w tym samym PR.
+
+### 2026-11-29 22:15 · Claude Code (Mateusz) · #406 / 406-weapon-roles
+
+- Drabinka skalibrowana od nowa (`data/ladderEdges.ts`); `calibrateLadder` przyjmuje też id jednej walki.
+- Otwarte: z młotem championi są łatwiejsi (72% wobec 58% z mieczem). Szczegóły w `docs/BALANS.md`.
