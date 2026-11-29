@@ -1,6 +1,6 @@
 /* Dialogue with choices (src/ui/dialogue.ts, #292): a parchment panel at the bottom of the screen, over the scene. */
 .dialogue {
-  position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center;
+  position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
   padding: 0 2vw 3vh; background: linear-gradient(to top, rgba(28, 16, 18, 0.55), transparent 55%);
 }
 .dialogue__panel {
@@ -26,3 +26,12 @@
 .dialogue__tag { font-weight: bold; color: #7a3d1c; white-space: nowrap; }
 .dialogue__problem { color: #8b3324; min-height: 0; }
 .dialogue__choice--go:hover, .dialogue__choice--go:focus-visible { background: #7d5224; color: #fff3df; }
+
+/* the speaker's bust (#310) over the left of the panel, its bottom tucked behind the panel's edge */
+.dialogue__bust {
+  height: min(34vh, 320px); width: auto; align-self: center; margin: 0 min(58vw, 560px) -5vh 0;
+  filter: drop-shadow(4px 8px 6px rgba(20, 10, 12, 0.45)); pointer-events: none;
+}
+.dialogue__bust[hidden] { display: none; }
+.dialogue__panel { position: relative; }
+@media (max-height: 520px) { .dialogue__bust { height: 26vh; } }

@@ -4,7 +4,7 @@
  * Busts face right in three-quarter view, like the fighters; flip them (scaleX(-1)) to face left.
  */
 
-export const NPC_IDS = ['old_crease', 'armourer', 'mirra', 'brother_tape', 'magpie'] as const;
+export const NPC_IDS = ['old_crease', 'armourer', 'mirra', 'brother_tape', 'magpie', 'old_hask', 'corvin_lach', 'mother_vesk', 'stub'] as const;
 export type NpcId = (typeof NPC_IDS)[number];
 
 export interface Npc {
@@ -26,6 +26,18 @@ export const VENDOR_AT: Readonly<Record<string, NpcId>> = {
   enchanter: 'mirra',
   temple: 'brother_tape',
   trainer: 'magpie',
+};
+
+/** whose bust a dialogue shows, by the speaker's name in the dialogue data (#310) */
+export const SPEAKER_NPC: Readonly<Record<string, NpcId>> = {
+  'Old Hask': 'old_hask',
+  'Ser Corvin Lach': 'corvin_lach',
+  'Mother Vesk': 'mother_vesk',
+  Stub: 'stub',
+  'Brother Tobiah': 'brother_tape',
+  'Mirra Inkwell': 'mirra',
+  Magpie: 'magpie',
+  'Old Crease': 'old_crease',
 };
 
 /** seconds the mouth stays in each state while talking: shut, open, shut, ... */

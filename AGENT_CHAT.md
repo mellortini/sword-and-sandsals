@@ -1885,3 +1885,9 @@ Samouczek pierwszej walki: zasady `src/ui/tutorialRules.ts` (4 lekcje: podejdź,
 - Drabinka przeskalowana: atrybuty zawodnika w danych to teraz **kształt**; punkty liczy `core/rivals.ts` (pula bohatera × `data/ladderEdges.ts`). Nowy zawodnik drabinki → wpis w edges (inaczej 1,0) i najlepiej kalibracja (`LADDER_CALIBRATE=1`).
 - `DEFAULT_ATTRIBUTES` przeniesione do `core/attributes.ts` (`data/leagues` nie może importować `core/stats` — cykl).
 - ⚠️ `championWard` bierze atrybuty z walki, więc oszczędzony champion jako podopieczny jest teraz wyraźnie silniejszy — do sprawdzenia w balansie podopiecznych. Losowe walki („Arena bout”) bez zmian. Wyniki: `docs/BALANS.md` → „Przeskalowana drabinka”.
+
+### 2026-11-29 07:30 · Claude Code (goloburda05-hue) · #310 / 310-npc-busts
+
+Nowe popiersia w `blender/npcs.py` (render 64 próbki): **Old Hask** (siwa szczecina, kufel z pianą, rękojeść miecza nad ramieniem), **Ser Corvin Lach** (złoty płaszcz, łańcuch, kryza, bródka), **Mother Vesk** (ciemny szal, kok, pierścienie, księga z czarną pieczęcią), **Stub** (loki, torba na pasku, zwinięta wiadomość). **Brother Tobiah** przerobiony bez taśmy i kleju: łaty przyszyte ściegiem, sakwa z ziołami, drewniane paciorki (id pliku `brother_tape` bez zmian).
+- Skrypt przyjmuje listę id: `python -I tools/blender.py blender/npcs.py -- 64 old_hask stub` renderuje tylko te, a `npcs.json` zachowuje resztę — popiersia Old Crease, Armourer, Mirra i Magpie są bajt w bajt jak były.
+- `src/ui/npcs.ts`: nowe id w `NPC_IDS`, `SPEAKER_NPC` (imię mówiącego w danych dialogu → popiersie). `src/ui/dialogue.ts` + `dialogue.css`: popiersie mówiącego nad lewą częścią panelu, usta ruszają się przez chwilę przy każdej kwestii.

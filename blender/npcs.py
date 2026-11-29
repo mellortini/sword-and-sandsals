@@ -3,10 +3,14 @@
   old_crease     Old Crease, the weaponsmith: crumpled like a letter from a pocket, leather apron, a hammer on the shoulder
   armourer       the Armourer: mail shirt, an iron pauldron, rivets on the collar
   mirra          Mirra Inkwell, the enchantress: ink-black fingers, a flame held "under the counter"
-  brother_tape   Brother Tape, priest of the Glue: a cream robe patched with tape, a roll of tape on a cord
+  brother_tape   Brother Tobiah, monk-healer of St. Lumen (#310): a cream robe mended with stitched patches, a satchel of herbs
   magpie         Magpie, lanista and trainer: one-eyed, glued together from newspaper clippings of his old fights
+  old_hask       Old Hask (#310): the drunk Master of the Seventh Step, grey stubble, a mug raised, a sword hilt over the shoulder
+  corvin_lach    Ser Corvin Lach (#310): the golden cloak, a gold chain, a practised smile
+  mother_vesk    Mother Vesk (#310): the moneylender, a dark shawl, rings, her ledger held close
+  stub           Stub (#310): the ludus errand boy, a satchel strap across the chest, a rolled message
 
-  python -I tools/blender.py blender/npcs.py -- [samples]
+  python -I tools/blender.py blender/npcs.py -- [samples] [ids...]   (ids: render only these; the manifest keeps the rest)
 
 Writes assets/npc/<id>.png (mouth shut), assets/npc/<id>_talk.png (mouth open, same frame) and assets/npc/npcs.json.
 Faces, hair and beards are the gladiator kit's own (blender/kit.py) in real colours, so the vendors look like they live in
@@ -24,6 +28,7 @@ M = armor.M
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SAMPLES = int(argv[0]) if argv else 64
+ONLY = set(argv[1:])
 OUT = os.path.join(sl.GAME, 'assets', 'npc')
 PPU = 160.0      # a bust is 6.1 units tall -> 976 px: the shop screen shows it ~half the screen high (#267)
 os.makedirs(OUT, exist_ok=True)
@@ -202,25 +207,35 @@ def mirra(c, talk):
 
 
 def brother_tape(c, talk):
+    """Brother Tobiah (#310, was Brother Tape): a monk-healer, his robe mended with stitched patches, herbs at his side"""
     colour('#f2c4a2', '#7a4a2a')
     robe = M('linen')
     part(c, -0.6, lambda t: (bust(t, robe, 31), neck(t, kit.NS['lo'])))
-    tape = sl.tex_paper('tape', '#e7d79a', 'white', 0.5)
-    tape_d = sl.tex_paper('tape_d', '#cdb86f', 'white', 0.5)
+    thread = sl.tex_paper('tobiah_thread', '#5a4230', None)
+    leaf = sl.tex_paper('tobiah_leaf', '#5f8a3a', 'washi', 0.9)
+    leaf_d = sl.tex_paper('tobiah_leaf_d', '#3f6a2a', 'washi', 0.9)
+    wood = sl.tex_board('tobiah_bead', 'brown', tint='#7d5e3e', scale=0.3)
     def habit(t):
         L(t, R(2.4, 0.55, 0.25, 0.15, -0.55), M('linen_d'), 0.0, 0.08, 'hood')
         L(t, R(0.12, 1.5, 0.05, -0.4, -1.35, -0.15), M('rag_d'), 0.08, 0.03, 'cord')
         L(t, R(0.12, 1.5, 0.05, 0.75, -1.35, 0.15), M('rag_d'), 0.08, 0.03, 'cord')
-        # the roll of tape on the cord: a ring with a hole
-        pc.layer(E(0.42, 0.42, 0.18, -2.05, 40), tape_d, h=0.08 * 1, z=0.12, holes=[list(reversed(E(0.2, 0.2, 0.18, -2.05, 32)))], coll=t, name='roll', bevel=0.01)
-        L(t, R(0.17, 0.4, 0.02, 0.5, -2.42, 0.25), tape, 0.2, 0.02, 'tape_end')
-        # strips of tape mending tears in the robe
-        for k, (x, y, a) in enumerate(((-1.25, -1.5, 0.6), (-1.25, -1.5, -0.6), (1.5, -2.1, 0.25), (1.35, -1.0, -0.8))):
-            L(t, R(0.72, 0.2, 0.02, x, y, a), tape, 0.14 + 0.03 * k, 0.02, 'tape')   # own heights: crossing strips must not touch
-        L(t, R(0.025, 0.55, 0.01, -1.25, -1.5, 0.3), M('linen_d'), 0.12, 0.01, 'tear')
+        # mended patches, each with a row of stitches along its edge
+        for k, (x, y, w, h, a) in enumerate(((-1.25, -1.55, 0.7, 0.55, 0.2), (1.45, -2.15, 0.6, 0.5, -0.15))):
+            L(t, sl.torn(R(w, h, 0.03, x, y, a), 0.015, 90 + k, 0.03), M('linen_d'), 0.12 + 0.04 * k, 0.02, 'patch')
+            for i in range(5):
+                L(t, R(0.03, 0.12, 0.01, x - w / 2 + 0.08 + i * (w - 0.16) / 4, y + h / 2 - 0.05, a + 0.5), thread, 0.15 + 0.04 * k, 0.01, 'stitch')
+        # a satchel at the hip, a sprig of herbs out of it
+        L(t, R(0.08, 1.6, 0.03, 1.0, -1.45, -0.55), M('leather_d'), 0.1, 0.02, 'strap')
+        L(t, R(0.95, 0.75, 0.12, 1.55, -2.2), M('leather'), 0.2, 0.06, 'satchel')
+        L(t, R(0.95, 0.3, 0.1, 1.55, -1.95), M('leather_d'), 0.26, 0.03, 'flap')
+        for k, (dx, a) in enumerate(((-0.15, 0.35), (0.05, 0.0), (0.22, -0.4))):
+            L(t, pc.xf(pc.teardrop_pts(0.16, 0.42), 1.55 + dx, -1.62, a), leaf if k % 2 else leaf_d, 0.16 + 0.01 * k, 0.02, 'leaf')
+        # a string of wooden beads round the neck
+        for i in range(9):
+            a = math.pi * (0.15 + 0.7 * i / 8)
+            L(t, E(0.07, 0.07, 0.15 + 0.85 * math.cos(a), -0.55 - 0.55 * math.sin(a), 14), wood, 0.1, 0.03, 'bead')
     part(c, -0.42, habit)
     face(c, kit.FACES[4], hair=kit.hair_receding, mouth_open=talk)
-    part(c, 0.7, lambda t: L(t, R(0.42, 0.13, 0.02, 0.98, 1.75, 0.6), tape, 0.0, 0.02, 'plaster'))   # a strip on his own brow
 
 
 def magpie(c, talk):
@@ -258,6 +273,105 @@ def magpie(c, talk):
     part(c, 0.74, patch)
 
 
+def old_hask(c, talk):
+    """Old Hask (#310): the drunk who is a Master of the Seventh Step after all"""
+    colour('#d39a74', '#b9b3aa')
+    tunic = sl.tex_paper('hask_tunic', '#7a5a3a', 'washi', 0.9)
+    part(c, -0.6, lambda t: (bust(t, tunic, 51), neck(t, kit.NS['lo'])))
+    # an old sword over the far shoulder: only the hilt shows above it
+    def sword(t):
+        L(t, R(0.16, 2.6, 0.04, -1.55, 0.2, 0.32), M('steel_d'), 0.0, 0.04, 'blade')
+        L(t, R(0.9, 0.16, 0.05, -1.95, 1.45, 0.32), M('bronze_d'), 0.06, 0.05, 'guard')
+        L(t, R(0.16, 0.6, 0.05, -2.08, 1.85, 0.32), M('leather_d'), 0.06, 0.05, 'grip')
+        L(t, E(0.13, 0.13, -2.18, 2.18, 16), M('bronze'), 0.1, 0.04, 'pommel')
+    part(c, -1.1, sword)
+    def jerkin(t):
+        L(t, sl.torn([(-1.5, -2.7), (-1.4, -0.85), (-0.5, -0.6), (0.85, -0.6), (1.7, -0.9), (1.85, -2.7)], 0.03, 52), M('leather'), 0.0, 0.07, 'jerkin')
+        L(t, [(-0.25, -0.62), (0.55, -0.62), (0.15, -1.3)], tunic, 0.07, 0.03, 'opening')
+        L(t, R(3.4, 0.22, 0.06, 0.15, -1.95), M('leather_d'), 0.08, 0.04, 'belt')
+        for x, y in ((-0.9, -1.5), (1.2, -2.3)):   # beer stains
+            L(t, pc.xf(pc.blob_pts(0.16, 0.11, 0.25, int(x * 10 + 70)), x, y), M('leather_d'), 0.08, 0.01, 'stain')
+    part(c, -0.42, jerkin)
+    face(c, kit.FACES[7], beard=kit.beard_stubble, hair=kit.hair_receding, mouth_open=talk)
+    # the near hand raises a mug, foam over the brim
+    skin = kit.M_skin(kit.NS['skin'])
+    def mug(t):
+        L(t, [(1.2, -2.7), (2.4, -2.7), (2.25, -1.95), (1.45, -1.95)], tunic, 0.0, 0.1, 'sleeve')
+        L(t, E(0.38, 0.32, 1.85, -1.65), skin, 0.12, 0.08, 'fist')
+        body = sl.tex_board('hask_mug', 'brown', tint='#8a6440', scale=0.4)
+        L(t, R(0.85, 1.05, 0.08, 1.85, -0.95), body, 0.18, 0.1, 'mug')
+        for y in (-1.3, -0.62):
+            L(t, R(0.9, 0.09, 0.03, 1.85, y), M('iron_d'), 0.28, 0.02, 'hoop')
+        L(t, pc.xf(pc.blob_pts(0.5, 0.2, 0.3, 77), 1.85, -0.38), sl.tex_paper('hask_foam', '#f4eedc', 'white', 0.6), 0.28, 0.04, 'foam')
+        L(t, E(0.3, 0.22, 2.38, -1.0, 20), body, 0.12, 0.06, 'handle')
+    part(c, 0.8, mug)
+
+
+def corvin_lach(c, talk):
+    """Ser Corvin Lach (#310): a famous duellist in a golden cloak; the smile was practised in a mirror"""
+    colour('#e9b893', '#3a281c')
+    cloak = sl.tex_paper('corvin_cloak', '#c8962c', 'washi', 0.9)
+    cloak_d = sl.tex_paper('corvin_cloak_d', '#9c7020', 'washi', 0.9)
+    part(c, -0.6, lambda t: (bust(t, cloak, 61), neck(t, kit.NS['lo'])))
+    def dress(t):
+        # a dark doublet between the cloak's edges, a white ruff at the throat
+        L(t, [(-0.55, -0.45), (0.85, -0.45), (0.75, -2.7), (-0.45, -2.7)], M('purple'), 0.0, 0.06, 'doublet')
+        for i in range(5):
+            L(t, E(0.06, 0.06, 0.15, -0.95 - i * 0.38, 14), M('gold'), 0.06, 0.03, 'button')
+        for s_ in (-1, 1):
+            L(t, [(0.15 + s_ * 0.75, -0.5), (0.15 + s_ * 1.05, -0.5), (0.15 + s_ * 0.95, -2.7), (0.15 + s_ * 0.62, -2.7)], cloak_d, 0.08, 0.04, 'cloak_edge')
+        L(t, pc.xf(pc.blob_pts(0.95, 0.24, 0.15, 63), 0.15, -0.45), M('white'), 0.12, 0.05, 'ruff')
+        # a heavy gold chain across the chest
+        for i in range(11):
+            a = math.pi * (0.12 + 0.76 * i / 10)
+            L(t, E(0.09, 0.07, 0.15 + 1.15 * math.cos(a), -0.75 - 0.75 * math.sin(a), 14), M('gold'), 0.14, 0.03, 'link')
+        L(t, E(0.22, 0.26, 0.15, -1.6, 24), M('gold'), 0.18, 0.04, 'medal')
+    part(c, -0.42, dress)
+    face(c, kit.FACES[9], beard=kit.beard_goatee, hair=kit.hair_slick, mouth_open=talk)
+
+
+def mother_vesk(c, talk):
+    """Mother Vesk (#310): the moneylender of the port; she holds Magpie's debt, and her ledger close"""
+    colour('#e0a684', '#6f6a66')
+    shawl = sl.tex_paper('vesk_shawl', '#3d3446', 'washi', 0.9)
+    part(c, -0.6, lambda t: (bust(t, shawl, 71), neck(t, kit.NS['lo'])))
+    def dress(t):
+        L(t, [(-0.4, -0.4), (0.7, -0.4), (0.15, -1.05)], sl.tex_paper('vesk_dress', '#6b2a2a', 'washi', 0.9), 0.0, 0.05, 'neckline')
+        L(t, sl.torn([(-1.9, -0.9), (2.1, -0.9), (2.2, -1.25), (-2.0, -1.3)], 0.02, 72), sl.tex_paper('vesk_fringe', '#2b2433', 'washi', 0.9), 0.05, 0.03, 'shawl_fold')
+        L(t, E(0.12, 0.15, 0.15, -0.8, 20), M('gold_d'), 0.08, 0.03, 'brooch')
+    part(c, -0.42, dress)
+    face(c, kit.FACES[5], hair=kit.hair_bun, mouth_open=talk)
+    part(c, 0.66, lambda t: L(t, E(0.07, 0.1, -0.86, 0.72, 16), M('gold'), 0.0, 0.03, 'earring'))
+    # the ledger in both hands, held to the chest, rings on the fingers
+    skin = kit.M_skin(kit.NS['skin'])
+    def ledger(t):
+        L(t, R(1.55, 1.15, 0.06, 1.25, -1.95, 0.08), sl.tex_board('vesk_ledger', 'brown', tint='#5a3c28', scale=0.4), 0.0, 0.12, 'ledger')
+        L(t, R(1.4, 0.08, 0.02, 1.25, -2.42, 0.08), sl.tex_paper('vesk_pages', '#efe6cf', 'white', 0.6), 0.12, 0.02, 'pages')
+        L(t, E(0.14, 0.14, 1.25, -1.9, 20), sl.tex_paper('vesk_seal', '#1f1a1f', None), 0.13, 0.02, 'seal')
+        for x in (0.55, 1.95):
+            L(t, E(0.3, 0.24, x, -1.45), skin, 0.15, 0.06, 'hand')
+            L(t, R(0.3, 0.06, 0.02, x, -1.35), M('gold'), 0.21, 0.02, 'ring')
+    part(c, 0.8, ledger)
+
+
+def stub(c, talk):
+    """Stub (#310): the ludus errand boy, scout and commentator"""
+    colour('#c98a5c', '#5a3a22')
+    tunic = sl.tex_paper('stub_tunic', '#8a7a52', 'washi', 0.9)
+    part(c, -0.6, lambda t: (bust(t, tunic, 81), neck(t, kit.NS['lo'])))
+    def kit_(t):
+        L(t, R(1.6, 0.32, 0.14, 0.15, -0.45), M('rag_d'), 0.0, 0.05, 'collar')
+        L(t, [(-1.35, -0.75), (-1.05, -0.75), (2.0, -2.5), (1.65, -2.6)], M('leather_d'), 0.06, 0.04, 'strap')
+        L(t, R(0.9, 0.7, 0.1, 1.55, -2.25), M('leather'), 0.1, 0.06, 'satchel')
+        # a rolled message sticking out of the satchel, tied with string
+        L(t, R(0.22, 0.85, 0.1, 1.4, -1.7, -0.25), sl.tex_paper('stub_scroll', '#efe6cf', 'white', 0.6), 0.08, 0.06, 'scroll')
+        L(t, R(0.26, 0.05, 0.02, 1.43, -1.55, -0.25), M('red'), 0.15, 0.02, 'string')
+        for x, y in ((-1.1, -1.9), (0.6, -2.4)):   # patches on a hand-me-down tunic
+            L(t, sl.torn(R(0.45, 0.4, 0.02, x, y, 0.2), 0.015, int(x * 10 + 90), 0.03), M('rag'), 0.06, 0.02, 'patch')
+    part(c, -0.42, kit_)
+    face(c, kit.FACES[2], hair=kit.hair_curly, mouth_open=talk)
+
+
 BOX = (-2.7, -2.8, 2.9, 3.3)   # every bust in the same frame, so the still and the talking state line up exactly
 
 
@@ -285,10 +399,21 @@ NPCS = [
     ('mirra', 'Mirra Inkwell', 'Enchantress', mirra),
     ('brother_tape', 'Brother Tobiah', 'Monk-healer of St. Lumen', brother_tape),
     ('magpie', 'Magpie', 'Lanista and trainer', magpie),
+    ('old_hask', 'Old Hask', 'Master of the Seventh Step', old_hask),
+    ('corvin_lach', 'Ser Corvin Lach', 'Duellist, patron of Ludus Lach', corvin_lach),
+    ('mother_vesk', 'Mother Vesk', 'Moneylender of the port', mother_vesk),
+    ('stub', 'Stub', 'Errand boy of the ludus', stub),
 ]
 
+# with ids given only those are rendered; the manifest keeps the others as they were
 manifest = {}
+path_json = os.path.join(OUT, 'npcs.json')
+if ONLY and os.path.exists(path_json):
+    with open(path_json) as fh:
+        manifest = json.load(fh)['npcs']
 for key, name, role, build in NPCS:
+    if ONLY and key not in ONLY:
+        continue
     info = {}
     for talk in (False, True):
         coll = sl.new_coll(key)
@@ -302,6 +427,8 @@ for key, name, role, build in NPCS:
         print('NPC', file, r['w'], r['h'], flush=True)
     manifest[key] = dict(name=name, role=role, **info)
 
-with open(os.path.join(OUT, 'npcs.json'), 'w', newline='\n') as fh:
+order = [k for k, *_ in NPCS]
+manifest = {k: manifest[k] for k in order if k in manifest}
+with open(path_json, 'w', newline='\n') as fh:
     json.dump({'npcs': manifest}, fh, indent=1)
 print('NPCS', ', '.join(manifest))
