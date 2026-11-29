@@ -35,23 +35,23 @@ export const DUNGEONS: readonly DungeonDef[] = [
   },
   {
     id: 'flooded-mines', name: 'The Flooded Mines', surroundings: 'water', rooms: [10, 12], levelEdge: 1,
-    foes: ['Pit Scavenger', 'Collapsed Shift', 'Ore Thief'], boss: 'The Foreman Below', trial: 'brann', prize: { flag: 'brann.ore', name: 'Brann’s ore' },
+    foes: ['Pit Scavenger', 'Collapsed Shift', 'Ore Thief'], boss: 'The Foreman Below', trial: 'brann', prize: { flag: 'brann.ore', name: 'Brann’s ore' }, picture: 'bg/dungeon_flooded_mines.jpg',
   },
   {
     id: 'dune-tombs', name: 'The Tombs Under the Dune', surroundings: 'wind', rooms: [10, 13], levelEdge: 2,
-    foes: ['Tomb Robber', 'Sand Wraith', 'Dune Guard'], boss: 'The Buried Champion',
+    foes: ['Tomb Robber', 'Sand Wraith', 'Dune Guard'], boss: 'The Buried Champion', picture: 'bg/dungeon_dune_tombs.jpg',
   },
   {
     id: 'arena-crypts', name: 'The Crypts Under the Arena', surroundings: 'dark', rooms: [11, 13], levelEdge: 2,
-    foes: ['Crypt Warden', 'Forgotten Gladiator', 'Bone Collector'], boss: 'The First Champion',
+    foes: ['Crypt Warden', 'Forgotten Gladiator', 'Bone Collector'], boss: 'The First Champion', picture: 'bg/dungeon_arena_crypts.jpg',
   },
   {
     id: 'first-step-tomb', name: 'The Tomb of the First Step', surroundings: 'dark', rooms: [12, 14], levelEdge: 3,
-    foes: ['Grey Hand\'s Man', 'Tomb Sentinel', 'Old Order Shade'], boss: 'The Keeper of the Last Scroll', noTechniques: true,
+    foes: ['Grey Hand\'s Man', 'Tomb Sentinel', 'Old Order Shade'], boss: 'The Keeper of the Last Scroll', noTechniques: true, picture: 'bg/dungeon_first_step_tomb.jpg',
   },
   {
     id: 'the-pits', name: 'The Pits', surroundings: 'dark', rooms: [8, 14], levelEdge: 3,
-    foes: ['Pit Fighter', 'Chained Brute', 'Pit Champion'], boss: 'The Pit Master', endless: true,
+    foes: ['Pit Fighter', 'Chained Brute', 'Pit Champion'], boss: 'The Pit Master', endless: true, picture: 'bg/dungeon_the_pits.jpg',
   },
 ];
 
