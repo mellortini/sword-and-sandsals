@@ -96,9 +96,70 @@ export const ACT1: readonly StoryScene[] = [
   },
 ];
 
+/**
+ * Act 2 in Kragmoor (#313): scenes after Kragmoor's league bouts (#67), and Brann's fall after his trial in the Flooded
+ * Mines (`BRANN_FALLS`, played by the dungeon). Pictures by blender/story_act2.py (assets/story/act2_<shot>.jpg).
+ */
+export const ACT2: readonly StoryScene[] = [
+  {
+    id: 'act2-rain-town', after: 'kraftmoor-coldpress', title: 'Rain Town', dialogue: 'bale-chains',
+    shots: [
+      { image: 'story/act2_a1.jpg', drift: [0.02, 0.0], lines: [
+        'Kragmoor: a mine town that has been raining since before the King was born.',
+        'By the pits stands a cage, and in the cage a very large man, eating porridge with great dignity.',
+      ] },
+    ],
+  },
+  {
+    id: 'act2-the-anvil', after: 'kraftmoor-drain', title: 'The Anvil',
+    shots: [
+      { image: 'story/act2_a2.jpg', drift: [0.0, -0.02], lines: [
+        'Brann the Anvil keeps his forge at the mouth of the old mine. He looked at your hands, not your face.',
+        '“The Flooded Mines. Bring me ore from the bottom, where the Foreman walks. Then we talk about standing still.”',
+      ] },
+    ],
+  },
+  {
+    id: 'act2-what-magpie-did', after: 'kraftmoor-layer', title: 'What Magpie Did', dialogue: 'magpie-past',
+    shots: [
+      { image: 'story/act2_a5.jpg', drift: [0.02, 0.02], lines: [
+        'Bale said it first, or the Guild’s archive did: a torn robe of the Order, and Magpie’s name crossed out beneath it.',
+        'Somebody sold the Grey Hand the way to Brann’s door.',
+      ] },
+    ],
+  },
+  {
+    id: 'act2-south', after: 'kraftmoor-foreman', title: 'South', dialogue: 'sorrel-joins',
+    shots: [
+      { image: 'story/act2_a6.jpg', drift: [-0.03, 0.0], lines: [
+        'Kragmoor’s foreman went down in the mud, and the rain did not stop for him either.',
+        'Hask’s letter came with the post-rider: “Sefa of the Dunes. Red Sands. Hurry. He knows the way now.”',
+      ] },
+    ],
+  },
+];
+
+/** Brann's fall (#313): after his trial is won in the Flooded Mines. The Grey Hand comes that night; you lose. */
+export const BRANN_FALLS: StoryScene = {
+  id: 'act2-brann-falls', after: 'trial.brann', title: 'The Anvil Falls',
+  shots: [
+    { image: 'story/act2_a3.jpg', drift: [0.0, 0.02], lines: [
+      'Brann taught you to stand like a stone. “Not still. Rooted.” It took all day and most of your skin.',
+      'That night the forge went cold. Brann lay by his anvil, and a grey hood stood over him, sparks where the eyes should be.',
+    ] },
+    { image: 'story/act2_a4.jpg', drift: [0.02, -0.02], lines: [
+      'You fought him. He knew Brann’s stance better than you did. He knew all of them.',
+      'You woke in the rain, alive, because he let you. He took nothing. He was finished there.',
+    ] },
+  ],
+};
+
+/** the health the Grey Hand leaves the hero with after Brann's fall, as a share of the maximum */
+export const GREY_HAND_LEAVES = 0.3;
+
 /** the scene a league win unlocks, if any */
 export function sceneAfter(boutId: string): StoryScene | undefined {
-  return ACT1.find((s) => s.after === boutId);
+  return ACT1.find((s) => s.after === boutId) ?? ACT2.find((s) => s.after === boutId);
 }
 
 /** seconds a subtitle stays when there is no recording: about the pace of a narrator, never rushed */

@@ -3,6 +3,7 @@
  * from room to room. Each has its surroundings (dark, water, wind), its foes' names and its boss; the Flooded Mines are
  * Brann the Anvil's trial (#296), the First Step's tomb shuts out the Masters' techniques, the Pits never end.
  */
+import type { PlaceId } from './kingdom';
 import type { WeaponFamily } from './weapons';
 
 export type DungeonSurroundings = 'dark' | 'water' | 'wind';
@@ -11,6 +12,8 @@ export interface DungeonDef {
   readonly id: string;
   readonly name: string;
   readonly surroundings: DungeonSurroundings;
+  /** the place on the kingdom's map (#68) whose gate leads down to it (#313) */
+  readonly place: PlaceId;
   /** rooms on the map, at least and at most */
   readonly rooms: readonly [number, number];
   /** foes' level over the hero's */
@@ -34,28 +37,28 @@ export interface DungeonDef {
 export const DUNGEONS: readonly DungeonDef[] = [
   {
     // #309: the smugglers' hounds and the sewer rats come with the beasts' puppets (#60)
-    id: 'port-sewers', name: 'The Port Sewers', surroundings: 'dark', rooms: [8, 10], levelEdge: 0,
+    id: 'port-sewers', name: 'The Port Sewers', surroundings: 'dark', place: 'brackwater', rooms: [8, 10], levelEdge: 0,
     foes: ['Sewer Rat-catcher', 'Smuggler', 'Drowned Tom\'s Crew'], boss: 'The Houndmaster', picture: 'bg/dungeon_port_sewers.jpg',
   },
   {
-    id: 'flooded-mines', name: 'The Flooded Mines', surroundings: 'water', rooms: [10, 12], levelEdge: 1,
+    id: 'flooded-mines', name: 'The Flooded Mines', surroundings: 'water', place: 'kragmoor', rooms: [10, 12], levelEdge: 1,
     foes: ['Pit Scavenger', 'Collapsed Shift', 'Ore Thief'], boss: 'The Foreman Below', trial: 'brann', prize: { flag: 'brann.ore', name: 'Brann’s ore' }, picture: 'bg/dungeon_flooded_mines.jpg',
     bossWeapon: 'hammer',
   },
   {
-    id: 'dune-tombs', name: 'The Tombs Under the Dune', surroundings: 'wind', rooms: [10, 13], levelEdge: 2,
+    id: 'dune-tombs', name: 'The Tombs Under the Dune', surroundings: 'wind', place: 'red-sands', rooms: [10, 13], levelEdge: 2,
     foes: ['Tomb Robber', 'Sand Wraith', 'Dune Guard'], boss: 'The Buried Champion', picture: 'bg/dungeon_dune_tombs.jpg',
   },
   {
-    id: 'arena-crypts', name: 'The Crypts Under the Arena', surroundings: 'dark', rooms: [11, 13], levelEdge: 2,
+    id: 'arena-crypts', name: 'The Crypts Under the Arena', surroundings: 'dark', place: 'aurelon', rooms: [11, 13], levelEdge: 2,
     foes: ['Crypt Warden', 'Forgotten Gladiator', 'Bone Collector'], boss: 'The First Champion', picture: 'bg/dungeon_arena_crypts.jpg',
   },
   {
-    id: 'first-step-tomb', name: 'The Tomb of the First Step', surroundings: 'dark', rooms: [12, 14], levelEdge: 3,
+    id: 'first-step-tomb', name: 'The Tomb of the First Step', surroundings: 'dark', place: 'kamionka', rooms: [12, 14], levelEdge: 3,
     foes: ['Grey Hand\'s Man', 'Tomb Sentinel', 'Old Order Shade'], boss: 'The Keeper of the Last Scroll', noTechniques: true, picture: 'bg/dungeon_first_step_tomb.jpg',
   },
   {
-    id: 'the-pits', name: 'The Pits', surroundings: 'dark', rooms: [8, 14], levelEdge: 3,
+    id: 'the-pits', name: 'The Pits', surroundings: 'dark', place: 'brackwater', rooms: [8, 14], levelEdge: 3,
     foes: ['Pit Fighter', 'Chained Brute', 'Pit Champion'], boss: 'The Pit Master', endless: true, picture: 'bg/dungeon_the_pits.jpg',
   },
 ];

@@ -113,3 +113,17 @@ export function openDungeonLoot(run: DungeonRun, def: DungeonDef): Promise<strin
     <p>You bring home <b>${run.loot.gold} gold</b>${run.loot.potions.length ? ` and ${run.loot.potions.length} draught${run.loot.potions.length > 1 ? 's' : ''}` : ''}.</p>${prize}`,
   [{ pick: 'town', label: 'Back to town' }], 'town');
 }
+
+const SURROUNDINGS: Readonly<Record<DungeonDef['surroundings'], string>> = {
+  dark: 'dark below', water: 'knee-deep water', wind: 'sand on the wind',
+};
+
+/** the gate down (#313): the dungeons of the place the gladiator is in; the id of the one chosen, or 'back' */
+export function openDungeonGate(dungeons: readonly DungeonDef[], place: string): Promise<string> {
+  const body = dungeons.length
+    ? dungeons.map((d) => `<p><b>${escapeHtml(d.name)}</b> · ${SURROUNDINGS[d.surroundings]} · ${d.rooms[0]}–${d.rooms[1]} rooms${
+      d.endless ? ', and more each time' : ''}${d.trial ? ' · a Master’s trial' : ''}</p>`).join('')
+      + '<p><i>A dungeon takes a day or two. What you carry out is yours; fall, and half of it stays below.</i></p>'
+    : `<p>No way down in ${escapeHtml(place)}. Bartek’s cart goes to places that have one.</p>`;
+  return panel(`Dungeons of ${place}`, body, [...dungeons.map((d) => ({ pick: d.id, label: `Go down: ${d.name}` })), { pick: 'back', label: 'Back' }], 'back');
+}
