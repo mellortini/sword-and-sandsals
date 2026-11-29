@@ -267,7 +267,7 @@ export const THE_LAST_SCROLL: StoryScene = {
 /** the Great Tournament's final won (#316): Corvin falls; what it makes of the hero is the endings' (#317) */
 export const FINALE: readonly StoryScene[] = [
   {
-    id: 'finale-seventh-step', after: 'tournament-final', title: 'The Seventh Step',
+    id: 'finale-seventh-step', after: 'tournament-final', title: 'The Seventh Step', dialogue: 'last-choice',
     shots: [
       { image: 'story/finale_d2.jpg', drift: [0.0, -0.02], lines: [
         'Six techniques, and he had them all. The seventh step was the one he never learned: the one after the others fail.',
@@ -276,6 +276,50 @@ export const FINALE: readonly StoryScene[] = [
     ],
   },
 ];
+
+/** the epilogues (#317), one per ending; pictures by blender/story_endings.py (assets/story/ending_<shot>.jpg) */
+export const ENDINGS: Readonly<Record<'new-order' | 'old-order' | 'free-blade' | 'grey-hand' | 'lost', StoryScene>> = {
+  'new-order': {
+    id: 'ending-new-order', after: 'ending', title: 'The New Order',
+    shots: [{ image: 'story/ending_e1.jpg', drift: [0.0, -0.02], lines: [
+      'You took the title, and then you gave it away: to anyone who came to the ludus gate. Village boys first.',
+      'Your ludus became the new Order. Magpie came back to it, if you forgave him. Stub sweeps the yard and calls it a temple.',
+    ] }],
+  },
+  'old-order': {
+    id: 'ending-old-order', after: 'ending', title: 'The Old Order',
+    shots: [{ image: 'story/ending_e2.jpg', drift: [0.02, 0.0], lines: [
+      'The living Masters took you into the Order of the Seventh Step, as it was, as it is.',
+      'In Kamionka there are two statues now. Yours is the one the goats prefer.',
+    ] }],
+  },
+  'free-blade': {
+    id: 'ending-free-blade', after: 'ending', title: 'The Free Blade',
+    shots: [{ image: 'story/ending_e3.jpg', drift: [-0.02, 0.0], lines: [
+      'You laid the title on the gilded chair and walked out of the Great Arena on your own account.',
+      'Fabian finished the song differently: no Master, no Order. Just a name the crowd would not stop shouting.',
+    ] }],
+  },
+  'grey-hand': {
+    id: 'ending-grey-hand', after: 'ending', title: 'The Grey Hand',
+    shots: [{ image: 'story/ending_e4.jpg', drift: [0.0, 0.02], lines: [
+      'You took Corvin’s scrolls. Every master’s weakness, every price, every name. His method works. It always did.',
+      'When you went home, Kamionka did not know you. The grey hood fits well.',
+    ] }],
+  },
+  lost: {
+    id: 'ending-lost', after: 'ending', title: 'Next Year',
+    shots: [{ image: 'story/ending_e5.jpg', drift: [0.0, -0.02], lines: [
+      'Corvin was named a Master in front of the whole capital. He smiled like a mirror.',
+      'Bartek was waiting with the cart. “Next year,” he said. “Second trip’s cheaper.”',
+    ] }],
+  },
+};
+
+/** a coda when Corvin goes before a court (#317): the Crypts' ledgers or Hale's letter */
+export const COURT_SHOT: StoryShot = { image: 'story/ending_e6.jpg', drift: [0.02, 0.0], lines: [
+  'And the ledgers went to the King’s court. Ser Corvin Lach stood trial, in a plain grey coat this time.',
+] };
 
 /** the scene a league win unlocks, if any */
 export function sceneAfter(boutId: string): StoryScene | undefined {

@@ -1,4 +1,5 @@
 import { Sprite, Text } from 'pixi.js';
+import { newGamePlus, peekLegacy, takeLegacy } from '../core/endings';
 import { BUILDS, DEFAULT_BUILD } from '../rig/builds';
 import { saveGame } from '../core/save';
 import { deriveStats } from '../core/stats';
@@ -59,6 +60,7 @@ export async function showCreator({ world, bgTex, kit, ui, add }: SceneContext) 
     { key: 'build', title: 'Build', name: (v) => BUILDS[v].name },
   ];
 
+  const mentor = peekLegacy();
   ui.className = 'creator';
   ui.innerHTML = `
     <h3>Gladiator</h3>
@@ -71,6 +73,7 @@ export async function showCreator({ world, bgTex, kit, ui, add }: SceneContext) 
     ${ATTRIBUTE_INFO.map((a) => `<div class="attr-row" title="${a.hint}"><span>${a.label}</span><button data-attr="${a.key}" data-d="-1" aria-label="lower ${a.label}">−</button><span class="v" id="attr_${a.key}"></span><button data-attr="${a.key}" data-d="1" aria-label="raise ${a.label}">+</button><span class="hint">${a.hint}</span></div>`).join('')}
     <div class="derived" id="cDerived"></div>
     ${replacing ? `<div class="warn">Begin replaces your saved gladiator ${escape(replacing.name)} (level ${replacing.level}).</div>` : ''}
+    ${mentor ? `<div class="warn">New Game+: ${escape(mentor)} waits in the ludus to teach you, with a purse for the road from Kamionka.</div>` : ''}
     <div class="actions"><button id="cRandom">Random</button><button id="cReset">Reset points</button><button class="begin" id="cBegin">Begin</button></div>
     <div class="small"><a href="?view=title">back to title</a> <span class="key">(Esc)</span></div>`;
 
@@ -129,7 +132,10 @@ export async function showCreator({ world, bgTex, kit, ui, add }: SceneContext) 
   const start = async () => {
     begin.disabled = true;
     try {
-      await saveGame(newCharacter(name, appearance, spread));
+      // New Game+ (#317): the old hero teaches in the ludus, the new one starts with a purse
+      const fresh = newCharacter(name, appearance, spread);
+      const legacy = takeLegacy();
+      await saveGame(legacy ? newGamePlus(fresh, legacy) : fresh);
       location.search = '?view=prefight';
     } catch (err) {
       console.error('saving the new gladiator failed', err);
