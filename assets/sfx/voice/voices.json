@@ -1,0 +1,50 @@
+[
+ {
+  "id": "champion-bronze-champion",
+  "text": "Brackwater has heard your name. Now show us what it is worth."
+ },
+ {
+  "id": "champion-champion-of-pulpport",
+  "text": "Stand where you like. The floor remembers everyone."
+ },
+ {
+  "id": "champion-gold-champion",
+  "text": "The gold leaf comes off. The cut stays."
+ },
+ {
+  "id": "champion-kraftmoor-foreman",
+  "text": "Rain’s the only thing in Kragmoor that never gets tired. Then there’s me."
+ },
+ {
+  "id": "champion-legend-champion",
+  "text": "I took my first cut before your father was born. I have been paying for it ever since."
+ },
+ {
+  "id": "champion-redsands-mirage",
+  "text": "You came for the sand? The sand came for you."
+ },
+ {
+  "id": "champion-silver-champion",
+  "text": "A gate is only as strong as the one who holds it."
+ },
+ {
+  "id": "champion-tournament-final",
+  "text": "Eleven champions, four masters. You were supposed to be the twelfth."
+ },
+ {
+  "id": "vendor-enchanter",
+  "text": "Fire, water, dread or wind. Hand me the blade, and mind the drips."
+ },
+ {
+  "id": "vendor-forge",
+  "text": "Bring me scrap iron and pitch, and I’ll hammer your gear stronger."
+ },
+ {
+  "id": "vendor-temple",
+  "text": "Every wound can be mended, child. Sit, and let the salve set."
+ },
+ {
+  "id": "vendor-trainer",
+  "text": "Sweat first, glory later. Where do the points go today?"
+ }
+]

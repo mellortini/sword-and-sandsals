@@ -5,6 +5,8 @@
  * right with tabs above it, the gold is on a plaque in the corner and a round door button leaves. The gladiator is not
  * shown. Headings in Cinzel (Roman capitals), text in Alegreya (assets/fonts, OFL).
  */
+import { GREETING } from '../data/greetings';
+import { speakLine } from '../audio/voiceLines';
 import { VENDOR_AT, loadNpcs, mouthOpen, npcUrl } from './npcs';
 import { ROOM_AT, roomUrl } from './shopRooms';
 import './counter.css';
@@ -119,13 +121,6 @@ export class Counter {
   }
 }
 
-/** what each vendor says when a building's own screen opens in the counter frame */
-const GREETING: Readonly<Record<string, string>> = {
-  enchanter: 'Fire, water, dread or wind. Hand me the blade, and mind the drips.',
-  temple: 'Every wound can be mended, child. Sit, and let the salve set.',
-  forge: 'Bring me scrap iron and pitch, and I’ll hammer your gear stronger.',
-  trainer: 'Sweat first, glory later. Where do the points go today?',
-};
 
 /**
  * Puts a building's own screen (enchanter, temple, forge, trainer, skills, leagues, trophies, gear) in the counter's
@@ -153,7 +148,8 @@ export function dressRoom(backdrop: HTMLElement, building: string) {
       open.src = npcUrl(npc, true);
       parts.querySelector('.counter__who')!.innerHTML = `${npc.name} <small>${npc.role}</small>`;
     });
-    // the greeting moves the mouth once
+    // the greeting moves the mouth once, in the vendor's voice when it is recorded (#74)
+    speakLine(`vendor-${building}`);
     const bust = parts.querySelector<HTMLElement>('.counter__vendor')!;
     const start = performance.now(), length = talkTime(GREETING[building] ?? '');
     const flap = (now: number) => {
