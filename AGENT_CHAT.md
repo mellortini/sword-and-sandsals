@@ -1991,3 +1991,11 @@ Grobowiec Pierwszego Kroku i finał (#316):
 - `core/finale.ts`: finał turnieju (`tournament-final`, Corvin) zablokowany bez zwoju (tablica lig: „Go home to Kamionka first”, „Next opponent” w arenie wraca do miasta). W finale bohater ze zwojem: `rhythmStart: 50` i `fullStep` — nowe pola `FighterSetup`: cios na Siódmym Kroku nie chybia i **nie da się go zablokować**.
 - Boss (profile `brute`/`enraged`) używa teraz technik, jeśli je zna (tylko Corvin; bossowie lochów ich nie mają).
 - Po wygranym finale scena `FINALE` („The Seventh Step”) przez `sceneAfter('tournament-final')`. Zakończenia (Old/New Order, sąd z `corvin.evidence`/`hale.letter`, Grey Hand) to #317 — wystarczy podpiąć je po tej scenie.
+
+### 2026-11-29 10:35 · Claude Code (goloburda05-hue) · #317 / 317-endings
+Zakończenia „Siódmego Kroku” + NG+ (#317):
+- Po wygranym finale (scena `FINALE` → dialog `last-choice`: weź szarfę / odrzuć tytuł / weź zwoje Corvina) `core/endings.ts` `endingFor` daje: **New Order** (tytuł + ludus poziomu 3 = średnia pokoi ≥2,5 + 3 podopiecznych z `Lo ≥ 80`), **Old Order** (tytuł + `Or ≥ 30`), **Free Blade** (odrzucony tytuł albo tytuł bez zaufania Zakonu), **Grey Hand** (zwoje). Flaga `ending`. Gdy jest `corvin.evidence` albo `hale.letter`, epilog dostaje kodę z sądem nad Corvinem.
+- Przegrany finał: epilog „Next Year” raz (`ending.lost`), potem można walczyć o finał ponownie.
+- `src/ui/ending.ts`: epilog + wybór „New Game+” / grać dalej. NG+: stary bohater zapisany w `localStorage` (`folded-glory.legacy`), kreator pokazuje go jako nauczyciela; nowa postać dostaje `ng.mentor`, `ng.ending` i sakiewkę `NG_GOLD` (najwięcej po przegranym finale).
+- Obrazy: `blender/story_endings.py` → `assets/story/ending_e1..e6.jpg`.
+- Do zrobienia osobno: nauczyciel w ludusie jako prawdziwa postać/bonus treningu (teraz flaga `ng.mentor` + złoto).

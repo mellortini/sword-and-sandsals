@@ -3,6 +3,7 @@ import { CORVIN_CONTRACT, MIRRA_FIRE } from './act1';
 import { BALE_CHAINS, MAGPIE_PAST, SORREL_JOINS } from './act2';
 import { SEFA_OASIS, SORREL_SPY } from './act3';
 import { LORD_HALE } from './act4';
+import { LAST_CHOICE } from './finale';
 import { OLD_HASK } from './oldHask';
 import { OLD_HASK_TRUTH } from './oldHaskTruth';
 
@@ -18,4 +19,5 @@ export const DIALOGUES: Readonly<Record<string, Dialogue>> = {
   [SEFA_OASIS.id]: SEFA_OASIS,
   [SORREL_SPY.id]: SORREL_SPY,
   [LORD_HALE.id]: LORD_HALE,
+  [LAST_CHOICE.id]: LAST_CHOICE,
 };

@@ -1,5 +1,6 @@
 import { Container, Sprite } from 'pixi.js';
-import { finalEdge, finalLocked } from '../core/finale';
+import { playEnding, playLostFinal } from '../ui/ending';
+import { FINAL_BOUT, finalEdge, finalLocked } from '../core/finale';
 import { oasisDue } from '../core/act3';
 import { boutPlace, whereabouts } from '../core/travel';
 import type { AiProfile } from '../core/ai';
@@ -397,6 +398,11 @@ export async function showArena(
           career = await openDialogue(career, talk, saveGame);
           if (progress) progress = { ...progress, after: career };
         }
+        // the final won (#317): the last choice's ending, its epilogue, New Game+
+        if (story.after === FINAL_BOUT && career) {
+          career = await playEnding(career, saveGame);
+          if (progress) progress = { ...progress, after: career };
+        }
         // after act 1's last scene Fabian sings what the hero did (#312), once
         if (story.after === 'legend-champion' && career && storyOf(career).flags[SONG_FLAG] !== true) {
           music.stop();
@@ -408,6 +414,11 @@ export async function showArena(
           await saveGame(career).catch(() => undefined);
         }
         story = undefined;
+      }
+      // the final lost (#317): Corvin is named Master; "next year"
+      if (career && enemy.bout?.id === FINAL_BOUT && outcome.state.winner === 'enemy') {
+        career = await playLostFinal(career, saveGame);
+        if (progress) progress = { ...progress, after: career };
       }
       // a won fight shows its spoils; a defeat pays no gold, so it goes straight to the result
       if (career && progress && payout && outcome.state.winner === 'player') {
