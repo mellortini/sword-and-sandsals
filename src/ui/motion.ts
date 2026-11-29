@@ -2,9 +2,11 @@
  * The "reduce motion" setting (#75): with it the camera never zooms, shakes or drifts. It starts from the system's
  * prefers-reduced-motion and is saved in the browser once changed; the settings screen (#80) only has to call cycleMotion().
  */
+import { t } from '../i18n';
+
 export const MOTION_MODES = [
-  { id: 'full', name: 'Full' },
-  { id: 'reduced', name: 'Reduced' },
+  { id: 'full', name: t('motion.full') },
+  { id: 'reduced', name: t('motion.reduced') },
 ] as const;
 
 export type MotionMode = (typeof MOTION_MODES)[number]['id'];
