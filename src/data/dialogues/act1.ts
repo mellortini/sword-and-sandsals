@@ -7,7 +7,7 @@ import type { Dialogue } from '../../core/dialogue';
  * D2 after the Gold league: Ser Corvin Lach buys the gladiator's contract. Flag `corvin.contract` =
  * 'sold' | 'refused' | 'mocked'. Selling pays and costs Order; mocking him wins the crowd and his grudge.
  * D3 after the Champion league: Mirra's Greek fire under the counter. Flag `mirra.fire` =
- * 'bought' | 'refused' | 'informed'; informing puts her away (`mirra.jailed`) until the end of act 2.
+ * 'bought' | 'refused' | 'informed'; informing puts her away (`mirra.jailed`) until the end of act 2 and wins the Guild (Co).
  */
 export const CORVIN_CONTRACT: Dialogue = {
   id: 'corvin-contract',
@@ -88,7 +88,7 @@ export const MIRRA_FIRE: Dialogue = {
           label: '“The watch will hear about this.”',
           effects: [
             { kind: 'flag', flag: 'mirra.fire', value: 'informed' }, { kind: 'flag', flag: 'mirra.jailed' },
-            { kind: 'reputation', changes: { order: 10, underworld: -10 } },
+            { kind: 'reputation', changes: { guild: 10, underworld: -10 } },
           ],
           next: 'informed',
         },

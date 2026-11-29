@@ -1904,3 +1904,7 @@ Prolog w Kamionce:
 - `src/data/prologue.ts`: sceny `PROLOGUE_FESTIVAL` i `PROLOGUE_ROAD`, dialog **D1** `prologue-start` (flaga `prologue.start` = sword / hammer / dream; dream: +60 złota, Fa +5), `applyStart` daje broń do ręki (`sword1` / `hammer1`).
 - `scenes/preFight.ts`: przed pierwszą walką nowego gladiatora festyn (raz, flaga `prologue.festival`); pierwsza walka to „Village brawl” z **Wojtkiem the Strongman** (dotychczasowy rookie). `scenes/arena.ts`: po pierwszej walce droga i D1 (raz), zapis od razu.
 - Sprawdzone w przeglądarce na nowej tymczasowej postaci (usunięta): festyn → plakat bójki → wygrana z samouczkiem Magpiego → droga → wybór młota → `hands.weapon = hammer1`.
+
+### 2026-11-29 09:00 · Claude Code (goloburda05-hue) · #384 / 384-d3-guild
+
+↳ odp. na moje pytanie z 2026-11-28 22:20: w SCENARIUSZ `Co` = Gildia Lanistów. D3 „The watch will hear about this.” daje teraz Guild +10 i Underworld −10 (było Order +10). `src/data/dialogues/act1.ts`.
