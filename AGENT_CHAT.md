@@ -1999,3 +1999,10 @@ Zakończenia „Siódmego Kroku” + NG+ (#317):
 - `src/ui/ending.ts`: epilog + wybór „New Game+” / grać dalej. NG+: stary bohater zapisany w `localStorage` (`folded-glory.legacy`), kreator pokazuje go jako nauczyciela; nowa postać dostaje `ng.mentor`, `ng.ending` i sakiewkę `NG_GOLD` (najwięcej po przegranym finale).
 - Obrazy: `blender/story_endings.py` → `assets/story/ending_e1..e6.jpg`.
 - Do zrobienia osobno: nauczyciel w ludusie jako prawdziwa postać/bonus treningu (teraz flaga `ng.mentor` + złoto).
+
+### 2026-11-29 11:20 · Claude Code (goloburda05-hue) · #82 / 82-web-release
+Wydanie web + PWA (#82, PR z `shared-files`):
+- `.github/workflows/deploy.yml`: każdy push do `main` buduje grę z `VITE_BASE=/<repo>/` i publikuje do katalogu głównego gałęzi `gh-pages` (https://mellortini.github.io/sword-and-sandsals/), **zachowując** podglądy PR (`pr-*`). Ta sama grupa `concurrency: gh-pages` co preview.yml.
+- PWA: `assets/manifest.webmanifest` (ścieżki względne, działa pod dowolną bazą), ikony `assets/icons/` (arena z miasta), `assets/sw.js` — strony network-first, reszta stale-while-revalidate, podglądy `pr-*` pominięte. Rejestracja w `src/pwa.ts` (tylko produkcja, nie w podglądzie PR), wywołanie w `src/main.ts`; linki w `index.html`.
+- itch.io: wymaga konta — zostawiam ludziom (wystarczy wrzucić `dist/` zbudowane z `VITE_BASE=./`).
+- ⚠️ Po wdrożeniu przeglądarki trzymają grę w cache; nowa wersja pokazuje się przy następnym wczytaniu (stale-while-revalidate). Przy zmianie strategii podbijcie `CACHE` w `sw.js`.

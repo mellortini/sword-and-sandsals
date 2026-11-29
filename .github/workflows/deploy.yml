@@ -1,0 +1,55 @@
+name: Deploy
+
+# Every push to main is built and published to the root of GitHub Pages (#82):
+#   https://<owner>.github.io/<repo>/
+# The PR previews (`pr-<number>/`, preview.yml) live in sub-folders of the same gh-pages branch and are kept.
+# The page is a PWA (assets/manifest.webmanifest, assets/sw.js): installable, and playable offline once loaded.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# gh-pages is shared with the PR previews: one update at a time
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build for the site root
+        run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+
+      - name: Publish to gh-pages, keeping the PR previews
+        run: |
+          set -euo pipefail
+          .github/scripts/pages-checkout.sh pages
+          # everything but the previews and git itself goes; the new build takes its place
+          find pages -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'pr-*' -exec rm -rf {} +
+          cp -R dist/. pages/
+          .github/scripts/pages-push.sh pages "Deploy main (${GITHUB_SHA::7})"
+
+      - name: Link
+        run: echo "Published to https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${{ github.event.repository.name }}/" >> "$GITHUB_STEP_SUMMARY"
