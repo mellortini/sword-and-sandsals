@@ -39,6 +39,38 @@
    "w": 896,
    "h": 976,
    "talk": "magpie_talk.png"
+  },
+  "old_hask": {
+   "name": "Old Hask",
+   "role": "Master of the Seventh Step",
+   "still": "old_hask.png",
+   "w": 896,
+   "h": 976,
+   "talk": "old_hask_talk.png"
+  },
+  "corvin_lach": {
+   "name": "Ser Corvin Lach",
+   "role": "Duellist, patron of Ludus Lach",
+   "still": "corvin_lach.png",
+   "w": 896,
+   "h": 976,
+   "talk": "corvin_lach_talk.png"
+  },
+  "mother_vesk": {
+   "name": "Mother Vesk",
+   "role": "Moneylender of the port",
+   "still": "mother_vesk.png",
+   "w": 896,
+   "h": 976,
+   "talk": "mother_vesk_talk.png"
+  },
+  "stub": {
+   "name": "Stub",
+   "role": "Errand boy of the ludus",
+   "still": "stub.png",
+   "w": 896,
+   "h": 976,
+   "talk": "stub_talk.png"
   }
  }
 }

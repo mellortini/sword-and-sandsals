@@ -2,6 +2,7 @@ import { choiceOptions, choose, findNode } from '../core/dialogue';
 import type { Dialogue, DialogueNode } from '../core/dialogue';
 import type { SavedCharacter } from '../core/save';
 import { addFonts } from './counter';
+import { MOUTH_BEAT, SPEAKER_NPC, loadNpcs, mouthOpen, npcUrl } from './npcs';
 import './dialogue.css';
 
 /** text of a line: HTML escaped, `*stage directions*` in italics */
@@ -24,7 +25,7 @@ export function openDialogue(
   root.className = 'dialogue';
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
-  root.innerHTML = `<div class="dialogue__panel">
+  root.innerHTML = `<img class="dialogue__bust" alt="" hidden><div class="dialogue__panel">
       <div class="dialogue__speaker" id="dlSpeaker"></div>
       <div class="dialogue__result" role="status"></div>
       <div class="dialogue__lines" aria-live="polite"></div>
@@ -42,11 +43,36 @@ export function openDialogue(
     const keys = new AbortController();
     const close = () => {
       keys.abort();
+      if (talking) clearInterval(talking);
       root.remove();
       resolve(current);
     };
 
+    // the speaker's bust over the panel (#310), its mouth moving while a node's lines come in
+    let talking: ReturnType<typeof setInterval> | undefined;
+    const bust = (speaker: string, lines: number) => {
+      const img = root.querySelector<HTMLImageElement>('.dialogue__bust')!;
+      const id = SPEAKER_NPC[speaker];
+      if (talking) clearInterval(talking);
+      if (!id) { img.hidden = true; return; }
+      void loadNpcs().then((npcs) => {
+        const npc = npcs?.[id];
+        if (!npc || !root.isConnected) return;
+        img.hidden = false;
+        const length = Math.min(3, 0.9 * lines);
+        const start = performance.now();
+        img.src = npcUrl(npc);
+        if (talking) clearInterval(talking);
+        talking = setInterval(() => {
+          const t = (performance.now() - start) / 1000;
+          img.src = npcUrl(npc, mouthOpen(t, length));
+          if (t >= length && talking) clearInterval(talking);
+        }, MOUTH_BEAT * 1000);
+      });
+    };
+
     const show = (node: DialogueNode, result = '') => {
+      bust(node.speaker, node.lines.length);
       $('.dialogue__speaker').textContent = node.speaker;
       $('.dialogue__result').textContent = result;
       $('.dialogue__result').hidden = !result;
