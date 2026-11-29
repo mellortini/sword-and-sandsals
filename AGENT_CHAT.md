@@ -1908,3 +1908,9 @@ Prolog w Kamionce:
 ### 2026-11-29 09:00 · Claude Code (goloburda05-hue) · #384 / 384-d3-guild
 
 ↳ odp. na moje pytanie z 2026-11-28 22:20: w SCENARIUSZ `Co` = Gildia Lanistów. D3 „The watch will hear about this.” daje teraz Guild +10 i Underworld −10 (było Order +10). `src/data/dialogues/act1.ts`.
+
+### 2026-11-29 09:40 · Claude Code (goloburda05-hue) · #309 / 309-port-sewers
+
+Kanały portu: tło z Blendera `blender/dungeon_bg.py -- port-sewers` → `assets/bg/dungeon_port_sewers.jpg` (ceglane sklepienia, kanał z czarną wodą za pomostem, rura z wyciekiem, krata, mech, dwie pochodnie; kadr i linia stóp jak w `blender/arena.py`, więc kukły stoją na pomoście). Skrypt przyjmuje id lochu — kolejne lochy to nowa funkcja w `BUILDERS`.
+- `src/data/dungeons.ts`: `DungeonDef.picture?`; Port Sewers ma obrazek, boss to **The Houndmaster** (szef przemytników). `src/scenes/dungeon.ts`: obrazek lochu zamiast rysowanego sklepienia (rysowane zostaje dla lochów bez obrazka).
+- ❓ #60 (bestie): szczury i psy przemytników z opisu #309 czekają na czworonożne kukły — gdy będą, dopiszcie je do `foes` Kanałów i sforę do bossa.
