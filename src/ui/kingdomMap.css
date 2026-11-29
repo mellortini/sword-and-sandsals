@@ -1,0 +1,61 @@
+/* The kingdom's map (src/ui/kingdomMap.ts, #68): the paper map with the places' pins and Bartek's cart. */
+.kmap {
+  position: fixed; inset: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(28, 16, 19, 0.7);
+  font-family: Georgia, serif; color: #f3e6d6;
+}
+.kmap__panel {
+  box-sizing: border-box; width: min(96vw, 1100px, calc((94vh - 150px) * 16 / 9 + 40px));
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 20px;
+  background: rgba(46, 27, 32, 0.97); border: 2px solid #815a46; border-radius: 12px;
+  box-shadow: 0 8px 0 rgba(20, 10, 12, 0.45);
+}
+.kmap__head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.kmap h3 { margin: 0; font-size: 28px; font-weight: normal; letter-spacing: 0.08em; color: #f2c14e; }
+.kmap__gold { color: #e8cfa8; }
+.kmap__gold b { color: #f2c14e; }
+
+.kmap__sheet { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; }
+.kmap__picture { display: block; width: 100%; height: 100%; user-select: none; }
+.kmap__roads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.kmap__road { stroke: #7a2414; stroke-width: 5px; stroke-dasharray: 12 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+.kmap__pin {
+  position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit;
+}
+.kmap__dot {
+  width: 18px; height: 18px; border-radius: 50%; background: #f2c14e; border: 3px solid #5a2a1c;
+  box-shadow: 0 2px 0 rgba(30, 15, 10, 0.5);
+}
+.kmap__name {
+  margin-top: 34px; padding: 2px 9px; border-radius: 3px; white-space: nowrap; font-size: 15px; letter-spacing: 0.04em;
+  background: #f3e6c8; color: #3a2418; box-shadow: 0 2px 0 rgba(30, 15, 10, 0.45), inset 0 0 0 1px #a07a4f;
+}
+.kmap__pin.is-here .kmap__dot { background: #9ec27a; }
+.kmap__pin.is-chosen .kmap__name, .kmap__pin:focus-visible .kmap__name { background: #f2c14e; box-shadow: 0 2px 0 rgba(30, 15, 10, 0.45), inset 0 0 0 2px #6b2a1c; }
+.kmap__pin:focus-visible { outline: none; }
+.kmap__pin.is-locked { filter: grayscale(1); opacity: 0.6; }
+.kmap__pin.is-locked .kmap__name::before { content: '🔒 '; font-size: 12px; }
+
+/* Bartek's cart stands by where the hero is, and rolls along the road on a trip */
+.kmap__cart {
+  position: absolute; transform: translate(-50%, -105%); pointer-events: none;
+  transition-property: left, top; transition-timing-function: ease-in-out;
+  filter: drop-shadow(0 3px 0 rgba(30, 15, 10, 0.45));
+}
+.kmap.is-moving .kmap__cart svg { animation: kmap-jolt 0.32s ease-in-out infinite alternate; }
+@keyframes kmap-jolt { from { transform: rotate(-2deg) translateY(0); } to { transform: rotate(2deg) translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .kmap.is-moving .kmap__cart svg { animation: none; } }
+
+.kmap__info { min-height: 44px; line-height: 1.45; }
+.kmap__info b { color: #f2c14e; font-weight: normal; font-size: 18px; }
+.kmap__info i { color: #cdb99a; }
+.kmap__actions { display: flex; justify-content: space-between; gap: 10px; }
+.kmap__actions button {
+  font: inherit; font-size: 16px; padding: 7px 16px; border-radius: 4px; cursor: pointer;
+  background: #ecd9b0; color: #3a2418; border: 0; box-shadow: inset 0 0 0 2px #a07a4f, 0 3px 0 rgba(20, 10, 12, 0.45);
+}
+.kmap__actions button:disabled { opacity: 0.45; cursor: default; }
+.kmap__go { background: #f2c14e !important; }

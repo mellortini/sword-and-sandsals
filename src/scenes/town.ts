@@ -1,4 +1,6 @@
 import { ColorMatrixFilter, Container, Graphics, Sprite, Text } from 'pixi.js';
+import { whereabouts } from '../core/travel';
+import { findPlace } from '../data/kingdom';
 import type { Texture } from 'pixi.js';
 import { startMusic } from '../audio/music';
 import { saveGame } from '../core/save';
@@ -193,12 +195,13 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
   bar.className = 'town-bar';
   bar.innerHTML = `<span class="town-bar__who"><b></b><small></small></span>
     <span class="town-bar__gold"><i aria-hidden="true"></i><b></b><span class="town-bar__sr">gold</span></span>
-    <button type="button" data-act="ludus" hidden>Ludus</button><button type="button" data-act="home">Home</button><button type="button" data-act="book">Book</button><button type="button" data-act="gear">Gear</button><button type="button" data-act="menu">Menu</button>`;
+    <button type="button" data-act="ludus" hidden>Ludus</button><button type="button" data-act="home">Home</button><button type="button" data-act="book">Book</button><button type="button" data-act="map">Map</button><button type="button" data-act="gear">Gear</button><button type="button" data-act="menu">Menu</button>`;
   addFonts();
   document.body.append(bar);
   const hud = () => {
     bar.querySelector('.town-bar__who b')!.textContent = gladiator ? gladiator.name : 'Preview';
-    bar.querySelector('.town-bar__who small')!.textContent = gladiator ? `level ${gladiator.level}` : '';
+    // where the gladiator is (#68): the cart may have taken them north
+    bar.querySelector('.town-bar__who small')!.textContent = gladiator ? `level ${gladiator.level} · ${findPlace(whereabouts(gladiator))!.name}` : '';
     const gold = bar.querySelector<HTMLElement>('.town-bar__gold')!;
     gold.hidden = !gladiator;
     gold.querySelector('b')!.textContent = gladiator ? String(gladiator.gold) : '';
@@ -209,7 +212,7 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
   hud();
   bar.addEventListener('click', (e) => {
     const act = (e.target as HTMLElement).closest('button')?.dataset.act;
-    if (act === 'gear' || act === 'home' || act === 'book' || act === 'ludus') void visit(act);
+    if (act === 'gear' || act === 'home' || act === 'book' || act === 'ludus' || act === 'map') void visit(act);
     else if (act === 'menu') location.search = '?view=title';
   });
 

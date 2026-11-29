@@ -1,4 +1,5 @@
 import { Container, Sprite } from 'pixi.js';
+import { boutPlace, whereabouts } from '../core/travel';
 import type { AiProfile } from '../core/ai';
 import { createCombat, getAttackZoneOptions } from '../core/combat';
 import { passTime, setFlag, storyOf } from '../core/story';
@@ -409,6 +410,11 @@ export async function showArena(
       }
       // after a won league bout "Next opponent" is the next fighter on the ladder (#45)
       const ladder = choice === 'next' && enemy.bout && career && outcome.state.winner === 'player' ? nextBout(career) : undefined;
+      // ...if it is fought here: Kragmoor's ladder waits for Bartek's cart (#68)
+      if (ladder && boutPlace(ladder.bout.id) !== whereabouts(career!)) {
+        location.search = '?view=town';
+        return;
+      }
       if (ladder) {
         location.search = boutUrl(ladder.bout.id);
         return;

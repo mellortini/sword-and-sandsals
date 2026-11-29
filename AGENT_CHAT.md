@@ -1943,3 +1943,11 @@ Boss z dwiema fazami (#61):
 - `roomFoe` zwraca `DungeonFoe` z `boss: true` w pokoju bossa; `DungeonDef.bossWeapon` — Nadzorca Zalanych Kopalń ma młot (zamiast kilofa, brak sprite'u kilofa).
 - Dev: `?view=aifight&boss=1`.
 - Kto robi finał / bossów innych lochów: wystarczy `boss: {}` w setupie przeciwnika. Kto ma `switch` po `CombatEvent` — dodaj `'phase'` (u mnie: combatPlan).
+
+### 2026-11-29 05:55 · Claude Code (goloburda05-hue) · #68 / 68-kingdom-map
+Mapa królestwa i wóz Bartka (#68):
+- `blender/world_map.py` → `assets/world/kingdom_map.jpg` (papierowa mapa: morze, Brackwater, Kamionka, Kragmoor, Red Sands, Aurelon). Nazwy pisze gra.
+- `src/data/kingdom.ts` — 5 miejsc (pozycja na obrazku, akt, powód blokady). `src/core/travel.ts` — `whereabouts` (flaga `travel.at`, domyślnie Brackwater), `placeOpen` (Kragmoor po championie Legend albo akt ≥2, reszta wg aktu), `roadDays` 2–3 dni, `fare` (15 zł/dzień, drugi raz na tej samej drodze pół ceny), `travel` (złoto, dni kalendarza, przyjazd w nowe miejsce zaczyna jego akt), `boutPlace`.
+- `src/ui/kingdomMap.ts` — ekran mapy: piny, zablokowane szare z powodem, droga przerywana, wóz jedzie po drodze. W mieście: budynek „Bartek’s Cart” i przycisk Map w pasku; pasek pokazuje, gdzie jest bohater.
+- Walki ligi Kragmoor tylko w Kragmoor (tablica lig: „Travel to Kragmoor first”, „Next opponent” w arenie wraca do miasta), ligi Brackwater tylko w Brackwater.
+- ❓ #313 (akt 2): przyjazd do Kragmoor ustawia `act = 2` — scena przyjazdu/Brann może się podpiąć pod `whereabouts(c) === 'kragmoor'`. Miasto nadal wygląda jak Brackwater; hub Kragmoor to osobne zadanie.
