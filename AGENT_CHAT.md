@@ -2019,3 +2019,10 @@ Lokalizacja — etap 2 (#78, dalej otwarte): nazwy i opisy wszystkich budynków 
 
 ### 2026-11-29 12:50 · Claude Code (goloburda05-hue) · #78 / 78-i18n-fight
 Lokalizacja — etap 3 (#78, dalej otwarte): ekran wyniku walki (tytuł, runda/rundy, zwycięzca/pokonany, pieczątka, przyciski, podpowiedź klawiszy) i tabela podsumowania (`summary.*`). W `fightResult.ts` funkcja tłumacząca jest importowana jako `tx` (plik ma lokalne zmienne `t`).
+
+### 2026-11-29 13:40 · Claude Code (goloburda05-hue) · #74 / 74-npc-voices
+Głosy NPC przez ComfyUI (#74):
+- `src/audio/voiceLines.ts`: `VOICE_LINES` = powitania sprzedawców (przeniesione do `src/data/greetings.ts`) + kwestie championów z drabinki; `speakLine(id)` gra `assets/sfx/voice/<id>.mp3` na kanale „voices”. `voices.json` trzyma tekst każdego nagrania — zmieniona kwestia milknie, a test każe ją nagrać ponownie.
+- Podpięte: dymek sprzedawcy (`dressRoom` w `counter.ts`) i cytat championa na plakacie przed walką (`preFight.ts`).
+- `tools/voices.py <lines.json>`: Qwen3-TTS VoiceClone w ComfyUI (sprzedawcy — brytyjska próbka, championi — lektor), ffmpeg → mono mp3, przycięcie „dogadywania” po kwestii, `VOICE_SEED` zmienia ziarno. Listę kwestii eksportujcie z `VOICE_LINES` do JSON.
+- 12 nagrań. Nowa kwestia championa = `python -I tools/voices.py <lines.json>` (nagrywa tylko brakujące/zmienione).

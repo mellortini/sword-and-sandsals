@@ -1,4 +1,5 @@
 import { Container } from 'pixi.js';
+import { speakLine } from '../audio/voiceLines';
 import { deriveStats, resolveAttributes } from '../core/stats';
 import type { Attributes, EquipmentLoadout } from '../core/types';
 import { EQUIP_SLOTS } from '../rig/PaperRig';
@@ -169,6 +170,8 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
     } else if (bout) {
       enemy = { ...preFightFighter(bout.name, bout.level, boutLook(bout), bout.setup.attributes, bout.setup.equipment), beast: bout.beast };
       const champion = bout.champion;
+      // the champion says it aloud when it is recorded (#74)
+      if (champion) speakLine(`champion-${bout.id}`);
       labels = champion ? {
         back, title: 'Champion bout', quote: champion.line,
         prize: { name: champion.weapon.name, damage: champion.weapon.damage, picture: `weapons/${champion.weapon.family}${champion.weapon.tier}.png` },
