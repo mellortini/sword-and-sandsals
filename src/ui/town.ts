@@ -25,6 +25,7 @@ import { openTemple } from './temple';
 import { openLudus } from './ludus';
 import { openChoiceNote, openDungeonGate, openRoomNote } from './dungeonMap';
 import { SEFA_TRIAL_URL, oasis } from '../core/act3';
+import { KINDLER_TRIAL_URL, LACH, SCHOOL_ROUNDS, chapel, schools, schoolsRound, settleKindler } from '../core/act4';
 import { DUNGEONS } from '../data/dungeons';
 import { FIRST_STEP_MONUMENT, FIRST_STEP_TABLET } from '../data/cameos';
 import { ludusOf } from '../core/ludus';
@@ -60,6 +61,30 @@ const OASIS_TEXT: Readonly<Record<'away' | 'unknown' | 'open' | 'closed' | 'won'
 const oasisNote = (c: SavedCharacter) => {
   const at = oasis(c);
   return at.kind === 'away' ? 'on the Red Sands' : at.kind === 'unknown' ? 'not met yet' : at.status === 'open' ? 'her trial waits' : at.status;
+};
+
+/** what the chapel says (#315), by what it offers */
+const CHAPEL_TEXT: Readonly<Record<'away' | 'open' | 'closed' | 'won' | 'dead', string>> = {
+  away: 'A burnt chapel below the walls of Aurelon, where the Kindler keeps his fire. Bartek’s cart goes to the capital.',
+  open: 'The Kindler waits by the altar.',
+  closed: 'The Kindler weighs your Book of Duels in one hand. “Not heavy enough to burn yet.”',
+  won: 'The chapel is warm now. Burning Edge is yours: a blow that sets the foe alight.',
+  dead: 'The chapel is cold. The Grey Hand came before you did; nobody warned the Kindler.',
+};
+const chapelNote = (c: SavedCharacter) => {
+  const at = chapel(c);
+  return at.kind === 'away' ? 'below Aurelon' : at.status === 'open' ? 'his trial waits' : at.status;
+};
+const SCHOOLS_TEXT: Readonly<Record<'away' | 'no-ward' | 'rested' | 'won' | 'out', string>> = {
+  away: 'Fought in Aurelon, school against school, during the Great Tournament.',
+  'no-ward': 'A school needs a fighter. Take a ward into your ludus first.',
+  rested: 'One round a day. Your fighter rests until tomorrow.',
+  won: 'Your ludus won the Tournament of Schools. Ludus Lach has stopped smiling.',
+  out: 'Ludus Lach knocked your school out. There is always next year.',
+};
+const schoolsNote = (c: SavedCharacter) => {
+  const at = schools(c);
+  return at.kind === 'away' ? 'in Aurelon' : at.kind === 'done' ? at.result : at.kind === 'ready' ? `the ${SCHOOL_ROUNDS[at.round]} waits` : at.kind;
 };
 
 /** the dungeons whose gate is where the gladiator is (#313) */
@@ -151,6 +176,43 @@ export const BUILDINGS: readonly Building[] = [
         [{ pick: 'trial', label: 'Take Sefa’s trial' }, { pick: 'back', label: 'Not yet' }], 'back');
       if (pick === 'trial') location.search = SEFA_TRIAL_URL;
       return c;
+    },
+  },
+  {
+    // #315: the Kindler's burnt chapel below Aurelon: his trial, or his grave
+    id: 'chapel', name: 'The Burnt Chapel', purpose: 'A Master of the Order, below Aurelon', note: chapelNote,
+    open: async (c, save) => {
+      const fate = settleKindler(c);
+      if (fate !== c) await save(fate).catch(() => undefined);
+      const at = chapel(fate);
+      if (at.kind !== 'trial' || at.status !== 'open') {
+        await openRoomNote('The Burnt Chapel', CHAPEL_TEXT[at.kind === 'trial' ? at.status : at.kind]);
+        return fate;
+      }
+      const pick = await openChoiceNote('The Burnt Chapel', 'The Kindler sets his blade alight with a taper. “Fire teaches fast. It also burns the teacher. Ready?”',
+        [{ pick: 'trial', label: 'Take the Kindler’s trial' }, { pick: 'back', label: 'Not yet' }], 'back');
+      if (pick === 'trial') location.search = KINDLER_TRIAL_URL;
+      return fate;
+    },
+  },
+  {
+    // #315: the Tournament of Schools in Aurelon: the ludus's best ward against Ludus Lach, a round a day
+    id: 'schools', name: 'Tournament of Schools', purpose: 'Your ludus against Ludus Lach', note: schoolsNote,
+    open: async (c, save) => {
+      const at = schools(c);
+      if (at.kind !== 'ready') {
+        await openRoomNote('Tournament of Schools', SCHOOLS_TEXT[at.kind === 'done' ? at.result : at.kind]);
+        return c;
+      }
+      const pick = await openChoiceNote('Tournament of Schools', `The ${SCHOOL_ROUNDS[at.round]} against ${LACH}. Your best is ${at.ward}.`,
+        [{ pick: 'fight', label: `Send ${at.ward} in` }, { pick: 'back', label: 'Not today' }], 'back');
+      if (pick !== 'fight') return c;
+      const { character, bout, round } = schoolsRound(c, Math.floor(Math.random() * 0xffffffff));
+      await save(character).catch(() => undefined);
+      const after = schools(character);
+      await openRoomNote(`The ${round}`, `${bout.name} ${bout.won ? 'beat' : 'lost to'} ${bout.opponent}. ${
+        after.kind === 'done' ? (after.result === 'won' ? 'Your ludus wins the Tournament of Schools!' : 'Your ludus is out of the tournament.') : 'The next round is tomorrow.'}`);
+      return character;
     },
   },
   {

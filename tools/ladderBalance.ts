@@ -18,6 +18,7 @@ import type { Attributes, FighterSetup } from '../src/core/types';
 import { MASTERS, trialOpponent } from '../src/data/masters';
 import { LADDER_SHAPES, PULPPORT_LEAGUES } from '../src/data/leagues';
 import { KRAGMOOR_LADDER, RED_SANDS_LADDER } from '../src/data/regions';
+import { AURELON_TOURNAMENT } from '../src/data/tournament';
 import { weapon, WEAPON_FAMILIES, WEAPONS } from '../src/data/weapons';
 import type { WeaponFamily } from '../src/data/weapons';
 import { compareContenders } from './balance';
@@ -63,6 +64,7 @@ const rungs = () => [
   ...Object.entries(PULPPORT_LEAGUES).flatMap(([league, list]) => list.map((b, i) => ({ league, step: i, ...b, isChampion: i === list.length - 1 }))),
   ...KRAGMOOR_LADDER.map((b, i) => ({ league: 'kragmoor', step: i, ...b, isChampion: i === KRAGMOOR_LADDER.length - 1 })),
   ...RED_SANDS_LADDER.map((b, i) => ({ league: 'redsands', step: i, ...b, isChampion: i === RED_SANDS_LADDER.length - 1 })),
+  ...AURELON_TOURNAMENT.map((b, i) => ({ league: 'aurelon', step: i, ...b, isChampion: i === AURELON_TOURNAMENT.length - 1 })),
 ];
 
 /**

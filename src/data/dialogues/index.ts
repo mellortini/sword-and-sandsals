@@ -2,6 +2,7 @@ import type { Dialogue } from '../../core/dialogue';
 import { CORVIN_CONTRACT, MIRRA_FIRE } from './act1';
 import { BALE_CHAINS, MAGPIE_PAST, SORREL_JOINS } from './act2';
 import { SEFA_OASIS, SORREL_SPY } from './act3';
+import { LORD_HALE } from './act4';
 import { OLD_HASK } from './oldHask';
 import { OLD_HASK_TRUTH } from './oldHaskTruth';
 
@@ -16,4 +17,5 @@ export const DIALOGUES: Readonly<Record<string, Dialogue>> = {
   [SORREL_JOINS.id]: SORREL_JOINS,
   [SEFA_OASIS.id]: SEFA_OASIS,
   [SORREL_SPY.id]: SORREL_SPY,
+  [LORD_HALE.id]: LORD_HALE,
 };

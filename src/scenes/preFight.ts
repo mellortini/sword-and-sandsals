@@ -201,6 +201,10 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
       {
         look: enemy.look, name: enemy.name, attributes: enemy.attributes, level: enemy.level, nemesis,
         ...(bout && { bout: { id: bout.id, profile: bout.profile }, equipment: bout.setup.equipment, beast: bout.beast }),
+        // the bout's own rules (#315): its techniques, the Mirage's sandstorm, Corvin's second phase
+        ...(bout?.setup.techniques && { techniques: bout.setup.techniques }),
+        ...(bout?.setup.trialRules && { trialRules: bout.setup.trialRules }),
+        ...(bout?.setup.boss && { boss: bout.setup.boss }),
         ...foeGear,
         // "Next opponent" after the rookie is an ordinary one, not another near-rookie
         ...(rookie && { profile: 'defender' as const, successor: randomEnemy(tier) }),

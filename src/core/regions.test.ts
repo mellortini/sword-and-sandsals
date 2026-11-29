@@ -60,7 +60,7 @@ describe('Red Sands (#69)', () => {
     expect(isRegionUnlocked('redsands', { leagueWins: [] })).toBe(false);
     expect(isRegionUnlocked('redsands', { leagueWins: [KRAGMOOR_LADDER.at(-1)!.id] })).toBe(true);
     expect(RED_SANDS_LADDER.every((b) => boutPlace(b.id) === 'red-sands')).toBe(true);
-    expect(LEAGUES.at(-1)!.id).toBe('redsands');
+    expect(LEAGUES.map((l) => l.id)).toContain('redsands');
   });
 
   it('fields quick fighters, mostly with two daggers, in light gear, climbing in level to the Mirage in a sandstorm', () => {
