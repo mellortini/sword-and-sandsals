@@ -1,4 +1,5 @@
 import type { CombatEvent, FighterSide } from '../core/types';
+import { t } from '../i18n';
 import type { Edge, StatRow } from './statRows';
 
 /** What one side did during a fight, counted from the core's events. */
@@ -76,13 +77,13 @@ interface RowSpec {
 }
 
 const ROWS: RowSpec[] = [
-  { label: 'Damage dealt', value: (s) => s.damage },
-  { label: 'Best hit', value: (s) => s.bestHit },
-  { label: 'Hits', value: (s) => s.hits },
-  { label: 'Misses', value: (s) => s.misses, lowerIsBetter: true },
-  { label: 'Critical hits', value: (s) => s.crits },
-  { label: 'Blocked by foe', value: (s) => s.blocked, lowerIsBetter: true },
-  { label: 'Crowd gifts', value: (s) => s.gifts },
+  { label: t('summary.damage'), value: (s) => s.damage },
+  { label: t('summary.best'), value: (s) => s.bestHit },
+  { label: t('summary.hits'), value: (s) => s.hits },
+  { label: t('summary.misses'), value: (s) => s.misses, lowerIsBetter: true },
+  { label: t('summary.crits'), value: (s) => s.crits },
+  { label: t('summary.blocked'), value: (s) => s.blocked, lowerIsBetter: true },
+  { label: t('summary.gifts'), value: (s) => s.gifts },
 ];
 
 /** Rows for `StatPanel`: player on the left, enemy on the right, the better number in gold. */

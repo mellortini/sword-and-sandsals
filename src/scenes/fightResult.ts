@@ -1,4 +1,5 @@
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { t as tx } from '../i18n';
 import { createCombat, getActionOptions, performAction } from '../core/combat';
 import { nextRandom } from '../core/rng';
 import type { CombatEvent, CombatState } from '../core/types';
@@ -52,14 +53,14 @@ export async function openFightResult(context: SceneContext, result: FightResult
 
   root.addChild(
     new Graphics().rect(0, 0, W, H).fill({ color: 0x1c1013, alpha: 0.72 }),
-    screenTitle(won ? 'Victory' : 'Defeat', W / 2, 78, won ? '#f2c14e' : '#d8573f', 76),
-    subtitle(`${won ? 'Won in' : 'Fell after'} ${summary.rounds} ${summary.rounds === 1 ? 'round' : 'rounds'}`, W / 2, 140),
+    screenTitle(won ? tx('result.victory') : tx('result.defeat'), W / 2, 78, won ? '#f2c14e' : '#d8573f', 76),
+    subtitle(tx(`result.${won ? 'wonIn' : 'fellAfter'}${summary.rounds === 1 ? '1' : ''}`, { rounds: summary.rounds }), W / 2, 140),
   );
 
   const sideX = (W - PANEL_W) / 2 - PORTRAIT_W - 60;
   const enemyX = W - sideX - PORTRAIT_W;
-  await portraitCard(root, context, result.player, won ? 'Winner' : 'Defeated', sideX, TOP, 1);
-  await portraitCard(root, context, result.enemy, won ? 'Defeated' : 'Winner', enemyX, TOP, -1);
+  await portraitCard(root, context, result.player, won ? tx('result.winner') : tx('result.defeated'), sideX, TOP, 1);
+  await portraitCard(root, context, result.enemy, won ? tx('result.defeated') : tx('result.winner'), enemyX, TOP, -1);
   root.addChild(defeatedStamp(won ? enemyX : sideX, TOP));
 
   const panel = new StatPanel(summaryRows(summary), PANEL_W);
@@ -73,15 +74,15 @@ export async function openFightResult(context: SceneContext, result: FightResult
   let finish: (choice: FightResultChoice) => void = () => {};
   const buttons = result.nextOpponent
     ? [
-      paperButton('Fight again', W / 2 - 320, buttonsY, true, () => finish('again'), 290),
-      paperButton('Next opponent', W / 2, buttonsY, false, () => finish('next'), 290),
-      paperButton('Leave', W / 2 + 320, buttonsY, false, () => finish('leave'), 290),
+      paperButton(tx('result.again'), W / 2 - 320, buttonsY, true, () => finish('again'), 290),
+      paperButton(tx('result.next'), W / 2, buttonsY, false, () => finish('next'), 290),
+      paperButton(tx('result.leave'), W / 2 + 320, buttonsY, false, () => finish('leave'), 290),
     ]
     : [
-      paperButton('Fight again', W / 2 - 160, buttonsY, true, () => finish('again'), 280),
-      paperButton('Leave', W / 2 + 160, buttonsY, false, () => finish('leave'), 280),
+      paperButton(tx('result.again'), W / 2 - 160, buttonsY, true, () => finish('again'), 280),
+      paperButton(tx('result.leave'), W / 2 + 160, buttonsY, false, () => finish('leave'), 280),
     ];
-  root.addChild(...buttons, keyHint('← →  choose    Enter  confirm    Esc  leave', W / 2, buttonsY + 112));
+  root.addChild(...buttons, keyHint(tx('result.keys'), W / 2, buttonsY + 112));
   keys.add(...buttons);
 
   // XP bar under the numbers, then a button to place new attribute points once the bar reaches the new level
@@ -143,7 +144,7 @@ function defeatedStamp(x: number, y: number) {
   const c = new Container();
   c.addChild(new Graphics().roundRect(x, y, PORTRAIT_W, PORTRAIT_H, 12).fill({ color: 0x1c1013, alpha: 0.5 }));
   const stamp = new Container();
-  const t = new Text({ text: 'DEFEATED', style: { fontFamily: 'Georgia', fontSize: 54, fontWeight: 'bold', fill: '#c8432f', letterSpacing: 4 } });
+  const t = new Text({ text: tx('result.stamp'), style: { fontFamily: 'Georgia', fontSize: 54, fontWeight: 'bold', fill: '#c8432f', letterSpacing: 4 } });
   t.anchor.set(0.5);
   const w = t.width + 44, h = t.height + 18;
   stamp.addChild(new Graphics().roundRect(-w / 2, -h / 2, w, h, 10).stroke({ color: 0xc8432f, width: 5 }), t);

@@ -2016,3 +2016,6 @@ Lokalizacja EN + PL — etap 1 (#78, zadanie zostaje otwarte):
 
 ### 2026-11-29 12:30 · Claude Code (goloburda05-hue) · #78 / 78-i18n-town
 Lokalizacja — etap 2 (#78, dalej otwarte): nazwy i opisy wszystkich budynków miasta (`building.<id>`, `building.<id>.purpose`), „Gold”/„Leave” panelu miasta, wartości ustawień (rozmiar tekstu, brutalność, ruch). Zostały notatki stanu budynków („40 gold”, „no wound”…), sklepy, wynik walki, tablica lig, dialogi i fabuła.
+
+### 2026-11-29 12:50 · Claude Code (goloburda05-hue) · #78 / 78-i18n-fight
+Lokalizacja — etap 3 (#78, dalej otwarte): ekran wyniku walki (tytuł, runda/rundy, zwycięzca/pokonany, pieczątka, przyciski, podpowiedź klawiszy) i tabela podsumowania (`summary.*`). W `fightResult.ts` funkcja tłumacząca jest importowana jako `tx` (plik ma lokalne zmienne `t`).
