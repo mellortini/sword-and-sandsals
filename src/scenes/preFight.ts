@@ -25,6 +25,7 @@ import { liveCrowd } from './liveCrowd';
 import { ENEMY_NAMES } from './opponents';
 import { findMaster, trialOpponent } from '../data/masters';
 import { heraldName } from '../data/cameos';
+import type { BeastKind } from '../data/beasts';
 import { FESTIVAL_FLAG, PROLOGUE_FESTIVAL, STRONGMAN, festivalDue } from '../data/prologue';
 import { playStory } from '../ui/storyPlayer';
 import { saveGame } from '../core/save';
@@ -34,6 +35,8 @@ import type { AiProfile } from '../core/ai';
 
 export interface PreFightFighter extends ComparedFighter {
   readonly look: Look;
+  /** a beast from the menagerie (#60) */
+  readonly beast?: BeastKind;
 }
 
 export type { PreFightChoice };
@@ -76,7 +79,7 @@ export async function openPreFight(
 ): Promise<PreFightChoice> {
   const root = new Container();
   context.world.addChild(root);
-  const release = await addFighterPair(context, root, [player.look, enemy.look], FIGHTERS);
+  const release = await addFighterPair(context, root, [player.look, enemy.look], FIGHTERS, [player.beast, enemy.beast]);
   const choice = await showPreFightPoster({
     title: labels.title ?? 'Arena bout', player: player.name, enemy: enemy.name, enemyNote: labels.enemyNote,
     quote: labels.quote, prize: labels.prize, rows: comparisonRows(player, enemy), back: labels.back ?? 'Menu',
@@ -164,7 +167,7 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
       // the rule goes under the opponent's name: the quote bubble is the opponent speaking
       labels = { back, title: `Trial of ${master.name}`, enemyNote: `${master.trial} ${master.name} is watching.` };
     } else if (bout) {
-      enemy = preFightFighter(bout.name, bout.level, boutLook(bout), bout.setup.attributes, bout.setup.equipment);
+      enemy = { ...preFightFighter(bout.name, bout.level, boutLook(bout), bout.setup.attributes, bout.setup.equipment), beast: bout.beast };
       const champion = bout.champion;
       labels = champion ? {
         back, title: 'Champion bout', quote: champion.line,
@@ -197,7 +200,7 @@ export async function showPreFight(context: SceneContext): Promise<SceneUpdate> 
       { look: player.look, name: player.name, attributes: player.attributes, level: player.level },
       {
         look: enemy.look, name: enemy.name, attributes: enemy.attributes, level: enemy.level, nemesis,
-        ...(bout && { bout: { id: bout.id, profile: bout.profile }, equipment: bout.setup.equipment }),
+        ...(bout && { bout: { id: bout.id, profile: bout.profile }, equipment: bout.setup.equipment, beast: bout.beast }),
         ...foeGear,
         // "Next opponent" after the rookie is an ordinary one, not another near-rookie
         ...(rookie && { profile: 'defender' as const, successor: randomEnemy(tier) }),

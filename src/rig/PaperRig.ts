@@ -332,7 +332,8 @@ export class PaperRig {
     const hair = J.hair_colors[L.hairColor]?.color ?? J.hair_colors[1].color;
     const face = J.faces[L.face] ?? J.faces[0];
     // every fighter stands in a quarter turn (#273, #280): near arm in front, weapon shoulder behind, narrower chest
-    const layers = turnedLayers(J.layers);
+    // a beast's kit (#60) has no arms to turn: its layers are drawn as they are
+    const layers = J.layers.some((l) => l.bone === 'arm_b_up') ? turnedLayers(J.layers) : J.layers;
     for (const layer of layers) {
       const key = this.kit.resolve(layer, L);
       if (!key || !this.kit.has(key)) continue;

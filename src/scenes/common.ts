@@ -3,7 +3,9 @@ import { Text, Texture } from 'pixi.js';
 import type { Application, Container } from 'pixi.js';
 import { Animator } from '../anim/Animator';
 import { bakeAll } from '../anim/clips';
-import { DEFAULT_LOOK, DEFAULT_SHADOW, EQUIP_SLOTS, PaperRig } from '../rig/PaperRig';
+import { DEFAULT_LOOK, DEFAULT_SHADOW, EQUIP_SLOTS, Kit as KitClass, PaperRig } from '../rig/PaperRig';
+import { bakeBeastClips } from '../anim/beastClips';
+import type { BeastKind } from '../data/beasts';
 import { paperShadows } from '../ui/graphics';
 import type { Kit, Look, Pose } from '../rig/PaperRig';
 // every scene applies the player's text size (#77)
@@ -45,8 +47,40 @@ export function createRigCollection(kit: Kit) {
     return rig;
   };
 
-  return { clips, rigs, add };
+  // the menagerie's beasts (#60): their own kits (blender/beasts.py) and clips (src/anim/beastClips.ts), loaded once each
+  const beastKits = new Map<BeastKind, Promise<Kit>>();
+  const addBeast = async (kind: BeastKind, x: number, y: number, scale: number, facing: 1 | -1, parent: Container, phase = Math.random() * 2) => {
+    let load = beastKits.get(kind);
+    if (!load) beastKits.set(kind, load = KitClass.load(`${import.meta.env.BASE_URL}chars/beasts/${kind}`));
+    const beastKit = await load;
+    // a beast is drawn a little larger than the kit's units, so a lion stands chest-high to a gladiator
+    const size = scale * BEAST_SIZE[kind];
+    const rig = new PaperRig(beastKit, { scale: size, facing, shadow: { ...DEFAULT_SHADOW, enabled: paperShadows() } });
+    await rig.setLook(BEAST_LOOK);
+    // `y` is where a gladiator's pelvis stands; a beast's hips are lower: its paws go on the same floor
+    const hips = beastKit.json.bones[0].y - rig.soleLow(beastKit.json.pose_test);
+    y += PELVIS_ABOVE_FEET * scale - hips * size;
+    rig.view.position.set(x, y);
+    parent.addChild(rig.view);
+    const anim = new Animator(rig, bakeBeastClips(beastKit.json.pose_test), size);
+    anim.home = { x, y };
+    anim.play('idle', { blend: 0 });
+    anim.update(phase);
+    rigs.push({ rig, phase, anim });
+    return rig;
+  };
+
+  return { clips, rigs, add, addBeast };
 }
+
+export type { BeastKind } from '../data/beasts';
+export { isBeastKind } from '../data/beasts';
+/** how much larger than its kit's units each beast is drawn */
+const BEAST_SIZE: Readonly<Record<BeastKind, number>> = { lion: 1.25, bear: 1.3 };
+/** a beast wears nothing and holds nothing: every part of its kit is its body (#60) */
+export const BEAST_LOOK: Look = {
+  ...DEFAULT_LOOK, skin: 0, face: 0, hair: 0, hairColor: 0, beard: 0, helmet: 0, armor: 0, shoulders: 0, greaves: 0, boots: 0, weapon: '',
+};
 
 export type SceneContext = ReturnType<typeof createRigCollection> & {
   app: Application;

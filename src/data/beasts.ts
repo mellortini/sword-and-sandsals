@@ -6,15 +6,19 @@ interface BeastOpponent {
   readonly setup: FighterSetup;
 }
 
+/** the menagerie's beasts with puppets of their own (#60, blender/beasts.py) */
+export type BeastKind = 'lion' | 'bear';
+export const isBeastKind = (v: unknown): v is BeastKind => v === 'lion' || v === 'bear';
+
 export const BEAST_OPPONENTS = {
-  'paper-lion': {
+  lion: {
     profile: 'lion',
     setup: {
       name: 'Menagerie Lion', level: 18,
       attributes: { might: 12, agility: 15, precision: 12, guard: 7, vitality: 11, stamina: 14 },
     },
   },
-  'cardboard-bear': {
+  bear: {
     profile: 'bear',
     setup: {
       name: 'Menagerie Bear', level: 22,

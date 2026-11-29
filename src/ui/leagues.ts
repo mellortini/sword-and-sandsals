@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { beastHead } from './beastHead';
 import type { SavedCharacter } from '../core/save';
 import { WEAPONS } from '../data/weapons';
 import type { Look } from '../rig/PaperRig';
@@ -32,7 +33,9 @@ const CLOSED: Readonly<Record<Exclude<LeagueState, 'open' | 'cleared'>, { note: 
   locked: { note: 'locked', why: 'Beat the champion of the league below' },
   empty: { note: 'coming soon', why: 'Its fighters are not in the game yet' },
 };
-const STYLE: Readonly<Record<string, string>> = { aggressor: 'likes to attack', defender: 'likes to defend' };
+const STYLE: Readonly<Record<string, string>> = {
+  aggressor: 'likes to attack', defender: 'likes to defend', lion: 'a lion from the royal menagerie', bear: 'a bear from the royal menagerie',
+};
 
 /**
  * The league ladder (#58) as a road to the champion. A banner for each of the five leagues; the open one shows its
@@ -52,7 +55,7 @@ export function openLeagues(character: SavedCharacter): Promise<SavedCharacter> 
     <div class="league-actions" data-group="actions">
       <button type="button" class="league-back" data-act="close">← Town</button>
       <button type="button" class="league-fight" data-act="fight"${next ? ` title="Fight ${escapeHtml(next.bout.name)}"` : ' disabled'}>${
-        next ? `Fight ${escapeHtml(next.bout.name.split(' ')[0])}` : 'No bout waiting'}</button>
+        next ? `Fight ${next.bout.beast ? `the ${next.bout.beast}` : escapeHtml(next.bout.name.split(' ')[0])}` : 'No bout waiting'}</button>
       <button type="button" class="league-arena" data-act="arena" title="A fight outside the ladder, against a random opponent">Arena bout</button>
     </div>`);
   stage.setAttribute('role', 'dialog');
@@ -102,7 +105,8 @@ export function openLeagues(character: SavedCharacter): Promise<SavedCharacter> 
       if (!scene) continue;
       const { bout } = bouts[i];
       let face = faces.get(bout.id);
-      if (!face) faces.set(bout.id, face = scene.portrait(boutLook(bout)).then((canvas) => canvas.toDataURL()));
+      // a beast from the menagerie (#60) shows its own head
+      if (!face) faces.set(bout.id, face = (bout.beast ? beastHead(bout.beast) : scene.portrait(boutLook(bout))).then((canvas) => canvas.toDataURL()));
       void face.then((src) => {
         const img = document.createElement('img');
         img.src = src;

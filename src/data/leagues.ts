@@ -1,3 +1,5 @@
+import { BEAST_OPPONENTS } from './beasts';
+import type { BeastKind } from './beasts';
 import type { AiProfile } from '../core/ai';
 import type { League } from '../core/leagues';
 import type { Attributes, FighterSetup } from '../core/types';
@@ -16,6 +18,8 @@ export interface PulpportBout {
   readonly setup: FighterSetup;
   readonly appearance: Pick<Look, 'skin' | 'face' | 'hair' | 'hairColor' | 'beard'>;
   readonly champion?: { readonly line: string; readonly weapon: Weapon };
+  /** a beast from the royal menagerie instead of a gladiator (#60): its own puppet, no gear */
+  readonly beast?: BeastKind;
 }
 
 /** every ladder fighter's written shape, for retuning the edges (`tools/ladderBalance.ts`) */
@@ -37,6 +41,17 @@ function contender(
   return {
     id, name, level, profile, setup: { name, level, attributes: ladderAttributes(id, level, attributes, equipment), equipment },
     appearance: { skin: (face + 3) % 10, face, hair: (face + 4) % 10, hairColor: face % 4, beard: face % 3 },
+  };
+}
+
+/** a beast let loose on the sand (#60): the menagerie's shape of attributes at the bout's level, no gear */
+function beastBout(id: string, kind: BeastKind, level: number): PulpportBout {
+  const beast = BEAST_OPPONENTS[kind];
+  const name = beast.setup.name;
+  return {
+    id, name, level, profile: beast.profile, beast: kind,
+    setup: { name, level, attributes: ladderAttributes(id, level, beast.setup.attributes, undefined) },
+    appearance: { skin: 0, face: 0, hair: 0, hairColor: 0, beard: 0 },
   };
 }
 
@@ -113,7 +128,7 @@ export const PULPPORT_GOLD: readonly PulpportBout[] = [
   leagueContender({ id: 'gold-ledge', name: 'Drusa of the Ledge', level: 11, profile: 'defender', face: 6, tier: 5, family: 'spear', strengths: { guard: 3 } }),
   leagueContender({ id: 'gold-fold', name: 'Gaius Double Edge', level: 12, profile: 'aggressor', face: 7, tier: 5, family: 'sword', strengths: { agility: 2, precision: 1 } }),
   leagueContender({ id: 'gold-stamp', name: 'Decima Sealbreaker', level: 13, profile: 'aggressor', face: 8, tier: 6, family: 'hammer', strengths: { stamina: 3 } }),
-  leagueContender({ id: 'gold-copper', name: 'Vesper Copperline', level: 14, profile: 'defender', face: 9, tier: 6, family: 'spear', strengths: { precision: 3 } }),
+  beastBout('gold-lion', 'lion', 14),
   leagueContender({ id: 'gold-ink', name: 'Lucan Red Hand', level: 15, profile: 'aggressor', face: 0, tier: 6, family: 'axe', strengths: { might: 3 } }),
   leagueChampion({
     id: 'gold-champion', name: 'Aurelia Giltbrand', level: 16, profile: 'aggressor', face: 1, tier: 6, family: 'axe',
@@ -124,7 +139,7 @@ export const PULPPORT_GOLD: readonly PulpportBout[] = [
 export const PULPPORT_CHAMPION: readonly PulpportBout[] = [
   leagueContender({ id: 'champion-lantern', name: 'Cassia of the Lantern', level: 17, profile: 'defender', face: 2, tier: 7, family: 'sword', strengths: { guard: 3 } }),
   leagueContender({ id: 'champion-plank', name: 'Fabius Plankstep', level: 18, profile: 'aggressor', face: 3, tier: 7, family: 'axe', strengths: { agility: 2, might: 2 } }),
-  leagueContender({ id: 'champion-arch', name: 'Flavia Underarch', level: 19, profile: 'defender', face: 4, tier: 7, family: 'spear', strengths: { precision: 3 } }),
+  beastBout('champion-bear', 'bear', 19),
   leagueContender({ id: 'champion-vice', name: 'Cato the Vice', level: 20, profile: 'aggressor', face: 5, tier: 8, family: 'hammer', strengths: { stamina: 3 } }),
   leagueContender({ id: 'champion-margin', name: 'Sabina the Red', level: 21, profile: 'aggressor', face: 6, tier: 8, family: 'sword', strengths: { precision: 3, vitality: 2 } }),
   leagueChampion({

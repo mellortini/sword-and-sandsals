@@ -66,7 +66,9 @@ it('provides five ordered rosters with distinct IDs, both profiles and unique ch
   expect(new Set(champions.map((bout) => bout.champion?.weapon.id)).size).toBe(5);
   for (const id of Object.keys(PULPPORT_LEAGUES) as League[]) {
     const league = PULPPORT_LEAGUES[id];
-    expect(new Set(league.map(({ profile }) => profile))).toEqual(new Set(['aggressor', 'defender']));
+    // both human styles in every league; a beast (#60) may add its own
+    const profiles = new Set(league.map(({ profile }) => profile));
+    expect(profiles.has('aggressor') && profiles.has('defender')).toBe(true);
     expect(league.slice(0, -1).every(({ champion }) => !champion)).toBe(true);
     const { before, after } = CHAMPION_DIALOGUE[id];
     const lines = [...before, after.playerWon, after.playerLost];
