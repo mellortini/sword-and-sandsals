@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { t } from '../i18n';
 import { openKingdomMap } from './kingdomMap';
 import { whereabouts } from '../core/travel';
 import { findPlace } from '../data/kingdom';
@@ -92,26 +93,26 @@ const dungeonsHere = (c: SavedCharacter) => DUNGEONS.filter((d) => d.place === w
 
 /** The town's places in the order the panel lists them (#201). Each opens its own screen. */
 export const BUILDINGS: readonly Building[] = [
-  { id: 'leagues', name: 'Leagues', purpose: 'Climb the ladder to the champions', note: ladderNote, open: (c) => openLeagues(c) },
-  { id: 'armourer', name: 'Armourer', purpose: 'Buy and sell armour', note: (c) => `${c.gold} gold`, open: (c, save, preview) => openShop('armourer', c, save, preview) },
-  { id: 'weaponsmith', name: 'Weaponsmith', purpose: 'Buy and sell weapons', note: (c) => `${c.gold} gold`, open: (c, save, preview) => openShop('weaponsmith', c, save, preview) },
+  { id: 'leagues', name: t('building.leagues'), purpose: t('building.leagues.purpose'), note: ladderNote, open: (c) => openLeagues(c) },
+  { id: 'armourer', name: t('building.armourer'), purpose: t('building.armourer.purpose'), note: (c) => `${c.gold} gold`, open: (c, save, preview) => openShop('armourer', c, save, preview) },
+  { id: 'weaponsmith', name: t('building.weaponsmith'), purpose: t('building.weaponsmith.purpose'), note: (c) => `${c.gold} gold`, open: (c, save, preview) => openShop('weaponsmith', c, save, preview) },
   {
-    id: 'gear', name: 'Gear', purpose: 'Wear what is in your pack',
+    id: 'gear', name: t('building.gear'), purpose: t('building.gear.purpose'),
     note: (c) => plural(c.inventory.length, 'item') + ' in the pack', open: openGear,
   },
   {
-    id: 'forge', name: 'Forge', purpose: 'Upgrade or salvage pack items',
+    id: 'forge', name: t('building.forge'), purpose: t('building.forge.purpose'),
     note: (c) => { const m = c.forgeMaterials; return m ? `${m.scraps} scrap iron · ${m.glue} pitch` : 'no materials yet'; }, open: openForge,
   },
-  { id: 'enchanter', name: 'Enchantress', purpose: 'Fire, water, dread or wind on a weapon', note: (c) => `${c.gold} gold`, open: openEnchanter },
+  { id: 'enchanter', name: t('building.enchanter'), purpose: t('building.enchanter.purpose'), note: (c) => `${c.gold} gold`, open: openEnchanter },
   {
-    id: 'temple', name: 'Hospice of St. Lumen', purpose: 'Mend wounds, buy remedies',
+    id: 'temple', name: t('building.temple'), purpose: t('building.temple.purpose'),
     note: (c) => { const { health, maxHealth } = templeHealingQuote(c); return health < maxHealth ? `wounded · ${health} / ${maxHealth} HP` : 'no wounds'; },
     open: openTemple,
   },
   {
     // the First Step's statue on the forum (#375): reading the plaque takes no time and changes nothing
-    id: 'monument', name: 'Monument of the First Step', purpose: 'The legendary Master from Kamionka',
+    id: 'monument', name: t('building.monument'), purpose: t('building.monument.purpose'),
     note: () => 'read the plaque',
     open: async (c) => {
       await openRoomNote(FIRST_STEP_TABLET.title, `${FIRST_STEP_TABLET.lines.join(' ')} On the plaque: ${FIRST_STEP_MONUMENT}`);
@@ -120,29 +121,29 @@ export const BUILDINGS: readonly Building[] = [
   },
   {
     // Magpie's ludus (#302): its building on the left terrace (#367) and the town bar's button once it opens
-    id: 'ludus', name: 'Ludus', purpose: 'Your school: wards, rooms, recruits, the Map Table',
+    id: 'ludus', name: t('building.ludus'), purpose: t('building.ludus.purpose'),
     note: (c) => { const l = ludusOf(c); return l ? `${wardsOf(c).length} wards · debt ${l.debt}` : 'after the Silver league'; },
     // the building on the left terrace (#367) is there from the start; the gate opens after the Silver league
     open: (c, save, preview) => (ludusOf(c) ? openLudus(c, save, preview)
       : openRoomNote('Magpie’s Ludus', 'The gate is shut. Magpie takes partners, not visitors: beat the Silver league first.').then(() => c)),
   },
   {
-    id: 'home', name: 'Home', purpose: 'Sleep off your wounds for free',
+    id: 'home', name: t('building.home'), purpose: t('building.home.purpose'),
     note: (c) => { const { health, maxHealth, day } = sleepQuote(c); return health < maxHealth ? `day ${day} · wounded` : `day ${day} · rested`; },
     open: openHome,
   },
   {
-    id: 'trainer', name: 'Trainer', purpose: 'Place points, reset training',
+    id: 'trainer', name: t('building.trainer'), purpose: t('building.trainer.purpose'),
     note: (c) => ((c.attributePoints ?? 0) > 0 ? `${plural(c.attributePoints!, 'point')} to place` : 'nothing to place'),
     open: (c, save) => openTrainer(c, careerLoadout(c), save),
   },
   {
-    id: 'skills', name: 'Skills', purpose: 'Learn skills with skill points',
+    id: 'skills', name: t('building.skills'), purpose: t('building.skills.purpose'),
     note: (c) => ((c.skillPoints ?? 0) > 0 ? `${plural(c.skillPoints!, 'point')} to spend` : `${c.skills?.length ?? 0} learned`),
     open: openSkillTree,
   },
   {
-    id: 'tavern', name: 'Tavern', purpose: 'Rumours, side tasks, bets',
+    id: 'tavern', name: t('building.tavern'), purpose: t('building.tavern.purpose'),
     note: (c) => {
       const ready = QUESTS.filter((q) => questState(c, q.id) === 'completed').length;
       return ready ? `${plural(ready, 'task')} to collect` : `${c.gold} gold`;
@@ -150,12 +151,12 @@ export const BUILDINGS: readonly Building[] = [
     open: openTavern,
   },
   {
-    id: 'book', name: 'Book of Duels', purpose: 'Your witnessed bouts and challenges',
+    id: 'book', name: t('building.book'), purpose: t('building.book.purpose'),
     note: (c) => `${bookValue(bookEntries(c))} / ${BOOK_FULL}`, open: (c) => openDuelBook(c),
   },
   {
     // #313: the way down to the dungeons of the place the gladiator is in (the Flooded Mines in Kragmoor)
-    id: 'dungeons', name: 'Dungeons', purpose: 'Go down for loot and a Master’s trial',
+    id: 'dungeons', name: t('building.dungeons'), purpose: t('building.dungeons.purpose'),
     note: (c) => `${plural(dungeonsHere(c).length, 'way')} down here`,
     open: async (c) => {
       const pick = await openDungeonGate(dungeonsHere(c), findPlace(whereabouts(c))!.name);
@@ -165,7 +166,7 @@ export const BUILDINGS: readonly Building[] = [
   },
   {
     // #314: Sefa of the Dunes keeps the oasis beyond the Red Sands caravan town; her trial is fought from there
-    id: 'oasis', name: 'Sefa’s Oasis', purpose: 'A Master of the Order, on the Red Sands', note: oasisNote,
+    id: 'oasis', name: t('building.oasis'), purpose: t('building.oasis.purpose'), note: oasisNote,
     open: async (c) => {
       const at = oasis(c);
       if (at.kind !== 'trial' || at.status !== 'open') {
@@ -180,7 +181,7 @@ export const BUILDINGS: readonly Building[] = [
   },
   {
     // #315: the Kindler's burnt chapel below Aurelon: his trial, or his grave
-    id: 'chapel', name: 'The Burnt Chapel', purpose: 'A Master of the Order, below Aurelon', note: chapelNote,
+    id: 'chapel', name: t('building.chapel'), purpose: t('building.chapel.purpose'), note: chapelNote,
     open: async (c, save) => {
       const fate = settleKindler(c);
       if (fate !== c) await save(fate).catch(() => undefined);
@@ -197,7 +198,7 @@ export const BUILDINGS: readonly Building[] = [
   },
   {
     // #315: the Tournament of Schools in Aurelon: the ludus's best ward against Ludus Lach, a round a day
-    id: 'schools', name: 'Tournament of Schools', purpose: 'Your ludus against Ludus Lach', note: schoolsNote,
+    id: 'schools', name: t('building.schools'), purpose: t('building.schools.purpose'), note: schoolsNote,
     open: async (c, save) => {
       const at = schools(c);
       if (at.kind !== 'ready') {
@@ -217,10 +218,10 @@ export const BUILDINGS: readonly Building[] = [
   },
   {
     // #68: the kingdom's map; the cart takes the gladiator between the five places
-    id: 'map', name: 'Bartek’s Cart', purpose: 'Travel the kingdom', note: (c) => `In ${findPlace(whereabouts(c))!.name}`,
+    id: 'map', name: t('building.map'), purpose: t('building.map.purpose'), note: (c) => `In ${findPlace(whereabouts(c))!.name}`,
     open: (c, save) => openKingdomMap(c, save),
   },
-  { id: 'trophies', name: 'Hall of Fame', purpose: 'Your achievements and record', note: (c) => `${trophyCount(c)} earned`, open: (c) => openTrophies(c) },
+  { id: 'trophies', name: t('building.trophies'), purpose: t('building.trophies.purpose'), note: (c) => `${trophyCount(c)} earned`, open: (c) => openTrophies(c) },
 ];
 
 /**
@@ -255,10 +256,10 @@ export function openTown(character: SavedCharacter, save: Save, onChange?: (c: S
       <div class="forge__head">
         <h3 id="twTitle">Brackwater</h3>
         <div class="forge__name">${escapeHtml(character.name)} · level ${character.level}</div>
-        <div class="town__gold">Gold <b id="twGold"></b></div>
+        <div class="town__gold">${t('town.gold')} <b id="twGold"></b></div>
       </div>
       <div class="town__places" id="twPlaces"></div>
-      <div class="forge__actions town__leave"><button type="button" data-act="leave">Leave</button></div>
+      <div class="forge__actions town__leave"><button type="button" data-act="leave">${t('town.leave')}</button></div>
     </div>`;
   document.body.append(backdrop);
 

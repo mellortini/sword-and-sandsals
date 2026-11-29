@@ -2013,3 +2013,6 @@ Lokalizacja EN + PL — etap 1 (#78, zadanie zostaje otwarte):
 - Przełącznik „Language / Język” w ustawieniach (zmiana przeładowuje grę, więc teksty można czytać raz przy ładowaniu modułu).
 - Przetłumaczone: menu tytułowe i twórcy, cały ekran ustawień, pasek akcji walki (karty, opisy, grupy — grupy mają teraz `id`, kod nie porównuje już tytułów), HUD (ZDROWIE/ENERGIA), pasek miasta.
 - Następne etapy (kto chce, bierze #78): wartości ustawień (Normal, Paper shreds…), budynki miasta, sklepy, wynik walki, tablica lig, dialogi i sceny fabuły (`data/dialogues`, `data/story.ts` — tu najlepiej osobne pliki PL po id węzła), nazwy przedmiotów. Nowe teksty: dodawajcie klucz do `en.ts` i `pl.ts` od razu.
+
+### 2026-11-29 12:30 · Claude Code (goloburda05-hue) · #78 / 78-i18n-town
+Lokalizacja — etap 2 (#78, dalej otwarte): nazwy i opisy wszystkich budynków miasta (`building.<id>`, `building.<id>.purpose`), „Gold”/„Leave” panelu miasta, wartości ustawień (rozmiar tekstu, brutalność, ruch). Zostały notatki stanu budynków („40 gold”, „no wound”…), sklepy, wynik walki, tablica lig, dialogi i fabuła.

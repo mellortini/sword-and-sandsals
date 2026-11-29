@@ -1,10 +1,11 @@
+import { t } from '../i18n';
 import './textSize.css';
 
 /** Text sizes the title menu cycles through (#77); the DOM panels zoom and the fight HUD grows with it. */
 export const TEXT_SIZES = [
-  { name: 'Normal', scale: 1 },
-  { name: 'Large', scale: 1.15 },
-  { name: 'Largest', scale: 1.3 },
+  { name: t('size.normal'), scale: 1 },
+  { name: t('size.large'), scale: 1.15 },
+  { name: t('size.largest'), scale: 1.3 },
 ] as const;
 
 const KEY = 'folded-glory.text-size';

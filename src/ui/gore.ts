@@ -3,10 +3,12 @@
  * "ink" is red ink, "off" keeps every fighter in one piece and throws plain paper confetti.
  * Saved in the browser; the settings screen (#80) only has to call cycleGore().
  */
+import { t } from '../i18n';
+
 export const GORE_MODES = [
-  { id: 'shreds', name: 'Paper shreds' },
-  { id: 'ink', name: 'Red ink' },
-  { id: 'off', name: 'Off' },
+  { id: 'shreds', name: t('gore.shreds') },
+  { id: 'ink', name: t('gore.ink') },
+  { id: 'off', name: t('gore.off') },
 ] as const;
 
 export type GoreMode = (typeof GORE_MODES)[number]['id'];
