@@ -33,7 +33,7 @@ export const KINGDOM: readonly KingdomPlace[] = [
   },
   {
     id: 'red-sands', name: 'Red Sands', blurb: 'The caravan city at the desert’s edge.', at: [0.79, 0.74], act: 3,
-    locked: 'The desert road is for those Hask writes to. Finish your business in Kragmoor first.',
+    locked: 'The desert road is for those Hask writes to. Beat Kragmoor’s champion first.',
   },
   {
     id: 'aurelon', name: 'Aurelon', blurb: 'The capital and its Great Arena.', at: [0.74, 0.34], act: 4,

@@ -145,6 +145,7 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
     ...(setup.trialRules?.length && { trialRules: [...new Set(setup.trialRules)] }),
     ...(setup.intel && { intel: SCOUT_BONUS }),
     ...(setup.rain && { rain: true }),
+    ...(setup.wind && { wind: true }),
     ...(setup.boss && { boss: { phase: 1 as const, phase2At: setup.boss.phase2At ?? BOSS_PHASE2_AT } }),
     crowd: { ...crowd, favour: Math.min(100, crowd.favour + bonuses.rules.crowdStart + set.rules.crowdStart) },
     // in Kragmoor's rain (#67) the bout starts wet
@@ -563,6 +564,15 @@ function startNextTurn(
     for (const effect of tick.ticks) events.push({ type: 'status', fighter: active, ...effect });
     if (fighter.health === 0) return finishCombat(fighters, opposingSide(active), rngState, events);
     enterBossPhases(fighters, events);
+    // Red Sands' wind (#69): a gust may push the fighter back, away from the foe (a steadfast one stands)
+    if (fighter.wind) {
+      const gust = nextRandom(rngState);
+      rngState = gust.state;
+      if (gust.value < WIND_CHANCE && !fighter.setRules?.steadfast) {
+        const away = fighter.position < fighters[opposingSide(active)].position ? -1 : 1;
+        move(active, fighter, 'knockback', fighter.position + away * WIND_PUSH, events);
+      }
+    }
     // Padded Linen in full (#349), only while below half health (balance #358), and the gear's regeneration (#356)
     const wounded = fighter.health < fighter.stats.maxHealth / 2;
     const regeneration = (wounded ? fighter.setRules?.regeneration ?? 0 : 0) + (fighter.gear?.regeneration ?? 0);
@@ -579,6 +589,10 @@ function startNextTurn(
     active = opposingSide(active);
   }
 }
+
+/** Red Sands' wind (#69): the chance of a gust at the start of a turn, and how far it pushes */
+export const WIND_CHANCE = 0.35;
+export const WIND_PUSH = 1;
 
 /** a boss's second phase (#61) starts once its health falls to this share of the maximum */
 export const BOSS_PHASE2_AT = 0.5;
