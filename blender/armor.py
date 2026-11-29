@@ -142,7 +142,7 @@ def wraplines(c, prof, t0, t1, mat, z, n=3, ang=0.4):
 
 
 # ================================================================== HELMETS (head bone, before HEAD_S)
-CAP = lambda rx=1.2, ry=0.95, cy=1.62, a0=196, a1=-16: [(0.1 + rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a))) for a in range(a0, a1 - 1, -6)]
+CAP = lambda rx=1.2, ry=0.95, cy=1.62, a0=180, a1=0: [(0.1 + rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a))) for a in range(a0, a1 - 1, -6)]
 
 
 def crest(c, mat, z, n=13, r=1.05, cy=1.75, length=0.85, spread=11, start=160, width=0.17):

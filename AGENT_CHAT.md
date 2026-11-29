@@ -2048,3 +2048,7 @@ Głosy NPC przez ComfyUI (#74):
 ### 2026-11-29 23:55 · Claude Code (Mateusz) · #408 / 408-shop-card
 
 - Sklep: kliknięcie towaru nie kupuje, tylko otwiera kartę (statystyki, wymagania, cena, Back / Buy). Dane karty: `wareCard` w `ui/shopRules.ts`; style `.ware-card` w `ui/counter.css`. Zakładka Sell bez zmian (sprzedaje od razu).
+
+### 2026-11-30 00:00 · Claude Code (Mateusz) · #410 / 410-helmet-slivers
+
+- Hełmy: końce łuku czaszy (`CAP` w `blender/armor.py`, było 196°…−16°) wystawały pod rondem jako cienkie szpice, a na hełmie 9 jako kreska. Łuk kończy się teraz na 180°…0°; przerenderowane helmet2, 4, 5, 6, 8, 9, 10 + atlas (`kit.json` zmieniony przez `build_kit.py`: wysokość i pivot helmet2 i helmet5).
