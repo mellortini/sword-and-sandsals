@@ -1,4 +1,5 @@
 import { Container, Sprite } from 'pixi.js';
+import { finalEdge, finalLocked } from '../core/finale';
 import { oasisDue } from '../core/act3';
 import { boutPlace, whereabouts } from '../core/travel';
 import type { AiProfile } from '../core/ai';
@@ -260,6 +261,8 @@ export async function showArena(
           ...(scouted && { intel: true }),
           ...(rain && { rain: true }),
           ...(wind && { wind: true }),
+          // the final with the First Step's scroll (#316): half the Rhythm, the full Seventh Step
+          ...finalEdge(career ?? undefined, enemy.bout?.id),
         },
         {
           name: enemy.name, attributes: enemy.attributes, level: enemy.level, equipment: enemy.equipment ?? devLoadout(enemy.look, 'eweapon'),
@@ -427,7 +430,7 @@ export async function showArena(
       // after a won league bout "Next opponent" is the next fighter on the ladder (#45)
       const ladder = choice === 'next' && enemy.bout && career && outcome.state.winner === 'player' ? nextBout(career) : undefined;
       // ...if it is fought here: Kragmoor's ladder waits for Bartek's cart (#68)
-      if (ladder && boutPlace(ladder.bout.id) !== whereabouts(career!)) {
+      if (ladder && (boutPlace(ladder.bout.id) !== whereabouts(career!) || finalLocked(career!, ladder.bout.id))) {
         location.search = '?view=town';
         return;
       }

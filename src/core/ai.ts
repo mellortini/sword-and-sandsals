@@ -40,13 +40,15 @@ const PROFILE_WEIGHTS: Record<AiProfile, Record<CombatAction, number>> = {
   brute: {
     quick: 0.2, normal: 1.1, power: 2.8, charge: 0.3,
     step_forward: 1.4, jump: 0.05, step_back: 0.1, block: 1.3, rest: 1.1, taunt: 0.2, net: 0,
-    feint_step: 0, stone_guard: 0, sand_veil: 0, burning_edge: 0,
+    // only a boss who knows them (#316: Corvin) has techniques to choose: the patient ones first
+    feint_step: 0.6, stone_guard: 1.2, sand_veil: 0.4, burning_edge: 0.6,
   },
   // second phase, below half its health: enraged, it charges and flails, and hardly guards any more
   enraged: {
     quick: 2.2, normal: 1.3, power: 0.9, charge: 2.8,
     step_forward: 1.3, jump: 0.9, step_back: 0.05, block: 0.15, rest: 0.35, taunt: 0.5, net: 0,
-    feint_step: 0, stone_guard: 0, sand_veil: 0, burning_edge: 0,
+    // enraged, a boss who knows them burns and feints
+    feint_step: 1.2, stone_guard: 0.2, sand_veil: 0.8, burning_edge: 1.6,
   },
 };
 

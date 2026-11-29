@@ -60,6 +60,8 @@ export const DUNGEONS: readonly DungeonDef[] = [
   {
     id: 'first-step-tomb', name: 'The Tomb of the First Step', surroundings: 'dark', place: 'kamionka', rooms: [12, 14], levelEdge: 3,
     foes: ['Grey Hand\'s Man', 'Tomb Sentinel', 'Old Order Shade'], boss: 'The Keeper of the Last Scroll', noTechniques: true, picture: 'bg/dungeon_first_step_tomb.jpg',
+    // #316: the First Step's last scroll; it opens the Great Tournament's final
+    prize: { flag: 'firststep.scroll', name: 'the First Step’s last scroll' },
   },
   {
     id: 'the-pits', name: 'The Pits', surroundings: 'dark', place: 'brackwater', rooms: [8, 14], levelEdge: 3,

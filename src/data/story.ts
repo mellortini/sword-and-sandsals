@@ -252,9 +252,34 @@ export const THE_LEDGERS: StoryScene = {
   ],
 };
 
+/** the Tomb of the First Step cleared (#316): his last scroll, and its one sentence */
+export const THE_LAST_SCROLL: StoryScene = {
+  id: 'finale-last-scroll', after: 'firststep.scroll', title: 'The Last Scroll',
+  shots: [
+    { image: 'story/finale_d1.jpg', drift: [0.0, 0.02], lines: [
+      'In the stone chest under Kamionka: a wooden spoon, a worn sandal, and one scroll with one sentence on it.',
+      '“The seventh step is the one you take after the other six have failed.”',
+      'Nobody gives it. You work it out. You went back to Aurelon for the final.',
+    ] },
+  ],
+};
+
+/** the Great Tournament's final won (#316): Corvin falls; what it makes of the hero is the endings' (#317) */
+export const FINALE: readonly StoryScene[] = [
+  {
+    id: 'finale-seventh-step', after: 'tournament-final', title: 'The Seventh Step',
+    shots: [
+      { image: 'story/finale_d2.jpg', drift: [0.0, -0.02], lines: [
+        'Six techniques, and he had them all. The seventh step was the one he never learned: the one after the others fail.',
+        'Ser Corvin Lach went down in the sand of the Great Arena, and the gilded chair stood empty.',
+      ] },
+    ],
+  },
+];
+
 /** the scene a league win unlocks, if any */
 export function sceneAfter(boutId: string): StoryScene | undefined {
-  return [...ACT1, ...ACT2, ...ACT3, ...ACT4].find((s) => s.after === boutId);
+  return [...ACT1, ...ACT2, ...ACT3, ...ACT4, ...FINALE].find((s) => s.after === boutId);
 }
 
 /** seconds a subtitle stays when there is no recording: about the pace of a narrator, never rushed */
