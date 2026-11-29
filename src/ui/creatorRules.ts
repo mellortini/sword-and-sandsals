@@ -23,7 +23,7 @@ export const ATTRIBUTE_INFO: readonly { key: AttributeKey; label: string; hint: 
   { key: 'precision', label: 'Precision', hint: 'Hit chance and critical hits' },
   { key: 'guard', label: 'Guard', hint: 'Blocking and damage reduction' },
   { key: 'vitality', label: 'Vitality', hint: 'Maximum health' },
-  { key: 'stamina', label: 'Stamina', hint: 'Maximum energy and rest' },
+  { key: 'stamina', label: 'Stamina', hint: 'Energy and rest, hit and dodge' },
   { key: 'charm', label: 'Charm', hint: 'Prices, crowd favour, taunts' },
   { key: 'arcana', label: 'Arcana', hint: 'Spells and enchanted weapons' },
 ];

@@ -2032,3 +2032,15 @@ Głosy NPC przez ComfyUI (#74):
 - Bronie wyrównane: premie obrażeń miecz +1, topór 0, włócznia +2, młot 0, trójząb +1; mocny cios młotem omija 10% pancerza (było 35%). Każda rodzina 46–54%.
 - Drabinka (45 walk) skalibrowana od nowa; nowe `LADDER_VITALITY` w `data/ladderEdges.ts` dla trzech walk z progami. Po zmianie walki/broni: kalibracja jeszcze raz. Szczegóły: `docs/BALANS.md` → „Rodziny broni”.
 - Ceny i wymagania broni bez zmian.
+
+### 2026-11-29 21:29 · Claude Code (Mateusz) · #406 / 406-weapon-roles
+
+- Bronie mają role: ciężkie ciosy kosztują więcej energii (`weaponEnergySurcharge` w `core/weapons.ts`, `actionEnergy` / `minMeleeEnergy` w `core/combat.ts`; `MIN_MELEE_ENERGY` nie jest już eksportowane), obrażenia mają mnożnik rodziny (`damageScale`), topór i młot od tieru 3 wymagają dużo Might.
+- Stamina: +1 celności i +1 uniku za punkt (`core/stats.ts`).
+- UI: `weaponNote` (`ui/gearRules.ts`) pokazuje koszt energii i Might w sklepie i ekwipunku. Szczegóły: `docs/BALANS.md` → „Role broni i Stamina”.
+- ⚠️ Drabinka jest kalibrowana jeszcze raz w tym samym PR.
+
+### 2026-11-29 22:15 · Claude Code (Mateusz) · #406 / 406-weapon-roles
+
+- Drabinka skalibrowana od nowa (`data/ladderEdges.ts`); `calibrateLadder` przyjmuje też id jednej walki.
+- Otwarte: z młotem championi są łatwiejsi (72% wobec 58% z mieczem). Szczegóły w `docs/BALANS.md`.

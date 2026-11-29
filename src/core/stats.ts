@@ -44,8 +44,10 @@ export function deriveStats(
     armour,
     weight,
     attackPower: weaponDamage + attributes.might,
-    accuracyBonus: 3 * attributes.precision + 2 * DEFAULT_ATTRIBUTES.agility,
-    evasionBonus: 3 * attributes.guard + 2 * attributes.agility,
+    // a fitter fighter keeps its footing (#406): Stamina helps to land a blow and to slip one, so between equals it
+    // cancels out
+    accuracyBonus: 3 * attributes.precision + 2 * DEFAULT_ATTRIBUTES.agility + attributes.stamina,
+    evasionBonus: 3 * attributes.guard + 2 * attributes.agility + attributes.stamina,
     blockChance: Math.min(80, 25 + 4 * attributes.guard),
     criticalChance: Math.min(40, 5 + attributes.precision),
     jumpDistance: Math.min(6, 2 + 0.4 * attributes.agility),

@@ -39,17 +39,28 @@ interface FamilyBalance {
   damageBonus: number;
   speed: number;
   range: number;
+  /** the family's share of the tier's damage (#406): the heavier the weapon, the harder it hits */
+  damageScale: number;
   mightBonus: number;
+  /** a heavy family's own Might requirement per tier (#406), in place of the tier's plus `mightBonus` */
+  heavyMight?: readonly number[];
   armourPriceShare: number;
 }
 
+/**
+ * Might asked by the heavy families (#406). Tiers 1-2 stay low (the prologue hands out a hammer); from tier 3 an axe
+ * needs about the Might of a gladiator who spreads its points evenly at the tier's level, a hammer 2-3 more.
+ */
+const AXE_MIGHT = [2, 3, 10, 11, 14, 16, 20, 23, 27, 31];
+const HAMMER_MIGHT = [4, 5, 12, 13, 16, 18, 22, 25, 29, 33];
+
 const FAMILIES: Record<WeaponFamily, FamilyBalance> = {
-  sword: { name: 'Sword', damageType: 'cut', damageBonus: 1, speed: 1, range: 2, mightBonus: 0, armourPriceShare: 0.45 },
-  axe: { name: 'Axe', damageType: 'cut', damageBonus: 0, speed: 0.88, range: 2, mightBonus: 2, armourPriceShare: 0.5 },
-  spear: { name: 'Spear', damageType: 'pierce', damageBonus: 2, speed: 1.05, range: 3, mightBonus: 1, armourPriceShare: 0.55 },
-  hammer: { name: 'Hammer', damageType: 'crush', damageBonus: 0, speed: 0.72, range: 1.5, mightBonus: 4, armourPriceShare: 0.6 },
+  sword: { name: 'Sword', damageType: 'cut', damageBonus: 1, speed: 1, range: 2, damageScale: 1, mightBonus: 0, armourPriceShare: 0.45 },
+  axe: { name: 'Axe', damageType: 'cut', damageBonus: 0, speed: 0.88, range: 2, damageScale: 1.1, heavyMight: AXE_MIGHT, mightBonus: 2, armourPriceShare: 0.5 },
+  spear: { name: 'Spear', damageType: 'pierce', damageBonus: 1, speed: 1.05, range: 3, damageScale: 1.08, mightBonus: 1, armourPriceShare: 0.55 },
+  hammer: { name: 'Hammer', damageType: 'crush', damageBonus: 0, speed: 0.72, range: 1.5, damageScale: 1.34, heavyMight: HAMMER_MIGHT, mightBonus: 4, armourPriceShare: 0.6 },
   // #258: one hand, a spear's reach (as long as one); the other hand throws the net once a bout
-  trident: { name: 'Trident', damageType: 'pierce', damageBonus: 1, speed: 1, range: 3, mightBonus: 1, armourPriceShare: 0.55 },
+  trident: { name: 'Trident', damageType: 'pierce', damageBonus: 1, speed: 1, range: 3, damageScale: 1, mightBonus: 1, armourPriceShare: 0.55 },
 };
 
 const weaponCatalogue: Weapon[] = TIERS.flatMap((balance, index) => {
@@ -67,11 +78,11 @@ const weaponCatalogue: Weapon[] = TIERS.flatMap((balance, index) => {
       tier,
       name: `${balance.name} ${profile.name}`,
       damageType: profile.damageType,
-      damage: balance.damage + profile.damageBonus,
+      damage: Math.round(balance.damage * profile.damageScale) + profile.damageBonus,
       speed: profile.speed,
       range: profile.range,
       minLevel,
-      minMight: balance.minMight + profile.mightBonus,
+      minMight: profile.heavyMight?.[index] ?? balance.minMight + profile.mightBonus,
       // Price uses the actual sum of the five sold pieces and rounds to the same 5-gold increment.
       price: Math.round(setPrice * profile.armourPriceShare / 5) * 5,
     };

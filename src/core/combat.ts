@@ -16,7 +16,7 @@ import { isTechnique, SAND_VEIL_EVASION, SAND_VEIL_STEP, TECHNIQUE_RULES } from 
 import type { TechniqueId } from './techniques';
 import { SANDSTORM_PENALTY } from './trials';
 import { SCOUT_BONUS } from './intel';
-import { carriesNet, combatWeapon, leavesHandForShield, weaponMove, weaponReach } from './weapons';
+import { carriesNet, combatWeapon, leavesHandForShield, weaponEnergySurcharge, weaponMove, weaponReach } from './weapons';
 import { findShield } from '../data/shields';
 import { NO_SET_RULES } from '../data/sets';
 import type { GearRule } from '../data/affixes';
@@ -67,7 +67,17 @@ export function strikeOf(action: CombatAction): AttackKind | undefined {
   if (isAttack(action)) return action;
   return isTechnique(action) ? TECHNIQUE_RULES[action].strike : undefined;
 }
-export const MIN_MELEE_ENERGY = Math.min(ENERGY_COSTS.quick, ENERGY_COSTS.normal, ENERGY_COSTS.power);
+const MIN_MELEE_ENERGY = Math.min(ENERGY_COSTS.quick, ENERGY_COSTS.normal, ENERGY_COSTS.power);
+
+/** an action's price in energy before skills and gear rules: a heavy weapon's blows cost more (#406) */
+export function actionEnergy(action: CombatAction, weapon?: Fighter['weapon']): number {
+  return ENERGY_COSTS[action] + (isAttack(action) ? weaponEnergySurcharge(action, weapon) : 0);
+}
+
+/** the least energy the fighter needs for any blow with its weapon */
+export function minMeleeEnergy(fighter: Readonly<Fighter>): number {
+  return MIN_MELEE_ENERGY + weaponEnergySurcharge('quick', fighter.weapon);
+}
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const roundPosition = (value: number) => Math.round(value * 10) / 10;
@@ -220,7 +230,7 @@ export function getActionOptions(state: CombatState): ActionOption[] {
     const movement = action === 'step_forward' || action === 'step_back' || action === 'jump' || action === 'charge';
     // Featherstep (#356): a jump costs nothing
     const featherstep = action === 'jump' && hasRule(fighter, 'featherstep');
-    const energyCost = counter || featherstep ? 0 : Math.max(0, ENERGY_COSTS[action] - (movement ? fighter.skillRules.moveDiscount : 0));
+    const energyCost = counter || featherstep ? 0 : Math.max(0, actionEnergy(action, fighter.weapon) - (movement ? fighter.skillRules.moveDiscount : 0));
     if (energyCost > fighter.energy || !isInRange(action, active, fighter.position, distance, meleeRange, movementMultiplier)) continue;
     if (action === 'net' && !fighter.net) continue;
     // Old Hask's trial (#296): not one step back, nor the Sand Veil's half step

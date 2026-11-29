@@ -33,6 +33,18 @@ export function heroAttributes(level: number): Pick<Attributes, CombatAttribute>
   return Object.fromEntries(COMBAT.map((k, i) => [k, 5 + Math.floor(points / 6) + (i < points % 6 ? 1 : 0)])) as Pick<Attributes, CombatAttribute>;
 }
 
+/** the even build with enough Might for the weapon (#406), the missing points taken from the other five in turn */
+export function wielderAttributes(level: number, family: WeaponFamily, tier: number): Pick<Attributes, CombatAttribute> {
+  const out = heroAttributes(level);
+  const need = weapon(family, Math.max(1, tier))!.minMight;
+  const others = COMBAT.filter((k) => k !== 'might');
+  for (let i = 0; out.might < need; i++) {
+    out[others[i % others.length]]--;
+    out.might++;
+  }
+  return out;
+}
+
 /** five armour pieces of a tier and a weapon of it; tier 0 = no armour and the tier-1 blade */
 function kit(tier: number, family: WeaponFamily = 'sword') {
   const armour = tier ? { helmet: tier, armor: tier, shoulders: tier, greaves: tier, boots: tier } : {};
@@ -78,8 +90,8 @@ export function ladderTarget(league: string, step: number, champion: boolean): {
 }
 
 /** bisects every bout's edge until the hero wins its target share; the result goes into `data/ladderEdges.ts` */
-export function calibrateLadder(bouts = 1000, league?: string) {
-  return rungs().filter((r) => !league || r.league === league).map(({ league, step, isChampion, id, level, profile, setup }) => {
+export function calibrateLadder(bouts = 1000, league?: string, only?: string) {
+  return rungs().filter((r) => (!league || r.league === league) && (!only || r.id === only)).map(({ league, step, isChampion, id, level, profile, setup }) => {
     const target = ladderTarget(league, step, isChampion);
     const tier = weaponTier(setup) - (target.below ? 1 : 0);
     const hero = { level, attributes: heroAttributes(level), equipment: kit(tier) };
@@ -130,7 +142,7 @@ function mirrored(a: FighterSetup, b: FighterSetup, pairs: number): number {
 
 export function simulateWeapons(pairs = 250) {
   return LEVELS.map(({ level, tier }) => {
-    const of = (family: WeaponFamily) => ({ level, attributes: heroAttributes(level), equipment: kit(tier, family) });
+    const of = (family: WeaponFamily) => ({ level, attributes: wielderAttributes(level, family, tier), equipment: kit(tier, family) });
     const table = WEAPON_FAMILIES.map((a) => {
       const against = Object.fromEntries(WEAPON_FAMILIES.filter((b) => b !== a).map((b) => [b, mirrored(of(a), of(b), pairs)]));
       const values = Object.values(against);
@@ -187,7 +199,7 @@ export function simulateHeroWeapon(family: WeaponFamily, bouts = 400) {
   return rungs().map(({ league, step, isChampion, id, level, profile, setup }) => {
     const target = ladderTarget(league, step, isChampion);
     const tier = weaponTier(setup) - (target.below ? 1 : 0);
-    const hero = { level, attributes: heroAttributes(level), equipment: kit(tier, family) };
+    const hero = { level, attributes: wielderAttributes(level, family, tier), equipment: kit(tier, family) };
     return { league, id, isChampion, target: target.win, win: heroWins(hero, setup, profile, bouts) };
   });
 }

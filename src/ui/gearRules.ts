@@ -1,3 +1,4 @@
+import { actionEnergy } from '../core/combat';
 import { readWeaponEnchantment } from '../core/enchant';
 import { forgePresentation, readForgedItem } from '../core/forge';
 import { equipmentLoadout, equipmentTotals, equipItem, unequipItem } from '../core/inventory';
@@ -81,6 +82,14 @@ export function applyInventory(character: SavedCharacter, inventory: Inventory):
 /** What combat reads for the saved gladiator: tiers, forge levels, weapon (with its upgrade and enchantment). */
 export function careerLoadout(character: SavedCharacter): EquipmentLoadout {
   return equipmentLoadout(savedInventory(character).equipped);
+}
+
+/** what a weapon asks of its bearer (#406): the energy of its blows and its Might requirement */
+export function weaponNote(id: string): string | undefined {
+  const weapon = WEAPONS.find((w) => w.id === weaponBase(id));
+  if (!weapon) return undefined;
+  const [quick, normal, power] = (['quick', 'normal', 'power'] as const).map((kind) => actionEnergy(kind, weapon));
+  return `Energy: quick ${quick}, normal ${normal}, power ${power}${weapon.minMight ? ` · Might ${weapon.minMight}` : ''}`;
 }
 
 /** One line about an item: name with +N and the number that matters (armour or damage), or undefined for non-gear. */

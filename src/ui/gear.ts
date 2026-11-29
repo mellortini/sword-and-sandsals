@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import type { SavedCharacter } from '../core/save';
 import type { EquipmentSlot } from '../core/types';
-import { GEAR_SLOTS, SLOT_NAMES, careerLoadout, gearItem, gearTotals, savedInventory, takeOff, wear, wearProblem } from './gearRules';
+import { GEAR_SLOTS, SLOT_NAMES, careerLoadout, gearItem, gearTotals, savedInventory, takeOff, weaponNote, wear, wearProblem } from './gearRules';
 import { wornSet } from '../core/sets';
 import './forge.css';
 import './gear.css';
@@ -90,6 +90,7 @@ export function openGear(character: SavedCharacter, save: (character: SavedChara
       return `<div class="gear-item"${rarityStyle(id)}>
         <span class="gear-item__name">${escapeHtml(item!.name)}</span>
         <span class="gear-item__stat">${where} · ${statHtml(id, item!.stat)}${problem ? ` · <b>${problem}</b>` : ''}</span>
+        ${weaponNote(id) ? `<span class="gear-item__stat">${weaponNote(id)}</span>` : ''}
         ${changes}
         <button type="button" data-act="wear" data-index="${index}" aria-disabled="${problem !== undefined}">Wear</button>
       </div>`;

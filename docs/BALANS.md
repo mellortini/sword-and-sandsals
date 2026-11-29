@@ -454,3 +454,41 @@ Vitality (`LADDER_VITALITY`: 11 / 14 / 7), która zmienia wynik płynnie. Po zmi
 
 Ceny i wymagania Might broni bez zmian (młot nadal najdroższy, miecz najtańszy). Tabele sprzętu, atrybutów i Prób
 wyżej liczono przed tą zmianą.
+
+## Role broni i Stamina (#406)
+
+Zastępuje wartości z „Rodziny broni”: rodziny mają różnić się w grze, a nie tylko rysunkiem.
+
+| | miecz | trójząb | włócznia | topór | młot |
+|---|---|---|---|---|---|
+| energia: szybki / zwykły / mocny / szarża | 3/5/11/10 | 3/5/11/10 | 3/6/12/11 | 4/7/14/12 | 5/8/15/13 |
+| obrażenia: mnożnik tieru + premia | ×1 + 1 | ×1 + 1 | ×1,08 + 1 | ×1,1 + 0 | ×1,34 + 0 |
+| obrażenia, tier 9 | 34 | 34 | 37 | 36 | 44 |
+| Might, tier 9 | 14 | 15 | 15 | 27 | 29 |
+
+Might topora i młota w tierach 3–10 to mniej więcej punkty bohatera rozdającego równo na poziomie tieru (topór) i o 2–3
+więcej (młot, od tieru 6 o 2). Tiery 1–2 bez zmian: prolog daje młot na starcie.
+
+**Rodziny** (500 par, tiery 3 / 6 / 9, średnia przeciw pozostałym; bohater z Might wymaganym przez broń, brakujące punkty
+zabrane po kolei z pozostałych pięciu — `wielderAttributes`): miecz 49 / 50 / 45%, trójząb 47 / 50 / 48%,
+włócznia 50 / 48 / 50%, topór 51 / 50 / 54%, młot 52 / 53 / 53%. Miecz i topór z tarczą przeciw włóczni i młotowi: 47–60%.
+
+**Stamina:** każdy punkt daje też +1 celności i +1 uniku (przy równej Staminie się znoszą). +6 w jeden atrybut przeciw
++1 w każdy z sześciu (500 par, miecz), poziomy 5 / 12 / 25:
+
+| Guard | Precision | Agility | Stamina | Vitality | Might |
+|---|---|---|---|---|---|
+| 56 / 64 / 65% | 56 / 64 / 69% | 42 / 49 / 52% | 48 / 51 / 60% (było 31 / 30 / 20) | 44 / 39 / 30% | 44 / 37 / 25% |
+
+Samo zdrowie, większy zapas energii, mocniejszy odpoczynek i odnawianie energii co turę podnosiły Staminę najwyżej o kilka
+punktów: na poziomie 25 energii przed zmianą brakowało tylko w 1,4% tur. Might i Vitality zostają słabe (osobny temat).
+
+**Drabinka po ponownej kalibracji** (45 walk). Kontrola na innych losowaniach niż kalibracja (miecz 600 walk, reszta 300;
+zwykli / championi): miecz 77 / 58, topór 78 / 64, włócznia 77 / 60, trójząb 77 / 61, **młot 81 / 72**. Z mieczem każda
+walka mieści się w 6 pkt od celu (ponad 5: trzy zwykłe w Kragmoor +5–6, finał turnieju −6).
+`LADDER_VITALITY` (zastępuje wartości z „Rodziny broni”): foreman 11, półfinał 14, finał 15, kraftmoor-layer 5,
+redsands-lina 5.
+
+Otwarte: młot pokonuje championów drabinki o ok. 14 pkt częściej niż miecz, choć w walce rodzin ma 52–53%. Osłabienie
+młota wymaga ponownej kalibracji walk z przeciwnikami, którzy sami noszą młot. Tabele sprzętu i Prób liczono przed tą
+zmianą.

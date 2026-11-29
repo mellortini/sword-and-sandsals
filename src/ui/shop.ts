@@ -14,6 +14,7 @@ import { MANNEQUIN_CROP, MANNEQUIN_PARTS, itemPicture } from './shopPictures';
 import { SHOP_NAMES, buyAndWear, compareWorn, ownedOfFamily, saleOffers, sell, shopLeague, shopOffers, vendorLine } from './shopRules';
 import type { SaleOffer } from './shopRules';
 import { gearChange, lootView } from './lootRules';
+import { weaponNote } from './gearRules';
 import { buySpecial, todaysSpecial } from './shopRules';
 import type { ShopMoment, ShopOffer } from './shopRules';
 
@@ -128,6 +129,8 @@ export function openShop(
   };
 
   // ---------------------------------------------------------------- what the vendor says about a ware
+  const wearLine = (note?: string) => !note ? ''
+    : note.startsWith('needs') ? `\nIt ${note}.` : `\nYou can ${note.replace('wear from', 'wear it from')}.`;
   const describe = (id: string) => {
     const offer = shopOffers(draft, shop).find((o) => o.id === id);
     if (!offer) {
@@ -136,7 +139,7 @@ export function openShop(
     }
     const c = compareWorn(draft, id);
     const cmp = c ? (c.delta > 0 ? `+${c.delta}` : c.delta < 0 ? `−${-c.delta}` : '±0') + (c.worn ? ` against your ${c.worn}` : ', you wear nothing there') : '';
-    return `${offer.name}, tier ${offer.tier}.\n${offer.stat}${cmp ? ` (${cmp})` : ''}.${offer.wearNote ? `\nYou can ${offer.wearNote.replace('wear from', 'wear it from')}.` : ''}`
+    return `${offer.name}, tier ${offer.tier}.\n${offer.stat}${cmp ? ` (${cmp})` : ''}.${weaponNote(id) ? `\n${weaponNote(id)}.` : ''}${wearLine(offer.wearNote)}`
       + (offer.owned ? `\nYou have it already (${offer.equipped ? 'on you' : 'in your pack'}).`
         : `\n${offer.price} gold.${offer.affordable ? '' : ' More than your purse holds.'}`);
   };
@@ -175,6 +178,7 @@ export function openShop(
           <div class="special__text">
             <p class="special__name">${view.name}</p>
             <p class="special__stat">${view.stat}</p>
+            ${weaponNote(special.id) ? `<p class="special__stat">${weaponNote(special.id)}</p>` : ''}
             <ul class="special__affixes">${view.affixes.map((a) => `<li>${a}</li>`).join('')}</ul>
             ${view.rule ? `<p class="special__rule">${view.rule}</p>` : ''}
             ${cmp}
