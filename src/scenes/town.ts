@@ -1,4 +1,5 @@
 import { ColorMatrixFilter, Container, Graphics, Sprite, Text } from 'pixi.js';
+import { t } from '../i18n';
 import { whereabouts } from '../core/travel';
 import { findPlace } from '../data/kingdom';
 import type { Texture } from 'pixi.js';
@@ -195,13 +196,13 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
   bar.className = 'town-bar';
   bar.innerHTML = `<span class="town-bar__who"><b></b><small></small></span>
     <span class="town-bar__gold"><i aria-hidden="true"></i><b></b><span class="town-bar__sr">gold</span></span>
-    <button type="button" data-act="ludus" hidden>Ludus</button><button type="button" data-act="home">Home</button><button type="button" data-act="book">Book</button><button type="button" data-act="map">Map</button><button type="button" data-act="gear">Gear</button><button type="button" data-act="menu">Menu</button>`;
+    <button type="button" data-act="ludus" hidden>${t('town.ludus')}</button><button type="button" data-act="home">${t('town.home')}</button><button type="button" data-act="book">${t('town.book')}</button><button type="button" data-act="map">${t('town.map')}</button><button type="button" data-act="gear">${t('town.gear')}</button><button type="button" data-act="menu">${t('town.menu')}</button>`;
   addFonts();
   document.body.append(bar);
   const hud = () => {
     bar.querySelector('.town-bar__who b')!.textContent = gladiator ? gladiator.name : 'Preview';
     // where the gladiator is (#68): the cart may have taken them north
-    bar.querySelector('.town-bar__who small')!.textContent = gladiator ? `level ${gladiator.level} · ${findPlace(whereabouts(gladiator))!.name}` : '';
+    bar.querySelector('.town-bar__who small')!.textContent = gladiator ? `${t('town.level', { level: gladiator.level })} · ${findPlace(whereabouts(gladiator))!.name}` : '';
     const gold = bar.querySelector<HTMLElement>('.town-bar__gold')!;
     gold.hidden = !gladiator;
     gold.querySelector('b')!.textContent = gladiator ? String(gladiator.gold) : '';

@@ -4,6 +4,7 @@
  * (posterStage.ts), over the live arena (src/scenes/title.ts). Mouse, touch or keyboard (↑/↓, Enter). Also the Credits
  * sheet the menu opens.
  */
+import { t } from '../i18n';
 import { moveSelection } from './menuNav';
 import { posterSheet, posterStage, uiArt, usePaper } from './posterStage';
 import type { TitleEntry } from './titleRules';
@@ -12,7 +13,7 @@ import './titleMenu.css';
 export function showTitleMenu(entries: readonly TitleEntry[], choose: (entry: TitleEntry) => Promise<void> | void): void {
   const sword = (side: string) => `<img class="title-poster__sword title-poster__sword--${side}" src="${uiArt('weapons/sword8.png')}" alt="">`;
   const { stage } = posterStage('title-stage', `<div class="poster-post" aria-hidden="true"></div>${posterSheet('title-poster', `
-      <p class="title-poster__kicker">The arena presents</p>
+      <p class="title-poster__kicker">${t('title.kicker')}</p>
       <h1>Folded<br>Glory</h1>
       <p class="title-poster__tag">The road of the Seventh Step</p>
       <nav aria-label="Main menu">${entries.map((_, i) =>
@@ -56,10 +57,10 @@ export function showTitleMenu(entries: readonly TitleEntry[], choose: (entry: Ti
   select(0, true);
 }
 
-const CREDITS: readonly (readonly [string, string])[] = [
-  ['A game by', 'Mateusz · lkaelek · goloburda05-hue'],
-  ['Lettering', 'Cinzel by Natanael Gama and Alegreya by Juan Pablo del Peral, SIL Open Font License 1.1'],
-  ['Paper', 'Paper and cardboard scans from the free BlenderKit library'],
+const CREDITS = (): readonly (readonly [string, string])[] => [
+  [t('credits.by'), 'Mateusz · lkaelek · goloburda05-hue'],
+  [t('credits.lettering'), 'Cinzel by Natanael Gama and Alegreya by Juan Pablo del Peral, SIL Open Font License 1.1'],
+  [t('credits.paper'), 'Paper and cardboard scans from the free BlenderKit library'],
 ];
 
 /** The Credits sheet; resolves when it is closed (button, Escape or a click outside). */
@@ -68,9 +69,9 @@ export function openCredits(): Promise<void> {
   backdrop.className = 'credits';
   usePaper(backdrop);
   backdrop.innerHTML = `<div class="credits__sheet" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
-    <h2 id="creditsTitle">Credits</h2>
-    <dl>${CREDITS.map(([what, who]) => `<dt>${what}</dt><dd>${who}</dd>`).join('')}</dl>
-    <button type="button">Back</button></div>`;
+    <h2 id="creditsTitle">${t('credits.title')}</h2>
+    <dl>${CREDITS().map(([what, who]) => `<dt>${what}</dt><dd>${who}</dd>`).join('')}</dl>
+    <button type="button">${t('common.back')}</button></div>`;
   document.body.append(backdrop);
   const button = backdrop.querySelector('button')!;
   button.focus();

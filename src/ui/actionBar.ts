@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 
+import { t } from '../i18n';
 import { textScale } from './textSize';
 import { Tooltip } from './tooltip';
 import type { TargetedAttack } from '../core/hitZones';
@@ -14,29 +15,28 @@ import type { UiSheet } from './uiSheet';
 import './actionBar.css';
 
 /** The cards in order, grouped as they sit on the bar. Aim (#195) and slot items (#191) have groups of their own. */
-export const ACTION_GROUPS: readonly { title: string; actions: readonly CombatAction[] }[] = [
-  { title: 'Move', actions: ['step_back', 'step_forward', 'jump', 'charge'] },
-  { title: 'Attack', actions: ['quick', 'normal', 'power'] },
-  { title: 'Other', actions: ['block', 'rest', 'taunt'] },
+export const ACTION_GROUPS: readonly { id: 'move' | 'attack' | 'other'; title: string; actions: readonly CombatAction[] }[] = [
+  { id: 'move', title: t('bar.move'), actions: ['step_back', 'step_forward', 'jump', 'charge'] },
+  { id: 'attack', title: t('bar.attack'), actions: ['quick', 'normal', 'power'] },
+  { id: 'other', title: t('bar.other'), actions: ['block', 'rest', 'taunt'] },
 ];
 
 const ACTION_INFO = {
-  step_forward: { label: 'Forward', description: 'Move one step toward the opponent.' },
-  step_back: { label: 'Back', description: 'Move one step away from the opponent.' },
-  jump: { label: 'Jump', description: 'Cover more ground than a step.' },
-  charge: { label: 'Charge', description: 'Rush the opponent and strike.' },
-  quick: { label: 'Quick', description: 'A light attack with a higher chance to hit.' },
-  normal: { label: 'Normal', description: 'An attack with balanced damage and accuracy.' },
-  power: { label: 'Power', description: 'A heavy attack with a lower chance to hit.' },
-  block: { label: 'Block', description: 'Take a defensive stance against the next attack. A shield blocks far more often than the blade alone.' },
-  rest: { label: 'Rest', description: 'Recover energy for later turns.' },
-  taunt: { label: 'Taunt', description: 'Distract the opponent before their next action.' },
-  net: { label: 'Net', description: 'Throw the net: a caught opponent loses the next turn. One net per fight; Agility helps it land.' },
-  // the Masters' techniques (#295), paid with energy and Rhythm
-  feint_step: { label: 'Feint Step', description: 'Old Hask\'s technique. Step in with a feint and strike: the blow cannot be blocked, so it earns no counter.' },
-  stone_guard: { label: 'Stone Guard', description: 'Brann\'s technique. Raise a guard of stone: a blow you block always earns a free counter-attack.' },
-  sand_veil: { label: 'Sand Veil', description: 'Sefa\'s technique. Slip back behind a veil of sand: blows against you are 25% less likely to land until your next turn, and a blow that misses blinds the attacker for a turn.' },
-  burning_edge: { label: 'Burning Edge', description: 'The Kindler\'s technique. A blow that sets the opponent on fire.' },
+  step_forward: { label: t('action.step_forward'), description: t('action.step_forward.text') },
+  step_back: { label: t('action.step_back'), description: t('action.step_back.text') },
+  jump: { label: t('action.jump'), description: t('action.jump.text') },
+  charge: { label: t('action.charge'), description: t('action.charge.text') },
+  quick: { label: t('action.quick'), description: t('action.quick.text') },
+  normal: { label: t('action.normal'), description: t('action.normal.text') },
+  power: { label: t('action.power'), description: t('action.power.text') },
+  block: { label: t('action.block'), description: t('action.block.text') },
+  rest: { label: t('action.rest'), description: t('action.rest.text') },
+  taunt: { label: t('action.taunt'), description: t('action.taunt.text') },
+  net: { label: t('action.net'), description: t('action.net.text') },
+  feint_step: { label: t('action.feint_step'), description: t('action.feint_step.text') },
+  stone_guard: { label: t('action.stone_guard'), description: t('action.stone_guard.text') },
+  sand_veil: { label: t('action.sand_veil'), description: t('action.sand_veil.text') },
+  burning_edge: { label: t('action.burning_edge'), description: t('action.burning_edge.text') },
 } satisfies Record<CombatAction, { label: string; description: string }>;
 
 /** What each combat-slot item does, for its card's tooltip (numbers from core/spells.ts). */
@@ -137,7 +137,7 @@ export class ActionBar {
       const row = document.createElement('div');
       row.className = 'action-bar__row';
       for (const action of group.actions) row.append(this.makeCard(action, index++));
-      if (group.title === 'Attack') {
+      if (group.id === 'attack') {
         const net = this.makeCard('net', index, NET_KEY);
         net.hidden = true;
         row.append(net);
@@ -295,7 +295,7 @@ export class ActionBar {
     box.className = 'action-bar__group action-bar__group--aim';
     const title = document.createElement('div');
     title.className = 'action-bar__title';
-    title.textContent = 'Aim';
+    title.textContent = t('bar.aim');
     const row = document.createElement('div');
     row.className = 'action-bar__row action-bar__aims';
     row.setAttribute('role', 'radiogroup');

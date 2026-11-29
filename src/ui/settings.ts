@@ -3,6 +3,7 @@
  * change is saved at once (each setting lives in its own module, src/ui/settingsRules.ts lists them). ↑/↓ move between
  * rows, ←/→ change the row, Escape or Done closes.
  */
+import { t } from '../i18n';
 import { SETTINGS, SLIDER_STEP } from './settingsRules';
 import type { SettingRow } from './settingsRules';
 import './forge.css';
@@ -13,9 +14,9 @@ export function openSettings(): Promise<void> {
   backdrop.className = 'forge settings';
   backdrop.innerHTML = `
     <div class="forge__panel settings__panel" role="dialog" aria-modal="true" aria-labelledby="stTitle">
-      <div class="forge__head"><h3 id="stTitle">Settings</h3><div class="forge__name">saved in this browser</div></div>
+      <div class="forge__head"><h3 id="stTitle">${t('settings.title')}</h3><div class="forge__name">${t('settings.saved')}</div></div>
       <div class="settings__rows">${SETTINGS.map(rowHtml).join('')}</div>
-      <div class="forge__actions"><button type="button" data-act="done" class="keep">Done</button></div>
+      <div class="forge__actions"><button type="button" data-act="done" class="keep">${t('common.done')}</button></div>
     </div>`;
   document.body.append(backdrop);
 

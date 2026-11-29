@@ -1,4 +1,5 @@
 import type { SavedCharacter } from '../core/save';
+import { t } from '../i18n';
 import { isFirstBout } from './rookieRules';
 
 export interface TitleEntry {
@@ -16,12 +17,12 @@ export interface TitleEntry {
  */
 export function titleEntries(saved: SavedCharacter | null): TitleEntry[] {
   const career: TitleEntry[] = saved
-    ? [{ id: 'continue', label: 'Continue', note: `${saved.name} · level ${saved.level}`, view: isFirstBout(saved) || saved.nemesis ? 'prefight' : 'town' }]
+    ? [{ id: 'continue', label: t('title.continue'), note: t('title.continueNote', { name: saved.name, level: saved.level }), view: isFirstBout(saved) || saved.nemesis ? 'prefight' : 'town' }]
     : [];
   return [
     ...career,
-    { id: 'new', label: 'New game', note: 'a new road from Kamionka', view: 'creator' },
-    { id: 'settings', label: 'Settings', note: 'sound, text, motion' },
-    { id: 'credits', label: 'Credits', note: 'who made the game' },
+    { id: 'new', label: t('title.new'), note: t('title.newNote'), view: 'creator' },
+    { id: 'settings', label: t('title.settings'), note: t('title.settingsNote') },
+    { id: 'credits', label: t('title.credits'), note: t('title.creditsNote') },
   ];
 }
