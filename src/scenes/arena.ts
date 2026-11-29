@@ -14,7 +14,7 @@ import { saveGame } from '../core/save';
 import type { CombatSlotAction } from '../core/spells';
 import { recoverFromDefeat, settleTempleCombat, templeCombatSlots } from '../core/temple';
 import type { SavedCharacter } from '../core/save';
-import type { Attributes, CombatAction, EquipmentLoadout, FighterSide } from '../core/types';
+import type { Attributes, CombatAction, EquipmentLoadout, FighterSetup, FighterSide } from '../core/types';
 import type { Look } from '../rig/PaperRig';
 import { summarizeFight } from '../ui/fightSummary';
 import { FxLayer } from '../ui/fx';
@@ -89,6 +89,9 @@ export interface ArenaFighter {
   readonly equipment?: EquipmentLoadout;
   /** the Masters' techniques this fighter uses in the bout (#295), e.g. Ser Corvin Lach's */
   readonly techniques?: readonly TechniqueId[];
+  /** a ladder bout's own rules (#315): the Mirage's sandstorm, Corvin's two phases */
+  readonly trialRules?: FighterSetup['trialRules'];
+  readonly boss?: FighterSetup['boss'];
 }
 
 export interface ArenaOptions {
@@ -261,6 +264,8 @@ export async function showArena(
         {
           name: enemy.name, attributes: enemy.attributes, level: enemy.level, equipment: enemy.equipment ?? devLoadout(enemy.look, 'eweapon'),
           techniques: enemy.techniques ?? (career ? [] : parseTechniques(params.get('etechniques'))),
+          ...(enemy.trialRules && { trialRules: enemy.trialRules }),
+          ...(enemy.boss && { boss: enemy.boss }),
           ...(rain && { rain: true }),
           ...(wind && { wind: true }),
         });

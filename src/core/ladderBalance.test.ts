@@ -10,7 +10,7 @@ it('measures the ladder, weapon families, attributes and Masters’ trials (#360
   const ladder = simulateLadder(bouts);
   const report = { ladder, weapons: simulateWeapons(pairs), attributes: simulateAttributes(pairs), trials: simulateTrials(bouts) };
   if (env.LADDER_BOUTS) console.log(JSON.stringify(report));
-  expect(ladder).toHaveLength(42);
+  expect(ladder).toHaveLength(45);
 }, 600_000);
 
 // retuning the ladder (about 25 minutes): LADDER_CALIBRATE=1, then copy the edges into `data/ladderEdges.ts`

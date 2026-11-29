@@ -2,6 +2,7 @@ import type { League } from '../core/leagues';
 import type { SavedCharacter } from '../core/save';
 import { PULPPORT_BRONZE, PULPPORT_LEAGUES } from '../data/leagues';
 import { KRAGMOOR_LADDER, RED_SANDS_LADDER } from '../data/regions';
+import { AURELON_TOURNAMENT } from '../data/tournament';
 import { DEFAULT_LOOK } from '../rig/PaperRig';
 import type { Look } from '../rig/PaperRig';
 
@@ -9,7 +10,7 @@ type Bout = (typeof PULPPORT_BRONZE)[number];
 
 export interface LeagueInfo {
   /** a Brackwater league, or the northern region's ladder (#67) */
-  readonly id: League | 'kragmoor' | 'redsands';
+  readonly id: League | 'kragmoor' | 'redsands' | 'aurelon';
   readonly name: string;
   /** fighters in the order they are met; the last one is the champion. Empty while the league's fighters are unwritten (#58). */
   readonly bouts: readonly Bout[];
@@ -26,6 +27,8 @@ export const LEAGUES: readonly LeagueInfo[] = [
   { id: 'kragmoor', name: 'Kragmoor', bouts: KRAGMOOR_LADDER },
   // region 3 (#69): opens after Kragmoor's champion
   { id: 'redsands', name: 'Red Sands', bouts: RED_SANDS_LADDER },
+  // act 4 (#315): the Great Tournament in Aurelon, after Red Sands' champion
+  { id: 'aurelon', name: 'Great Tournament', bouts: AURELON_TOURNAMENT },
 ];
 
 export type BoutState = 'won' | 'next' | 'waiting';

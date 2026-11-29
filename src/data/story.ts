@@ -213,9 +213,48 @@ export const THE_MASK: StoryScene = {
   ],
 };
 
+/**
+ * Act 4 in Aurelon (#315): scenes after the Great Tournament's quarterfinal (Lord Hale's offer) and semifinal (the
+ * jury bought); the ledgers after the Crypts Under the Arena (`THE_LEDGERS`, played by the dungeon). Pictures by
+ * blender/story_act4.py (assets/story/act4_<shot>.jpg). The final and what follows it are the finale's (#316, #317).
+ */
+export const ACT4: readonly StoryScene[] = [
+  {
+    id: 'act4-great-arena', after: 'tournament-quarter', title: 'The Great Arena', dialogue: 'lord-hale',
+    shots: [
+      { image: 'story/act4_c1.jpg', drift: [0.0, -0.02], lines: [
+        'Aurelon’s Great Arena holds the whole of Brackwater twice over, and every seat had an opinion about you.',
+      ] },
+      { image: 'story/act4_c2.jpg', drift: [0.02, 0.0], lines: [
+        'That evening a servant in purple brought you to a quiet room, a heavy purse, and Lord Hale.',
+      ] },
+    ],
+  },
+  {
+    id: 'act4-the-jury', after: 'tournament-semi', title: 'The Jury',
+    shots: [
+      { image: 'story/act4_c3.jpg', drift: [-0.02, 0.0], lines: [
+        'The final’s winner is named a Master by the living Masters. Four empty chairs and a fifth, gilded, for the jury’s new friend.',
+        'Corvin had bought every chair. Old Hask laughed until he coughed. “Then win so hard they can’t pretend.”',
+      ] },
+    ],
+  },
+];
+
+/** the Crypts Under the Arena cleared (#315): Corvin's ledgers read */
+export const THE_LEDGERS: StoryScene = {
+  id: 'act4-the-ledgers', after: 'corvin.ledgers', title: 'The Ledgers',
+  shots: [
+    { image: 'story/act4_c4.jpg', drift: [0.0, 0.02], lines: [
+      'Under the bones of the first champions: Corvin’s ledgers. Every master’s name, every price, every night.',
+      'Enough to put a lord’s friend in front of a court. If you live to bring them there.',
+    ] },
+  ],
+};
+
 /** the scene a league win unlocks, if any */
 export function sceneAfter(boutId: string): StoryScene | undefined {
-  return [...ACT1, ...ACT2, ...ACT3].find((s) => s.after === boutId);
+  return [...ACT1, ...ACT2, ...ACT3, ...ACT4].find((s) => s.after === boutId);
 }
 
 /** seconds a subtitle stays when there is no recording: about the pace of a narrator, never rushed */

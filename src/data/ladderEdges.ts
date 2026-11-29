@@ -52,4 +52,8 @@ export const LADDER_EDGE: Readonly<Record<string, number>> = {
   'redsands-tarek': 0.996,
   'redsands-lina': 1.107,
   'redsands-mirage': 1.154,
+  // the great tournament (#315)
+  'tournament-quarter': 0.931,
+  'tournament-semi': 1.004,
+  'tournament-final': 1.169,
 };

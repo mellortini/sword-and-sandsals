@@ -54,6 +54,8 @@ export const DUNGEONS: readonly DungeonDef[] = [
   {
     id: 'arena-crypts', name: 'The Crypts Under the Arena', surroundings: 'dark', place: 'aurelon', rooms: [11, 13], levelEdge: 2,
     foes: ['Crypt Warden', 'Forgotten Gladiator', 'Bone Collector'], boss: 'The First Champion', picture: 'bg/dungeon_arena_crypts.jpg',
+    // #315: below the bones, Corvin's ledgers: proof of his crimes
+    prize: { flag: 'corvin.ledgers', name: 'Corvin’s ledgers' },
   },
   {
     id: 'first-step-tomb', name: 'The Tomb of the First Step', surroundings: 'dark', place: 'kamionka', rooms: [12, 14], levelEdge: 3,

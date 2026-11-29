@@ -1,7 +1,8 @@
 import { Assets, Container, Graphics, Sprite } from 'pixi.js';
+import { ledgersDue, readLedgers } from '../core/act4';
 import { maskDue, unmask } from '../core/act3';
 import { brannFallDue, brannFalls } from '../core/act2';
-import { BRANN_FALLS, THE_MASK } from '../data/story';
+import { BRANN_FALLS, THE_LEDGERS, THE_MASK } from '../data/story';
 import { playStory } from '../ui/storyPlayer';
 import { showNotice } from '../ui/achievementToast';
 import type { Texture } from 'pixi.js';
@@ -255,6 +256,12 @@ export async function showDungeon(context: SceneContext): Promise<SceneUpdate | 
     if (maskDue(career)) {
       await playStory(THE_MASK);
       career = unmask(career);
+      await saveGame(career).catch(() => undefined);
+    }
+    // the Crypts Under the Arena cleared (#315): Corvin's ledgers
+    if (ledgersDue(career)) {
+      await playStory(THE_LEDGERS);
+      career = readLedgers(career);
       await saveGame(career).catch(() => undefined);
     }
     location.search = '?view=town';

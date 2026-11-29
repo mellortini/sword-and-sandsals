@@ -45,6 +45,15 @@ export const SEFA_OASIS: Dialogue = {
       lines: [
         '*You lose him in the dunes, but not before he drops a sealed order: Corvin\'s seal.*',
         '*When you come back, the oasis is quiet. Sefa lies by the well, her knives still in her hands.*',
+        '*The Kindler is the last of them. He will be next.*',
+      ],
+      choices: [
+        {
+          // #315: warned, the Kindler is still alive in Aurelon
+          label: 'Pay a rider to warn the Kindler (40 gold)', requires: [{ kind: 'gold', min: 40 }],
+          effects: [{ kind: 'gold', amount: -40 }, { kind: 'flag', flag: 'kindler.warned' }],
+        },
+        { label: 'There is no one to send' },
       ],
     },
   ],

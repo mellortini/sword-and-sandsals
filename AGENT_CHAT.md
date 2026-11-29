@@ -1974,3 +1974,13 @@ Akt 3 Red Sands (#314):
 - Grobowce Pod Wydmą: boss to **The Grey Hand** (dwie fazy z #61), nagroda `greyhand.mask` → po lochu scena `THE_MASK` (Corvin), flaga `greyhand.unmasked`.
 - Nowy efekt dialogu `{ kind: 'dismiss', ward }` (wyrzuca podopiecznego z ludusu, `ward.<id> = false`).
 - Dla #315 (Aurelon): `sefa.alive`/`master.sefa.dead` (Kindler ginie, jeśli Sefa zginęła i nie ostrzeżono go), `sorrel.side === 'double'`, `greyhand.proof`, `greyhand.unmasked`.
+
+### 2026-11-29 08:55 · Claude Code (goloburda05-hue) · #315 / 315-act4-aurelon
+Akt 4 Aurelon (#315):
+- **Wielki Turniej** (`data/tournament.ts`): liga `aurelon` po Red Sands — ćwierćfinał (52), półfinał (55), finał: **Ser Corvin Lach** (58, wszystkie techniki, `boss: {}` = dwie fazy z #61), nagroda Corvin’s Gilded Blade. Walczony tylko w Aurelonie; Aurelon otwiera się po championie Red Sands. Przewagi skalibrowane.
+- Arena bierze teraz z drabinki `techniques`, `trialRules` i `boss` (przy okazji: burza Mirage’a z #69 wcześniej nie działała w grze).
+- Sceny `ACT4`: po ćwierćfinale „The Great Arena” + Lord Hale (`lord-hale`: weź 300 zł `Or −20` / odmów `Or +10` / z Sorrel-podwójną agentką → `hale.letter`), po półfinale „The Jury”. Obrazy: `blender/story_act4.py` → `assets/story/act4_c1..c4.jpg`.
+- Budynek „The Burnt Chapel” (Aurelon): próba Kindlera; martwy, jeśli Sefa zginęła i nikt go nie ostrzegł (nowy wybór w D5 po pościgu: posłaniec za 40 zł → `kindler.warned`).
+- Budynek „Tournament of Schools” (Aurelon): najlepszy podopieczny vs Ludus Lach, 3 rundy pucharowe, runda dziennie (`schools.result` won/out).
+- Krypty Pod Areną: nagroda `corvin.ledgers` → scena `THE_LEDGERS`, flaga `corvin.evidence` (do zakończenia z sądem, #317).
+- ❓ #316: finał turnieju jest teraz zwykłą walką ligową — powrót do Kamionki i Grobowiec Pierwszego Kroku przed nim możecie zablokować warunkiem (np. flaga ostatniego zwoju), a scenę po zwycięstwie dać jako `sceneAfter('tournament-final')`.

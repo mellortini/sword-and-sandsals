@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SavedCharacter } from '../core/save';
 import { PULPPORT_BRONZE, PULPPORT_LEAGUES } from '../data/leagues';
 import { KRAGMOOR_LADDER, RED_SANDS_LADDER } from '../data/regions';
+import { AURELON_TOURNAMENT } from '../data/tournament';
 import { boutLook, findBout, ladderNote, leagueStandings, nextBout, recordLeagueWin } from './leagueRules';
 
 const ids = PULPPORT_BRONZE.map(({ id }) => id);
@@ -12,7 +13,7 @@ describe('league ladder', () => {
     const [bronze, ...rest] = leagueStandings(hero());
     expect(bronze).toMatchObject({ state: 'open', won: 0 });
     expect(bronze.bouts.map(({ state }) => state)).toEqual(['next', ...ids.slice(1).map(() => 'waiting')]);
-    expect(rest.map(({ league, state }) => [league.id, state])).toEqual([['silver', 'locked'], ['gold', 'locked'], ['champion', 'locked'], ['legend', 'locked'], ['kragmoor', 'locked'], ['redsands', 'locked']]);
+    expect(rest.map(({ league, state }) => [league.id, state])).toEqual([['silver', 'locked'], ['gold', 'locked'], ['champion', 'locked'], ['legend', 'locked'], ['kragmoor', 'locked'], ['redsands', 'locked'], ['aurelon', 'locked']]);
     expect(rest.every(({ league }) => league.bouts.length > 0)).toBe(true);
     expect(nextBout(hero())?.bout.id).toBe(ids[0]);
   });
@@ -24,7 +25,7 @@ describe('league ladder', () => {
     // the Bronze champion's fall opens Silver
     expect(nextBout(hero(ids))?.bout.id).toBe(PULPPORT_LEAGUES.silver[0].id);
     expect(leagueStandings(hero(ids))[1].state).toBe('open');
-    const all = [...Object.values(PULPPORT_LEAGUES).flat(), ...KRAGMOOR_LADDER, ...RED_SANDS_LADDER].map(({ id }) => id);
+    const all = [...Object.values(PULPPORT_LEAGUES).flat(), ...KRAGMOOR_LADDER, ...RED_SANDS_LADDER, ...AURELON_TOURNAMENT].map(({ id }) => id);
     expect(nextBout(hero(all))).toBeUndefined();
     expect(ladderNote(hero(all))).toBe('every league with fighters cleared');
     expect(ladderNote(hero(ids.slice(0, 2)))).toBe('Bronze · 2 / 6');

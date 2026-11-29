@@ -37,7 +37,7 @@ export const KINGDOM: readonly KingdomPlace[] = [
   },
   {
     id: 'aurelon', name: 'Aurelon', blurb: 'The capital and its Great Arena.', at: [0.74, 0.34], act: 4,
-    locked: 'The capital doesn’t know your name yet. Red Sands first.',
+    locked: 'The capital doesn’t know your name yet. Beat Red Sands’ champion first.',
   },
 ];
 
