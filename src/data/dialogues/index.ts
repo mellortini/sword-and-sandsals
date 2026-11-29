@@ -1,5 +1,6 @@
 import type { Dialogue } from '../../core/dialogue';
 import { CORVIN_CONTRACT, MIRRA_FIRE } from './act1';
+import { BALE_CHAINS, MAGPIE_PAST, SORREL_JOINS } from './act2';
 import { OLD_HASK } from './oldHask';
 import { OLD_HASK_TRUTH } from './oldHaskTruth';
 
@@ -9,4 +10,7 @@ export const DIALOGUES: Readonly<Record<string, Dialogue>> = {
   [OLD_HASK_TRUTH.id]: OLD_HASK_TRUTH,
   [CORVIN_CONTRACT.id]: CORVIN_CONTRACT,
   [MIRRA_FIRE.id]: MIRRA_FIRE,
+  [BALE_CHAINS.id]: BALE_CHAINS,
+  [MAGPIE_PAST.id]: MAGPIE_PAST,
+  [SORREL_JOINS.id]: SORREL_JOINS,
 };

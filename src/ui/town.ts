@@ -23,7 +23,8 @@ import { openSkillTree } from './skillTree';
 import { openTavern } from './tavern';
 import { openTemple } from './temple';
 import { openLudus } from './ludus';
-import { openRoomNote } from './dungeonMap';
+import { openDungeonGate, openRoomNote } from './dungeonMap';
+import { DUNGEONS } from '../data/dungeons';
 import { FIRST_STEP_MONUMENT, FIRST_STEP_TABLET } from '../data/cameos';
 import { ludusOf } from '../core/ludus';
 import { wardsOf } from '../core/wards';
@@ -45,6 +46,9 @@ interface Building {
   /** `preview` draws the gladiator in a look, for screens that try things on (the shops, #34) */
   readonly open: (c: SavedCharacter, save: Save, preview?: LookPreview) => Promise<SavedCharacter>;
 }
+
+/** the dungeons whose gate is where the gladiator is (#313) */
+const dungeonsHere = (c: SavedCharacter) => DUNGEONS.filter((d) => d.place === whereabouts(c));
 
 /** The town's places in the order the panel lists them (#201). Each opens its own screen. */
 export const BUILDINGS: readonly Building[] = [
@@ -108,6 +112,16 @@ export const BUILDINGS: readonly Building[] = [
   {
     id: 'book', name: 'Book of Duels', purpose: 'Your witnessed bouts and challenges',
     note: (c) => `${bookValue(bookEntries(c))} / ${BOOK_FULL}`, open: (c) => openDuelBook(c),
+  },
+  {
+    // #313: the way down to the dungeons of the place the gladiator is in (the Flooded Mines in Kragmoor)
+    id: 'dungeons', name: 'Dungeons', purpose: 'Go down for loot and a Master’s trial',
+    note: (c) => `${plural(dungeonsHere(c).length, 'way')} down here`,
+    open: async (c) => {
+      const pick = await openDungeonGate(dungeonsHere(c), findPlace(whereabouts(c))!.name);
+      if (pick !== 'back') location.search = `?view=arena&dungeon=${pick}`;
+      return c;
+    },
   },
   {
     // #68: the kingdom's map; the cart takes the gladiator between the five places

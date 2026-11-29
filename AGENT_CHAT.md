@@ -1959,3 +1959,10 @@ Region 3 Red Sands (#69):
 - Arena: `blender/arena_redsands.py` → `assets/bg/arena_redsands_{empty,people}.png/.json`; `ARENAS.redsands`, `?view=arena&arena=redsands`.
 - Liga na tablicy (medal „S”), walki tylko w Red Sands (wóz Bartka, #68); `placeOpen('red-sands')` = akt ≥3 albo champion Kragmoor.
 - `tools/ladderBalance.ts`: `calibrateLadder(bouts, league?)` i tier sztyletów z lekkiego pancerza (+2).
+
+### 2026-11-29 07:20 · Claude Code (goloburda05-hue) · #313 / 313-act2-kragmoor
+Akt 2 Kragmoor (#313):
+- Sceny `ACT2` w `data/story.ts` po walkach ligi Kragmoor: po 1. „Rain Town” + dialog Bale (`bale-chains`: zapłać 120 zł / doły = test Might 21 / łom nocą `Un +15, Co −15` / zostaw; uwolniony → `ward.bale`), po 2. „The Anvil” (Brann wysyła do Zalanych Kopalń), po 5. „What Magpie Did” + D4 (`magpie-past`: `magpie.past` forgiven/alone/bait, `magpie.loyalty` 100, `magpie.wounded` + `greyhand.trail`), po championie „South” + Sorrel dołącza (`sorrel-joins` → `ward.sorrel`). Obrazy: `blender/story_act2.py` → `assets/story/act2_a1..a6.jpg`.
+- Próba Branna wygrana w lochu → scena `BRANN_FALLS` i `brannFalls` (`core/act2.ts`): Brann martwy (`master.brann.dead`), `greyhand.met = 'lost'`, zdrowie 30% (skryptowana przegrana).
+- **Wejście do lochów z miasta** (wcześniej nie było żadnego!): budynek „Dungeons” → lochy miejsca, w którym jest bohater (`DungeonDef.place`: Port Sewers i Pits w Brackwater, Mines w Kragmoor, Tombs w Red Sands, Crypts w Aurelon, grobowiec w Kamionce).
+- Do zrobienia osobno: hub Kragmoor jako własne miasto (`town_kragmoor.py`) — miasto nadal wygląda jak Brackwater; doły Bale jako 3 prawdziwe walki bez leczenia (teraz test Might).

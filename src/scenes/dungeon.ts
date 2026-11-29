@@ -1,4 +1,7 @@
 import { Assets, Container, Graphics, Sprite } from 'pixi.js';
+import { brannFallDue, brannFalls } from '../core/act2';
+import { BRANN_FALLS } from '../data/story';
+import { playStory } from '../ui/storyPlayer';
 import { showNotice } from '../ui/achievementToast';
 import type { Texture } from 'pixi.js';
 import { applyCombatStatus, createCombat, getAttackZoneOptions } from '../core/combat';
@@ -241,6 +244,12 @@ export async function showDungeon(context: SceneContext): Promise<SceneUpdate | 
     await openDungeonLoot(run, def);
     career = settleRun(career, run);
     await saveGame(career).catch(() => undefined);
+    // Brann's trial won (#313): that night the Grey Hand comes for him, and for you
+    if (brannFallDue(career)) {
+      await playStory(BRANN_FALLS);
+      career = brannFalls(career);
+      await saveGame(career).catch(() => undefined);
+    }
     location.search = '?view=town';
   })();
 
