@@ -2,63 +2,63 @@
   "version": 1,
   "frames": {
     "armor10_bracer": {
-      "page": "gear-10-ef556eb24541.webp",
+      "page": "gear-10-1d9cb326fddc.webp",
       "x": 2,
       "y": 2,
       "w": 104,
       "h": 138
     },
     "armor10_skirt": {
-      "page": "gear-10-ef556eb24541.webp",
+      "page": "gear-10-1d9cb326fddc.webp",
       "x": 110,
       "y": 2,
       "w": 258,
       "h": 120
     },
     "armor10_torso": {
-      "page": "gear-10-ef556eb24541.webp",
+      "page": "gear-10-1d9cb326fddc.webp",
       "x": 2,
       "y": 144,
       "w": 355,
       "h": 298
     },
     "boots10_cuff": {
-      "page": "gear-10-ef556eb24541.webp",
+      "page": "gear-10-1d9cb326fddc.webp",
       "x": 372,
       "y": 2,
       "w": 144,
       "h": 110
     },
     "boots10_foot": {
-      "page": "gear-10-ef556eb24541.webp",
+      "page": "gear-10-1d9cb326fddc.webp",
       "x": 2,
       "y": 446,
       "w": 179,
       "h": 85
     },
     "greaves10_knee": {
-      "page": "gear-10-ef556eb24541.webp",
+      "page": "gear-10-1d9cb326fddc.webp",
       "x": 372,
       "y": 116,
       "w": 89,
       "h": 86
     },
     "greaves10_shin": {
-      "page": "gear-10-ef556eb24541.webp",
+      "page": "gear-10-1d9cb326fddc.webp",
       "x": 361,
       "y": 206,
       "w": 115,
       "h": 177
     },
     "helmet10": {
-      "page": "gear-10-ef556eb24541.webp",
+      "page": "gear-10-1d9cb326fddc.webp",
       "x": 520,
       "y": 2,
       "w": 399,
       "h": 330
     },
     "shoulders10": {
-      "page": "gear-10-ef556eb24541.webp",
+      "page": "gear-10-1d9cb326fddc.webp",
       "x": 361,
       "y": 387,
       "w": 150,
@@ -114,42 +114,42 @@
       "h": 125
     },
     "armor2_bracer": {
-      "page": "gear-2-4ab464a6e97b.webp",
+      "page": "gear-2-bd7a3e9c8c5e.webp",
       "x": 2,
       "y": 2,
       "w": 87,
       "h": 82
     },
     "armor2_torso": {
-      "page": "gear-2-4ab464a6e97b.webp",
+      "page": "gear-2-bd7a3e9c8c5e.webp",
       "x": 2,
       "y": 88,
       "w": 305,
       "h": 280
     },
     "boots2_foot": {
-      "page": "gear-2-4ab464a6e97b.webp",
+      "page": "gear-2-bd7a3e9c8c5e.webp",
       "x": 93,
       "y": 2,
       "w": 170,
       "h": 77
     },
     "greaves2_shin": {
-      "page": "gear-2-4ab464a6e97b.webp",
+      "page": "gear-2-bd7a3e9c8c5e.webp",
       "x": 311,
       "y": 2,
       "w": 109,
       "h": 132
     },
     "helmet2": {
-      "page": "gear-2-4ab464a6e97b.webp",
+      "page": "gear-2-bd7a3e9c8c5e.webp",
       "x": 2,
       "y": 372,
       "w": 268,
-      "h": 167
+      "h": 132
     },
     "shoulders2": {
-      "page": "gear-2-4ab464a6e97b.webp",
+      "page": "gear-2-bd7a3e9c8c5e.webp",
       "x": 274,
       "y": 372,
       "w": 132,
@@ -212,168 +212,168 @@
       "h": 132
     },
     "armor4_bracer": {
-      "page": "gear-4-a5f567001ad8.webp",
+      "page": "gear-4-84ea5098bcf1.webp",
       "x": 2,
       "y": 2,
       "w": 91,
       "h": 96
     },
     "armor4_skirt": {
-      "page": "gear-4-a5f567001ad8.webp",
+      "page": "gear-4-84ea5098bcf1.webp",
       "x": 97,
       "y": 2,
       "w": 240,
       "h": 118
     },
     "armor4_torso": {
-      "page": "gear-4-a5f567001ad8.webp",
+      "page": "gear-4-84ea5098bcf1.webp",
       "x": 2,
       "y": 124,
       "w": 352,
       "h": 273
     },
     "boots4_foot": {
-      "page": "gear-4-a5f567001ad8.webp",
+      "page": "gear-4-84ea5098bcf1.webp",
       "x": 358,
       "y": 2,
       "w": 175,
       "h": 84
     },
     "greaves4_shin": {
-      "page": "gear-4-a5f567001ad8.webp",
+      "page": "gear-4-84ea5098bcf1.webp",
       "x": 358,
       "y": 90,
       "w": 111,
       "h": 149
     },
     "helmet4": {
-      "page": "gear-4-a5f567001ad8.webp",
+      "page": "gear-4-84ea5098bcf1.webp",
       "x": 2,
       "y": 401,
       "w": 274,
       "h": 178
     },
     "shoulders4": {
-      "page": "gear-4-a5f567001ad8.webp",
+      "page": "gear-4-84ea5098bcf1.webp",
       "x": 358,
       "y": 243,
       "w": 139,
       "h": 127
     },
     "armor5_bracer": {
-      "page": "gear-5-37e3140144d3.webp",
+      "page": "gear-5-71ae00ca0d85.webp",
       "x": 2,
       "y": 2,
       "w": 89,
       "h": 85
     },
     "armor5_skirt": {
-      "page": "gear-5-37e3140144d3.webp",
+      "page": "gear-5-71ae00ca0d85.webp",
       "x": 2,
       "y": 91,
       "w": 240,
       "h": 105
     },
     "armor5_torso": {
-      "page": "gear-5-37e3140144d3.webp",
+      "page": "gear-5-71ae00ca0d85.webp",
       "x": 2,
       "y": 200,
       "w": 273,
       "h": 207
     },
     "boots5_cuff": {
-      "page": "gear-5-37e3140144d3.webp",
+      "page": "gear-5-71ae00ca0d85.webp",
       "x": 95,
       "y": 2,
       "w": 87,
       "h": 80
     },
     "boots5_foot": {
-      "page": "gear-5-37e3140144d3.webp",
+      "page": "gear-5-71ae00ca0d85.webp",
       "x": 279,
       "y": 2,
       "w": 177,
       "h": 84
     },
     "greaves5_shin": {
-      "page": "gear-5-37e3140144d3.webp",
+      "page": "gear-5-71ae00ca0d85.webp",
       "x": 279,
       "y": 90,
       "w": 113,
       "h": 166
     },
     "helmet5": {
-      "page": "gear-5-37e3140144d3.webp",
+      "page": "gear-5-71ae00ca0d85.webp",
       "x": 2,
       "y": 411,
       "w": 282,
-      "h": 227
+      "h": 206
     },
     "shoulders5": {
-      "page": "gear-5-37e3140144d3.webp",
+      "page": "gear-5-71ae00ca0d85.webp",
       "x": 279,
       "y": 260,
       "w": 132,
       "h": 128
     },
     "armor6_bracer": {
-      "page": "gear-6-f3f54d607b7b.webp",
+      "page": "gear-6-ee36c9dbb07c.webp",
       "x": 2,
       "y": 2,
       "w": 93,
       "h": 98
     },
     "armor6_skirt": {
-      "page": "gear-6-f3f54d607b7b.webp",
+      "page": "gear-6-ee36c9dbb07c.webp",
       "x": 99,
       "y": 2,
       "w": 240,
       "h": 118
     },
     "armor6_torso": {
-      "page": "gear-6-f3f54d607b7b.webp",
+      "page": "gear-6-ee36c9dbb07c.webp",
       "x": 2,
       "y": 124,
       "w": 362,
       "h": 294
     },
     "boots6_cuff": {
-      "page": "gear-6-f3f54d607b7b.webp",
+      "page": "gear-6-ee36c9dbb07c.webp",
       "x": 368,
       "y": 2,
       "w": 84,
       "h": 67
     },
     "boots6_foot": {
-      "page": "gear-6-f3f54d607b7b.webp",
+      "page": "gear-6-ee36c9dbb07c.webp",
       "x": 2,
       "y": 422,
       "w": 179,
       "h": 83
     },
     "greaves6_knee": {
-      "page": "gear-6-f3f54d607b7b.webp",
+      "page": "gear-6-ee36c9dbb07c.webp",
       "x": 185,
       "y": 422,
       "w": 92,
       "h": 82
     },
     "greaves6_shin": {
-      "page": "gear-6-f3f54d607b7b.webp",
+      "page": "gear-6-ee36c9dbb07c.webp",
       "x": 456,
       "y": 2,
       "w": 114,
       "h": 162
     },
     "helmet6": {
-      "page": "gear-6-f3f54d607b7b.webp",
+      "page": "gear-6-ee36c9dbb07c.webp",
       "x": 2,
       "y": 509,
       "w": 324,
       "h": 222
     },
     "shoulders6": {
-      "page": "gear-6-f3f54d607b7b.webp",
+      "page": "gear-6-ee36c9dbb07c.webp",
       "x": 368,
       "y": 168,
       "w": 150,
@@ -443,126 +443,126 @@
       "h": 169
     },
     "armor8_bracer": {
-      "page": "gear-8-289cbb6ad7bd.webp",
+      "page": "gear-8-57a930a3fabd.webp",
       "x": 2,
       "y": 2,
       "w": 104,
       "h": 150
     },
     "armor8_skirt": {
-      "page": "gear-8-289cbb6ad7bd.webp",
+      "page": "gear-8-57a930a3fabd.webp",
       "x": 110,
       "y": 2,
       "w": 236,
       "h": 123
     },
     "armor8_torso": {
-      "page": "gear-8-289cbb6ad7bd.webp",
+      "page": "gear-8-57a930a3fabd.webp",
       "x": 2,
       "y": 156,
       "w": 358,
       "h": 285
     },
     "boots8_cuff": {
-      "page": "gear-8-289cbb6ad7bd.webp",
+      "page": "gear-8-57a930a3fabd.webp",
       "x": 364,
       "y": 2,
       "w": 84,
       "h": 73
     },
     "boots8_foot": {
-      "page": "gear-8-289cbb6ad7bd.webp",
+      "page": "gear-8-57a930a3fabd.webp",
       "x": 2,
       "y": 445,
       "w": 172,
       "h": 76
     },
     "greaves8_knee": {
-      "page": "gear-8-289cbb6ad7bd.webp",
+      "page": "gear-8-57a930a3fabd.webp",
       "x": 452,
       "y": 2,
       "w": 96,
       "h": 85
     },
     "greaves8_shin": {
-      "page": "gear-8-289cbb6ad7bd.webp",
+      "page": "gear-8-57a930a3fabd.webp",
       "x": 364,
       "y": 91,
       "w": 113,
       "h": 168
     },
     "helmet8": {
-      "page": "gear-8-289cbb6ad7bd.webp",
+      "page": "gear-8-57a930a3fabd.webp",
       "x": 2,
       "y": 525,
       "w": 372,
       "h": 312
     },
     "shoulders8": {
-      "page": "gear-8-289cbb6ad7bd.webp",
+      "page": "gear-8-57a930a3fabd.webp",
       "x": 378,
       "y": 263,
       "w": 142,
       "h": 147
     },
     "armor9_bracer": {
-      "page": "gear-9-8deb562191aa.webp",
+      "page": "gear-9-3b8572f13c92.webp",
       "x": 2,
       "y": 2,
       "w": 104,
       "h": 141
     },
     "armor9_skirt": {
-      "page": "gear-9-8deb562191aa.webp",
+      "page": "gear-9-3b8572f13c92.webp",
       "x": 110,
       "y": 2,
       "w": 237,
       "h": 125
     },
     "armor9_torso": {
-      "page": "gear-9-8deb562191aa.webp",
+      "page": "gear-9-3b8572f13c92.webp",
       "x": 2,
       "y": 147,
       "w": 355,
       "h": 298
     },
     "boots9_cuff": {
-      "page": "gear-9-8deb562191aa.webp",
+      "page": "gear-9-3b8572f13c92.webp",
       "x": 361,
       "y": 2,
       "w": 120,
       "h": 115
     },
     "boots9_foot": {
-      "page": "gear-9-8deb562191aa.webp",
+      "page": "gear-9-3b8572f13c92.webp",
       "x": 2,
       "y": 449,
       "w": 179,
       "h": 85
     },
     "greaves9_knee": {
-      "page": "gear-9-8deb562191aa.webp",
+      "page": "gear-9-3b8572f13c92.webp",
       "x": 361,
       "y": 121,
       "w": 100,
       "h": 89
     },
     "greaves9_shin": {
-      "page": "gear-9-8deb562191aa.webp",
+      "page": "gear-9-3b8572f13c92.webp",
       "x": 361,
       "y": 214,
       "w": 115,
       "h": 173
     },
     "helmet9": {
-      "page": "gear-9-8deb562191aa.webp",
+      "page": "gear-9-3b8572f13c92.webp",
       "x": 485,
       "y": 2,
       "w": 383,
       "h": 297
     },
     "shoulders9": {
-      "page": "gear-9-8deb562191aa.webp",
+      "page": "gear-9-3b8572f13c92.webp",
       "x": 361,
       "y": 391,
       "w": 142,
