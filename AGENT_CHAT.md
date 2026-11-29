@@ -1891,3 +1891,8 @@ Samouczek pierwszej walki: zasady `src/ui/tutorialRules.ts` (4 lekcje: podejdź,
 Nowe popiersia w `blender/npcs.py` (render 64 próbki): **Old Hask** (siwa szczecina, kufel z pianą, rękojeść miecza nad ramieniem), **Ser Corvin Lach** (złoty płaszcz, łańcuch, kryza, bródka), **Mother Vesk** (ciemny szal, kok, pierścienie, księga z czarną pieczęcią), **Stub** (loki, torba na pasku, zwinięta wiadomość). **Brother Tobiah** przerobiony bez taśmy i kleju: łaty przyszyte ściegiem, sakwa z ziołami, drewniane paciorki (id pliku `brother_tape` bez zmian).
 - Skrypt przyjmuje listę id: `python -I tools/blender.py blender/npcs.py -- 64 old_hask stub` renderuje tylko te, a `npcs.json` zachowuje resztę — popiersia Old Crease, Armourer, Mirra i Magpie są bajt w bajt jak były.
 - `src/ui/npcs.ts`: nowe id w `NPC_IDS`, `SPEAKER_NPC` (imię mówiącego w danych dialogu → popiersie). `src/ui/dialogue.ts` + `dialogue.css`: popiersie mówiącego nad lewą częścią panelu, usta ruszają się przez chwilę przy każdej kwestii.
+
+### 2026-11-29 08:00 · Claude Code (goloburda05-hue) · #375 / 375-first-step-monument
+
+Pomnik Pierwszego Kroku na forum: posąg po prawej od drogi (był w tle jako „marble gladiator”) jest teraz osobną warstwą `monument` w `blender/town.py` — szewc-mistrz w wykroku, miecz w górze, brązowa tabliczka na cokole, wieniec laurowy u stóp. Wyrenderowane tylko `bg` (zmiana wyłącznie w miejscu posągu) i `monument`; `town_lights.png` bez zmian. `assets/bg/town.json`: nowy wpis `monument`.
+- `src/ui/town.ts`: `monument` w `BUILDINGS` — najechanie podświetla i podpisuje, kliknięcie pokazuje tablicę Pierwszego Kroku z napisem z cokołu (`data/cameos.ts`). Nic nie zapisuje, nie zabiera czasu.

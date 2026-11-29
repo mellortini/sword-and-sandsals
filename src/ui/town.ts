@@ -20,6 +20,8 @@ import { openSkillTree } from './skillTree';
 import { openTavern } from './tavern';
 import { openTemple } from './temple';
 import { openLudus } from './ludus';
+import { openRoomNote } from './dungeonMap';
+import { FIRST_STEP_MONUMENT, FIRST_STEP_TABLET } from '../data/cameos';
 import { ludusOf } from '../core/ludus';
 import { wardsOf } from '../core/wards';
 import { QUESTS, questState } from '../core/quests';
@@ -59,6 +61,15 @@ export const BUILDINGS: readonly Building[] = [
     id: 'temple', name: 'Hospice of St. Lumen', purpose: 'Mend wounds, buy remedies',
     note: (c) => { const { health, maxHealth } = templeHealingQuote(c); return health < maxHealth ? `wounded · ${health} / ${maxHealth} HP` : 'no wounds'; },
     open: openTemple,
+  },
+  {
+    // the First Step's statue on the forum (#375): reading the plaque takes no time and changes nothing
+    id: 'monument', name: 'Monument of the First Step', purpose: 'The legendary Master from Kamionka',
+    note: () => 'read the plaque',
+    open: async (c) => {
+      await openRoomNote(FIRST_STEP_TABLET.title, `${FIRST_STEP_TABLET.lines.join(' ')} On the plaque: ${FIRST_STEP_MONUMENT}`);
+      return c;
+    },
   },
   {
     // Magpie's ludus (#302): from the town's bar once the Silver champion has fallen; its building waits for a render

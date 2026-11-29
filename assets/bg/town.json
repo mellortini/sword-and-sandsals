@@ -183,6 +183,15 @@
       "h": 278
     },
     {
+      "id": "monument",
+      "name": "Monument of the First Step",
+      "image": "town_monument.png",
+      "x": 1180,
+      "y": 509,
+      "w": 103,
+      "h": 242
+    },
+    {
       "id": "weaponsmith",
       "name": "Weaponsmith",
       "image": "town_weaponsmith.png",
