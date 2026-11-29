@@ -47,6 +47,7 @@ import { championBout, crowdThumb, decideThumb, joinChance } from '../core/thumb
 import { SCOUT_BONUS, hasIntel, intentText, rivalIntent, scoutReport, spendIntel } from '../core/intel';
 import { openThumb } from '../ui/thumb';
 import { FirstBoutCoach } from '../ui/tutorial';
+import { PROLOGUE_ROAD, PROLOGUE_START, applyStart, roadDue } from '../data/prologue';
 import { isFirstBout } from '../ui/rookieRules';
 import { showDungeon } from './dungeon';
 import { isKragmoorBout } from '../data/regions';
@@ -265,7 +266,9 @@ export async function showArena(
       }
       menu.setVisible(true);
       fighting = true;
-      if (career && isFirstBout(career)) coach = new FirstBoutCoach();
+      // a new gladiator's first bout: Magpie's lessons (#76), and the prologue's road afterwards (#297)
+      const firstBout = !!career && isFirstBout(career);
+      if (firstBout) coach = new FirstBoutCoach();
       const outcome = await runFight(start, {
         pickers: { player: playerPicker, enemy: enemy.nemesis ? nemesisPicker(enemy.nemesis, seed ^ 0x85ebca6b) : aiPicker(rivalProfile, seed ^ 0x85ebca6b) },
         present: (events, after) => presenter.present(events, after),
@@ -353,6 +356,13 @@ export async function showArena(
             await saveGame(career).catch(() => undefined);
           }
         }
+      }
+      if (career && firstBout && roadDue(career)) {
+        // the goat, Bartek's cart, and D1: what you take to Brackwater (#297); the choice is saved as it is made
+        await playStory(PROLOGUE_ROAD);
+        career = applyStart(await openDialogue(career, PROLOGUE_START, saveGame));
+        if (progress) progress = { ...progress, after: career };
+        await saveGame(career).catch(() => undefined);
       }
       if (trialWon) showNotice(`Trial of ${master!.name}`, `Technique learned: ${TECHNIQUE_RULES[trial!.technique].name}`, master!.trial);
       if (story) {
