@@ -1920,3 +1920,7 @@ Kanały portu: tło z Blendera `blender/dungeon_bg.py -- port-sewers` → `asset
 Budynek ludusu w Brackwater: nowa warstwa `ludus` w `blender/town.py` na lewym tarasie pod łukiem (stary mur z blankami, łukowa brama z drewnianymi wrotami, szyld ze skrzyżowanymi mieczami, czerwony proporzec, słomiany manekin i palus zza muru, dwa koksowniki z płomieniami gry). Wyrenderowana tylko warstwa `ludus`; `town.json` ma nowy budynek i dwa płomienie.
 - `src/ui/town.ts`: klik w budynek otwiera ludus; przed ligą Silver notka „The gate is shut…”. Przycisk na pasku zostaje.
 - „Scena placu z podopiecznymi na kukłach” — podopieczni są narysowani w swoim ekwipunku na ekranie ludusu (#302); osobnej sceny Pixi z placem nie robiłem.
+
+### 2026-11-29 10:40 · Claude Code (goloburda05-hue) · #388 / 388-dungeon-backgrounds
+
+Tła wszystkich lochów (`blender/dungeon_bg.py`, nowe funkcje w `BUILDERS`, ten sam kadr co Kanały): Zalane Kopalnie (skała, stemple, wagonik z rudą, woda, deski, lampy), Grobowce Pod Wydmą (piaskowiec, nisze z dzbanami, rzeźbiony fryz, nawiany piasek, pochodnie), Krypty Pod Areną (nisze z czaszkami, sarkofagi, świece, kości), Grobowiec Pierwszego Kroku (płaskorzeźba w wykroku, kamienna skrzynia ze zwojem i drewnianą łyżką — jak SCENARIUSZ 6.6), Doły (krata, łańcuchy, poplamiony piasek, widzowie nad barierką). `assets/bg/dungeon_*.jpg`, `picture` w `src/data/dungeons.ts`, test `src/data/dungeons.test.ts` pilnuje, że każdy loch ma istniejący obrazek.
