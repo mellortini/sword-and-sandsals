@@ -56,6 +56,8 @@ export interface FighterSetup {
   intel?: boolean;
   /** fights in steady rain (#67, Kragmoor): soaked again at the start of each turn, unless resistant */
   rain?: boolean;
+  /** a boss of two phases (#61): enraged below `phase2At` of its health (default half) */
+  boss?: { readonly phase2At?: number };
   skills?: readonly SkillId[];
   position?: number;
 }
@@ -120,6 +122,8 @@ export interface Fighter {
   intel?: number;
   /** in steady rain (#67): soaked again at the start of each turn */
   rain?: boolean;
+  /** a boss (#61): its phase, and the share of health that starts the second */
+  boss?: { readonly phase: 1 | 2; readonly phase2At: number };
   crowd: CrowdStanding;
   statuses: readonly StatusEffect[];
   statusResistances: StatusResistances;
@@ -205,6 +209,8 @@ export type CombatEvent =
   | { type: 'slot'; actor: FighterSide; target: FighterSide; slot: number; item: CombatItemId; healthDelta: number }
   | ({ type: 'elemental'; actor: FighterSide; target: FighterSide; damage: number } & WeaponEnchantment)
   | { type: 'death'; fighter: FighterSide; winner: FighterSide }
+  /** a boss (#61) crossed into its second phase: enraged, harder-hitting, its energy back */
+  | { type: 'phase'; fighter: FighterSide; phase: 2 }
   | { type: 'turn'; fighter: FighterSide };
 
 export type ActionResult =

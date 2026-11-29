@@ -17,7 +17,7 @@ import type { CrowdFx } from '../ui/crowdFx';
 import type { CameraJuice } from '../ui/cameraJuice';
 import { attachGroundFx } from '../ui/groundFx';
 import { attachFoley, blowSound, playFoley } from '../audio/foley';
-import { statureFor } from '../rig/stature';
+import { BOSS_STATURE, statureFor } from '../rig/stature';
 import type { CrowdAmbience } from '../audio/crowd';
 import { playSever } from '../audio/sever';
 import { MIN_LUNGE, STRIKE_GAP, forwardDelta, planSteps, screenX } from './combatPlan';
@@ -102,7 +102,8 @@ export class CombatPresenter {
     for (const side of ['player', 'enemy'] as const) {
       const a = this.o.fighters[side];
       // Might shows as height, the bout's own Might (skills included)
-      a.rig.setStature(statureFor(state.fighters[side].attributes.might));
+      // and a boss (#61) is bigger still
+      a.rig.setStature(statureFor(state.fighters[side].attributes.might) * (state.fighters[side].boss ? BOSS_STATURE : 1));
       // a shield broken in the last bout is whole again (#273), and a cut-off arm is back (#275)
       const shield = state.fighters[side].shield;
       if (a.rig.look.armCut) void a.rig.setLook({ armCut: false });

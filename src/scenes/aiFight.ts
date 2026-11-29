@@ -52,6 +52,8 @@ export async function showAiFight(context: SceneContext): Promise<SceneUpdate> {
   const { world, params, ui, add, addBeast, rigs } = context;
   // a beast from the menagerie as the opponent (#60): `&beast=lion|bear`
   const beast = isBeastKind(params.get('beast')) ? params.get('beast') as BeastKind : undefined;
+  // a boss of two phases (#61) as the opponent: `&boss=1`
+  const boss = params.has('boss');
   const arena = new Container();
   world.addChild(arena);
   // the painted stands come alive (#52): over the backdrop, under the fighters
@@ -168,7 +170,7 @@ export async function showAiFight(context: SceneContext): Promise<SceneUpdate> {
     for (;;) {
       const start = ward && foe ? startWardBout(seed >>> 0, ward, foe) : createCombat(seed,
         { name: fighters.player.name, equipment: loadoutFromLook(fighters.player.look) },
-        beast ? { ...BEAST_OPPONENTS[beast].setup } : { name: fighters.enemy.name, equipment: loadoutFromLook(fighters.enemy.look) });
+        beast ? { ...BEAST_OPPONENTS[beast].setup } : { name: fighters.enemy.name, equipment: loadoutFromLook(fighters.enemy.look), ...(boss && { boss: {} }) });
       presenter.reset(start);
       fighting = true;
       const outcome = await runFight(start, {

@@ -122,6 +122,10 @@ export function planSteps(events: readonly CombatEvent[]): Step[] {
       case 'death':
         steps.push({ kind: 'death', side: e.fighter, winner: e.winner });
         break;
+      // a boss's second phase (#61): it roars before it comes on enraged
+      case 'phase':
+        steps.push({ kind: 'pose', side: e.fighter, clip: 'taunt' });
+        break;
       // 'energy' and 'turn' have no animation: the presenter applies them to the HUD state directly
     }
   }

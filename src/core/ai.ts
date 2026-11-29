@@ -5,7 +5,7 @@ import { attackDamage, attackHitChance, isAttack } from './stats';
 import type { ActionOption, CombatAction, CombatState, Fighter, FighterSide } from './types';
 import { weaponReach } from './weapons';
 
-export type AiProfile = 'aggressor' | 'defender' | 'lion' | 'bear';
+export type AiProfile = 'aggressor' | 'defender' | 'lion' | 'bear' | 'brute' | 'enraged';
 
 export interface AiDecision {
   action: CombatAction;
@@ -36,6 +36,18 @@ const PROFILE_WEIGHTS: Record<AiProfile, Record<CombatAction, number>> = {
     step_forward: 1.6, jump: 0.08, step_back: 0.15, block: 1.15, rest: 1.2, taunt: 0, net: 0,
     feint_step: 0, stone_guard: 0, sand_veil: 0, burning_edge: 0,
   },
+  // a dungeon boss (#61), first phase: slow and heavy, it waits behind its guard and swings to crush
+  brute: {
+    quick: 0.2, normal: 1.1, power: 2.8, charge: 0.3,
+    step_forward: 1.4, jump: 0.05, step_back: 0.1, block: 1.3, rest: 1.1, taunt: 0.2, net: 0,
+    feint_step: 0, stone_guard: 0, sand_veil: 0, burning_edge: 0,
+  },
+  // second phase, below half its health: enraged, it charges and flails, and hardly guards any more
+  enraged: {
+    quick: 2.2, normal: 1.3, power: 0.9, charge: 2.8,
+    step_forward: 1.3, jump: 0.9, step_back: 0.05, block: 0.15, rest: 0.35, taunt: 0.5, net: 0,
+    feint_step: 0, stone_guard: 0, sand_veil: 0, burning_edge: 0,
+  },
 };
 
 export function isAiProfile(value: unknown): value is AiProfile {
@@ -50,6 +62,9 @@ export function isAiProfile(value: unknown): value is AiProfile {
 export function chooseAction(state: CombatState, profile: AiProfile, rngState: number, guardWeight = 0): AiDecision {
   const options = getActionOptions(state);
   if (options.length === 0) throw new Error('No action available: the fight is over.');
+  // a boss (#61) fights by its phase: a brute first, enraged below half its health
+  const boss = state.fighters[state.active].boss;
+  if (boss) return chooseByInstinct(state, options, boss.phase === 2 ? 'enraged' : 'brute', rngState, guardWeight);
   // gladiators think ahead with the real engine (#360); the beasts keep their instincts
   if (profile === 'aggressor' || profile === 'defender') return chooseByLookahead(state, options, profile, rngState, guardWeight);
   return chooseByInstinct(state, options, profile, rngState, guardWeight);
