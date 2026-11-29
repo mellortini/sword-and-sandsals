@@ -3,7 +3,9 @@ import type { League } from '../core/leagues';
 import type { Attributes, FighterSetup } from '../core/types';
 import type { Look } from '../rig/PaperRig';
 import { CHAMPION_DIALOGUE } from './dialogue';
-import { weapon } from './weapons';
+import { LADDER_EDGE } from './ladderEdges';
+import { weapon, WEAPONS } from './weapons';
+import { rivalAttributes } from '../core/rivals';
 import type { Weapon, WeaponFamily } from './weapons';
 
 export interface PulpportBout {
@@ -16,12 +18,24 @@ export interface PulpportBout {
   readonly champion?: { readonly line: string; readonly weapon: Weapon };
 }
 
+/** every ladder fighter's written shape, for retuning the edges (`tools/ladderBalance.ts`) */
+export const LADDER_SHAPES = new Map<string, Partial<Attributes>>();
+
+/** the written attributes are the fighter's shape; the points come from its level and the bout's edge (#379) */
+export function ladderAttributes(
+  id: string, level: number, shape: FighterSetup['attributes'], equipment: FighterSetup['equipment'],
+): Attributes {
+  const blade = WEAPONS.find((w) => w.id === equipment?.weapon);
+  LADDER_SHAPES.set(id, shape ?? {});
+  return rivalAttributes(shape ?? {}, level, LADDER_EDGE[id] ?? 1, blade?.minMight);
+}
+
 function contender(
   id: string, name: string, level: number, profile: AiProfile, face: number,
   attributes: FighterSetup['attributes'], equipment: FighterSetup['equipment'],
 ): PulpportBout {
   return {
-    id, name, level, profile, setup: { name, level, attributes, equipment },
+    id, name, level, profile, setup: { name, level, attributes: ladderAttributes(id, level, attributes, equipment), equipment },
     appearance: { skin: (face + 3) % 10, face, hair: (face + 4) % 10, hairColor: face % 4, beard: face % 3 },
   };
 }

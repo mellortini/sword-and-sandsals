@@ -43,7 +43,7 @@ describe('enemy AI', () => {
       longest = Math.max(longest, actions);
     }
     expect(longest).toBeLessThan(MAX_ACTIONS);
-  });
+  }, 60_000);   // 1000 thinking-AI bouts take over 5 s on the CI machine
 
   it('is deterministic for the same state and random state', () => {
     const state = createCombat(42);
