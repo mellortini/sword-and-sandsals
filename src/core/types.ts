@@ -58,6 +58,10 @@ export interface FighterSetup {
   rain?: boolean;
   /** fights in the wind (#69, Red Sands): a gust may push it back at the start of its turn */
   wind?: boolean;
+  /** the Rhythm the fighter starts with (#316: the hero with the First Step's scroll in the final) */
+  rhythmStart?: number;
+  /** the full Seventh Step (#316): a blow on it can be neither missed nor blocked */
+  fullStep?: boolean;
   /** a boss of two phases (#61): enraged below `phase2At` of its health (default half) */
   boss?: { readonly phase2At?: number };
   skills?: readonly SkillId[];
@@ -126,6 +130,8 @@ export interface Fighter {
   rain?: boolean;
   /** in the wind (#69): a gust may push it back at the start of its turn */
   wind?: boolean;
+  /** the full Seventh Step (#316): a blow on it cannot be blocked */
+  fullStep?: boolean;
   /** a boss (#61): its phase, and the share of health that starts the second */
   boss?: { readonly phase: 1 | 2; readonly phase2At: number };
   crowd: CrowdStanding;

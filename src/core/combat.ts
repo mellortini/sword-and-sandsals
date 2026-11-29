@@ -137,7 +137,7 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
     counterReady: false,
     tauntPenalty: 0,
     consecutiveMisses: 0,
-    ...(setup.rhythm !== false && { rhythm: 0 }),
+    ...(setup.rhythm !== false && { rhythm: clampRhythm(setup.rhythmStart ?? 0) }),
     // the rules, regeneration and on-hit statuses of the worn gear (#356)
     ...(setup.equipment?.loot && (setup.equipment.loot.rules || setup.equipment.loot.regeneration || setup.equipment.loot.onHit) && { gear: setup.equipment.loot }),
     // the Masters' techniques (#295) are paid with Rhythm: no Rhythm, no techniques
@@ -146,6 +146,7 @@ function createFighter(setup: FighterSetup, defaultName: string, defaultPosition
     ...(setup.intel && { intel: SCOUT_BONUS }),
     ...(setup.rain && { rain: true }),
     ...(setup.wind && { wind: true }),
+    ...(setup.fullStep && { fullStep: true }),
     ...(setup.boss && { boss: { phase: 1 as const, phase2At: setup.boss.phase2At ?? BOSS_PHASE2_AT } }),
     crowd: { ...crowd, favour: Math.min(100, crowd.favour + bonuses.rules.crowdStart + set.rules.crowdStart) },
     // in Kragmoor's rain (#67) the bout starts wet
@@ -667,6 +668,8 @@ function resolveAttack(
   let shield: { from: number; to: number } | undefined;
   // the guard as the attack begins (#275): a strike that broke the guard does not count as an unguarded arm
   const guardedAtStart = defender.guarding;
+  // the full Seventh Step (#316): the guard does not hold against it
+  const fullStep = attacker.fullStep === true && onSeventhStep(attacker.rhythm);
   let severed = false;
   let reflected = 0;
 
@@ -674,7 +677,7 @@ function resolveAttack(
     const hit = roll() < chance;
     // A defensive stance can block an incoming strike; a skilled block may earn a free counter. Crits need an unblocked hit.
     // behind a whole shield at the full chance, with the blade alone at less (#274); the shield's state before this strike
-    const blocked = hit && defender.guarding && roll() < blockChance(defender);
+    const blocked = hit && defender.guarding && !fullStep && roll() < blockChance(defender);
     // Stone Guard (#295): a block made in it always earns the counter
     if (blocked && defender.stoneGuard) defender.counterReady = true;
     if (blocked && !defender.counterReady) {

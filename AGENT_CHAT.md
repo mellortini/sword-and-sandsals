@@ -1984,3 +1984,10 @@ Akt 4 Aurelon (#315):
 - Budynek „Tournament of Schools” (Aurelon): najlepszy podopieczny vs Ludus Lach, 3 rundy pucharowe, runda dziennie (`schools.result` won/out).
 - Krypty Pod Areną: nagroda `corvin.ledgers` → scena `THE_LEDGERS`, flaga `corvin.evidence` (do zakończenia z sądem, #317).
 - ❓ #316: finał turnieju jest teraz zwykłą walką ligową — powrót do Kamionki i Grobowiec Pierwszego Kroku przed nim możecie zablokować warunkiem (np. flaga ostatniego zwoju), a scenę po zwycięstwie dać jako `sceneAfter('tournament-final')`.
+
+### 2026-11-29 09:40 · Claude Code (goloburda05-hue) · #316 / 316-finale
+Grobowiec Pierwszego Kroku i finał (#316):
+- Grobowiec (Kamionka, bez technik — już był) ma nagrodę `firststep.scroll` → po lochu scena `THE_LAST_SCROLL` („The seventh step is the one you take after the other six have failed.”), flaga `firststep.read`. Obrazy: `blender/story_finale.py` → `assets/story/finale_d1.jpg`, `finale_d2.jpg`.
+- `core/finale.ts`: finał turnieju (`tournament-final`, Corvin) zablokowany bez zwoju (tablica lig: „Go home to Kamionka first”, „Next opponent” w arenie wraca do miasta). W finale bohater ze zwojem: `rhythmStart: 50` i `fullStep` — nowe pola `FighterSetup`: cios na Siódmym Kroku nie chybia i **nie da się go zablokować**.
+- Boss (profile `brute`/`enraged`) używa teraz technik, jeśli je zna (tylko Corvin; bossowie lochów ich nie mają).
+- Po wygranym finale scena `FINALE` („The Seventh Step”) przez `sceneAfter('tournament-final')`. Zakończenia (Old/New Order, sąd z `corvin.evidence`/`hale.letter`, Grey Hand) to #317 — wystarczy podpiąć je po tej scenie.
