@@ -11,7 +11,7 @@ import type { EquipSlot } from '../rig/PaperRig';
 import { Counter } from './counter';
 import type { LookPreview } from './lookPreview';
 import { MANNEQUIN_CROP, MANNEQUIN_PARTS, itemPicture } from './shopPictures';
-import { SHOP_NAMES, buyAndWear, compareWorn, ownedOfFamily, saleOffers, sell, shopLeague, shopOffers, vendorLine } from './shopRules';
+import { SHOP_NAMES, buyAndWear, compareWorn, ownedOfFamily, saleOffers, sell, shopLeague, shopOffers, vendorLine, wareCard } from './shopRules';
 import type { SaleOffer } from './shopRules';
 import { gearChange, lootView } from './lootRules';
 import { weaponNote } from './gearRules';
@@ -69,9 +69,9 @@ const pic = (id: string, cls = '') => {
  * A shop (#205, logic in core #32) at the vendor's counter (#267). The weaponsmith's wall holds a sword, an axe, a spear
  * and a hammer (the gladiator's own, once bought): pick one to see every blade of that family. At the armourer's the
  * gladiator stands in the armour worn now, with a label on each part: pick one to see every piece for it; pointing at a
- * piece tries it on. Goods not sold in the gladiator's league yet show as dark shapes. A click buys: armour goes straight
- * on, a weapon into the pack (take it in hand under Gear). Nothing the gladiator already has can be bought again. Sell
- * lists what the shop buys back. The door (or Escape) leaves and saves what changed.
+ * piece tries it on. Goods not sold in the gladiator's league yet show as dark shapes. A click opens the ware's card
+ * (#408) with its numbers and price; its Buy button buys: armour goes straight on, a weapon into the pack (take it in
+ * hand under Gear). Nothing the gladiator already has can be bought again. Sell lists what the shop buys back. The door (or Escape) leaves and saves what changed.
  */
 export function openShop(
   shop: Shop, character: SavedCharacter, save: (character: SavedCharacter) => Promise<void>, preview?: LookPreview,
@@ -86,6 +86,8 @@ export function openShop(
   let tab: 'buy' | 'sell' | 'today' = 'buy';
   /** open wall section / mannequin part; null = the wall or the mannequin itself */
   let open: string | null = null;
+  /** the ware whose card is open (#408); null = no card */
+  let picked: string | null = null;
   let busy = false;
   const said: Partial<Record<ShopMoment, number>> = {};
   const say = (moment: ShopMoment) => {
@@ -111,7 +113,15 @@ export function openShop(
       frame.prepend(canvas);
     }).catch(() => undefined);
   };
-  const worn = () => draft.look;
+  /** the look with a piece of armour or a shield tried on; anything else leaves the look as worn */
+  const tried = (id: string): SavedCharacter['look'] => {
+    const piece = ITEMS.find((i) => i.id === id);
+    if (piece) return { ...draft.look, [piece.slot]: piece.tier };
+    const shield = SHIELDS.find((i) => i.id === id);
+    return shield ? { ...draft.look, shield: shield.tier } : draft.look;
+  };
+  /** what the gladiator shows when nothing is pointed at: the worn gear, or the piece whose card is open */
+  const worn = () => (picked ? tried(picked) : draft.look);
 
   /** a pack piece offered for sale (#346): name, rarity and affixes, what the shop pays */
   const describeSale = (offer: SaleOffer) => {
@@ -153,6 +163,55 @@ export function openShop(
       ${has ? '<span class="ware__badge">✓ Owned</span>' : ''}
       <span class="ware__pic">${pic(id)}</span><span class="ware__name">${offer ? item.name : `Tier ${tier}`}</span>
       <span class="ware__price">${offer ? has || `${offer.price} gold` : leagueFor(tier)}</span></button>`;
+  };
+
+  /** the card of a clicked ware (#408): picture, numbers, price and the button that buys it */
+  const cardHtml = (id: string) => {
+    const card = wareCard(draft, shop, id);
+    if (!card) return '';
+    const { offer, rows } = card;
+    const c = compareWorn(draft, id);
+    const cmp = !c || offer.equipped ? '' : `<p class="ware-card__cmp">${c.worn ? `Against your ${c.worn}:` : 'You wear nothing there:'}
+      <i class="${c.delta > 0 ? 'up' : c.delta < 0 ? 'down' : ''}">${c.label} ${c.delta > 0 ? `+${c.delta}` : c.delta < 0 ? `−${-c.delta}` : '±0'}</i></p>`;
+    const buyLabel = offer.owned ? (offer.equipped ? '✓ Equipped' : '✓ In your pack') : 'Buy';
+    const short = !offer.affordable && !offer.owned;
+    return `<div class="ware-card" role="dialog" aria-label="${offer.name}">
+      <p class="ware-card__name">${offer.name} <small>tier ${offer.tier}</small></p>
+      <div class="ware-card__body">
+        <span class="ware-card__pic">${pic(id)}</span>
+        <div class="ware-card__text">
+          <table class="ware-card__stats"><tbody>${rows.map((r) => `<tr${r.unmet ? ' class="unmet"' : ''}><th>${r.label}</th><td>${r.value}</td></tr>`).join('')}</tbody></table>
+          ${cmp}
+          <p class="ware-card__price${short ? ' poor' : ''}">${offer.price} gold${short ? ` <small>you have ${draft.gold}</small>` : ''}</p>
+        </div>
+      </div>
+      <div class="ware-card__buttons">
+        <button type="button" class="ware-card__close" data-act="card-close">Back</button>
+        <button type="button" class="ware-card__buy${offer.owned ? ' owned' : short ? ' poor' : ''}" data-buy="${id}"${offer.owned ? ' aria-disabled="true"' : ''}>${buyLabel}</button>
+      </div>
+    </div>`;
+  };
+
+  /** lays the open card over the goods; what is behind it cannot be reached until the card closes */
+  const showCard = () => {
+    if (!picked || tab !== 'buy') return;
+    const grid = board.querySelector<HTMLElement>('.counter__grid');
+    const html = cardHtml(picked);
+    if (!grid || !html) return;
+    const holder = document.createElement('div');
+    holder.className = 'counter__card';
+    holder.innerHTML = html;
+    const stack = document.createElement('div');
+    stack.className = 'counter__stack';
+    grid.replaceWith(stack);
+    stack.append(grid, holder);
+    grid.inert = true;
+    for (const img of holder.querySelectorAll<HTMLImageElement>('.ware-card__pic img.blade')) standUp(img, 0.95, 0.9);
+  };
+  const closeCard = () => {
+    const was = picked;
+    picked = null;
+    render(`[data-ware="${was}"]`);
   };
 
   // ---------------------------------------------------------------- the board's views
@@ -227,6 +286,7 @@ export function openShop(
       dressed = '';
       putOn(worn());
     }
+    showCard();
     if (focus) board.querySelector<HTMLElement>(focus)?.focus();
   };
 
@@ -242,10 +302,7 @@ export function openShop(
     const w = (e.target as HTMLElement).closest<HTMLElement>('[data-ware]');
     if (!w) return;
     counter.say(describe(w.dataset.ware!), true);
-    const piece = ITEMS.find((i) => i.id === w.dataset.ware);
-    if (piece) putOn({ ...worn(), [piece.slot]: piece.tier });
-    const shield = SHIELDS.find((i) => i.id === w.dataset.ware);
-    if (shield) putOn({ ...worn(), shield: shield.tier });
+    putOn(tried(w.dataset.ware!));
   };
   board.addEventListener('mouseover', point);
   // only the keyboard's focus tries a piece on: focus set by the screen itself leaves the worn gear showing
@@ -275,11 +332,12 @@ export function openShop(
       resolve(draft === character ? character : draft);
     };
     counter.root.addEventListener('click', (e) => {
+      if (picked && !busy && (e.target as HTMLElement).classList.contains('counter__card')) { closeCard(); return; }
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
       if (!b || busy) return;
       if (b.dataset.act === 'exit') void close();
       else if (b.dataset.tab) {
-        tab = b.dataset.tab as typeof tab; open = null; render();
+        tab = b.dataset.tab as typeof tab; open = null; picked = null; render();
         if (tab === 'today' && todaysSpecial(draft, shop)) counter.say(shop === 'armourer' ? 'Came in this morning. Only the one.' : 'Just off the anvil today. There is only one.', true);
       } else if (b.dataset.special) {
         if (b.getAttribute('aria-disabled') === 'true') return;
@@ -295,11 +353,20 @@ export function openShop(
 It’s in your pack. Put it on under Gear.`, true);
         said.bought = (said.bought ?? 0) + 1;
       }
-      else if (b.dataset.act === 'back') { const was = open; open = null; render(`[data-open="${was}"]`); }
-      else if (b.dataset.open) { open = open === b.dataset.open && shop === 'armourer' ? null : b.dataset.open; render(open ? '[data-ware]' : undefined); }
-      else if (b.dataset.ware || b.dataset.sell) {
+      else if (b.dataset.act === 'back') { const was = open; open = null; picked = null; render(`[data-open="${was}"]`); }
+      else if (b.dataset.act === 'card-close') closeCard();
+      else if (b.dataset.open) { open = open === b.dataset.open && shop === 'armourer' ? null : b.dataset.open; picked = null; render(open ? '[data-ware]' : undefined); }
+      else if (b.dataset.ware) {
+        // a click only looks (#408): the card's Buy button spends the gold
         const id = b.dataset.ware;
-        if (id && !shopOffers(draft, shop).some((o) => o.id === id)) { counter.say(describe(id), true); return; }
+        counter.say(describe(id), true);
+        if (!wareCard(draft, shop, id)) return;
+        picked = id;
+        render('[data-buy]');
+      }
+      else if (b.dataset.buy || b.dataset.sell) {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        const id = b.dataset.buy;
         const result = id ? buyAndWear(draft, shop, id) : sell(draft, shop, draft.inventory[+b.dataset.sell!]);
         if (!result.ok) {
           say(result.reason === 'insufficient-gold' ? 'poor' : 'refused');
@@ -307,6 +374,7 @@ It’s in your pack. Put it on under Gear.`, true);
           return;
         }
         draft = result.character;
+        picked = null;
         render(id ? `[data-ware="${id}"]` : '[data-sell]');
         say(id ? 'bought' : 'sold');
         if (id && 'worn' in result && !result.worn) {
@@ -318,10 +386,12 @@ It’s in your pack. Put it on under Gear.`, true);
     window.addEventListener('keydown', (e) => {
       e.stopImmediatePropagation();
       if (e.key === 'Escape') {
-        if (open && tab === 'buy') { const was = open; open = null; render(`[data-open="${was}"]`); } else void close();
+        if (picked && tab === 'buy') closeCard();
+        else if (open && tab === 'buy') { const was = open; open = null; render(`[data-open="${was}"]`); } else void close();
       } else if (e.key.startsWith('Arrow')) {
         e.preventDefault();
-        const items = [...counter.root.querySelectorAll<HTMLButtonElement>('.counter__goods button, .counter__exit')];
+        const items = [...counter.root.querySelectorAll<HTMLButtonElement>('.counter__goods button, .counter__exit')]
+          .filter((item) => !item.closest('[inert]'));
         const at = items.indexOf(document.activeElement as HTMLButtonElement);
         const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
         items[at < 0 ? 0 : Math.max(0, Math.min(items.length - 1, at + step))]?.focus();
