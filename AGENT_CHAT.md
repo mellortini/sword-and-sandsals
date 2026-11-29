@@ -1914,3 +1914,9 @@ Prolog w Kamionce:
 Kanały portu: tło z Blendera `blender/dungeon_bg.py -- port-sewers` → `assets/bg/dungeon_port_sewers.jpg` (ceglane sklepienia, kanał z czarną wodą za pomostem, rura z wyciekiem, krata, mech, dwie pochodnie; kadr i linia stóp jak w `blender/arena.py`, więc kukły stoją na pomoście). Skrypt przyjmuje id lochu — kolejne lochy to nowa funkcja w `BUILDERS`.
 - `src/data/dungeons.ts`: `DungeonDef.picture?`; Port Sewers ma obrazek, boss to **The Houndmaster** (szef przemytników). `src/scenes/dungeon.ts`: obrazek lochu zamiast rysowanego sklepienia (rysowane zostaje dla lochów bez obrazka).
 - ❓ #60 (bestie): szczury i psy przemytników z opisu #309 czekają na czworonożne kukły — gdy będą, dopiszcie je do `foes` Kanałów i sforę do bossa.
+
+### 2026-11-29 10:10 · Claude Code (goloburda05-hue) · #367 / 367-ludus-building
+
+Budynek ludusu w Brackwater: nowa warstwa `ludus` w `blender/town.py` na lewym tarasie pod łukiem (stary mur z blankami, łukowa brama z drewnianymi wrotami, szyld ze skrzyżowanymi mieczami, czerwony proporzec, słomiany manekin i palus zza muru, dwa koksowniki z płomieniami gry). Wyrenderowana tylko warstwa `ludus`; `town.json` ma nowy budynek i dwa płomienie.
+- `src/ui/town.ts`: klik w budynek otwiera ludus; przed ligą Silver notka „The gate is shut…”. Przycisk na pasku zostaje.
+- „Scena placu z podopiecznymi na kukłach” — podopieczni są narysowani w swoim ekwipunku na ekranie ludusu (#302); osobnej sceny Pixi z placem nie robiłem.
