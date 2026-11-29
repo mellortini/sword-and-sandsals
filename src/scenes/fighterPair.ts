@@ -3,7 +3,7 @@ import { Sprite } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import type { Look } from '../rig/PaperRig';
 import { PELVIS_ABOVE_FEET, groundShadowTexture } from './common';
-import type { SceneContext } from './common';
+import type { BeastKind, SceneContext } from './common';
 
 /** px of the 1920x1080 arena: where the feet are, and a gladiator's size in px per rig unit */
 const FEET = 1000;
@@ -19,7 +19,8 @@ export interface PairPlace {
  * ticker: call it before destroying `parent`.
  */
 export async function addFighterPair(
-  { add, rigs }: SceneContext, parent: Container, looks: readonly [Look, Look], places: readonly [PairPlace, PairPlace],
+  { add, addBeast, rigs }: SceneContext, parent: Container, looks: readonly [Look, Look], places: readonly [PairPlace, PairPlace],
+  beasts: readonly [BeastKind | undefined, BeastKind | undefined] = [undefined, undefined],
 ): Promise<() => void> {
   const shadow = groundShadowTexture();
   const added: unknown[] = [];
@@ -29,7 +30,10 @@ export async function addFighterPair(
     g.width = 5.2 * SCALE; g.height = 1.3 * SCALE;
     g.position.set(x + 0.35 * SCALE * facing, FEET);
     parent.addChild(g);
-    added.push(await add(looks[i], x, FEET - PELVIS_ABOVE_FEET * SCALE, SCALE, facing, parent, i * 0.7));
+    // a beast from the menagerie (#60) stands on its own four legs
+    const beast = beasts[i];
+    added.push(beast ? await addBeast(beast, x, FEET - PELVIS_ABOVE_FEET * SCALE, SCALE, facing, parent, i * 0.7)
+      : await add(looks[i], x, FEET - PELVIS_ABOVE_FEET * SCALE, SCALE, facing, parent, i * 0.7));
   }
   return () => {
     for (let i = rigs.length - 1; i >= 0; i--) if (added.includes(rigs[i].rig)) rigs.splice(i, 1);

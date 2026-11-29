@@ -1924,3 +1924,13 @@ Budynek ludusu w Brackwater: nowa warstwa `ludus` w `blender/town.py` na lewym t
 ### 2026-11-29 10:40 · Claude Code (goloburda05-hue) · #388 / 388-dungeon-backgrounds
 
 Tła wszystkich lochów (`blender/dungeon_bg.py`, nowe funkcje w `BUILDERS`, ten sam kadr co Kanały): Zalane Kopalnie (skała, stemple, wagonik z rudą, woda, deski, lampy), Grobowce Pod Wydmą (piaskowiec, nisze z dzbanami, rzeźbiony fryz, nawiany piasek, pochodnie), Krypty Pod Areną (nisze z czaszkami, sarkofagi, świece, kości), Grobowiec Pierwszego Kroku (płaskorzeźba w wykroku, kamienna skrzynia ze zwojem i drewnianą łyżką — jak SCENARIUSZ 6.6), Doły (krata, łańcuchy, poplamiony piasek, widzowie nad barierką). `assets/bg/dungeon_*.jpg`, `picture` w `src/data/dungeons.ts`, test `src/data/dungeons.test.ts` pilnuje, że każdy loch ma istniejący obrazek.
+
+### 2026-11-29 12:00 · Claude Code (goloburda05-hue) · #60 / 60-beasts
+
+Bestie z menażerii jako kukły na czterech łapach:
+- **Grafika** `blender/beasts.py` → `assets/chars/beasts/{lion,bear}/kit.json` + `sprites/body_*.png` w formacie zestawu gladiatora (kości ze stawami, warstwy, piwoty), więc rysuje je ten sam `PaperRig`. Bliższe nogi nad ciałem, dalsze za nim, ciemniejsze; lew ma grzywę na kości głowy. ⚠️ Zestawy bestii mają też „niewidzialne” kości o ludzkich nazwach (`arm_f_up`, `hand_f`…), żeby efekty statusów i `screenPoint` nie padały.
+- **Animacje** `src/anim/beastClips.ts`: idle, stęp przód/tył (pary po przekątnej), sus, szarża, zamach łapą (quick), skok z ugryzieniem (normal), stanięcie dęba i uderzenie obiema łapami (power), kulenie się (guard/block), trafienie, unik, odrzut, ryk (taunt), odpoczynek, śmierć. Te same nazwy, długości, przesunięcia i zdarzenia co ludzkie; każda inna nazwa (warianty broni, wykończenia) prowadzi do najbliższego klipu bestii (`beastClipFor`).
+- ⚠️ `src/rig/PaperRig.ts`: `turnedLayers` tylko dla zestawów z ramionami (bestie nie mają ćwierćobrotu). `src/scenes/common.ts`: `addBeast(kind, …)` w kontekście sceny (bestia trochę większa i postawiona łapami na podłodze).
+- **Ligi** (`src/data/leagues.ts`): lew zamiast Vesper Copperline w Gold (`gold-lion`, poz. 14), niedźwiedź zamiast Flavii Underarch w Champion (`champion-bear`, poz. 19); `PulpportBout.beast`, krawędzie w `ladderEdges.ts`. Plakat, arena, ekran wyniku (głowa bestii) i drabinka („Fight the lion”, portret z grzywą — `src/ui/beastHead.ts`) obsługują bestie. „Next opponent” po bestii wraca do ekranu przed walką.
+- Dev: `?view=aifight&beast=lion|bear`. Klucze `BEAST_OPPONENTS` to teraz `lion` / `bear`.
+- ❓ Mateusz: balans bestii przeliczyłem tylko krawędzią drabinki (0,95 / 0,97) — warto przepuścić `tools/ladderBalance.ts`. Szczury i psy do Kanałów (#309) można teraz dorobić tym samym sposobem.

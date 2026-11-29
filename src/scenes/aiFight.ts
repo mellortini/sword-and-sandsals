@@ -31,6 +31,9 @@ import { startMusic } from '../audio/music';
 import { CameraJuice, applyCamera } from '../ui/cameraJuice';
 import { reduceMotion } from '../ui/motion';
 import { FIGHT_LAYOUT } from './combatPlan';
+import { isBeastKind } from './common';
+import type { BeastKind } from './common';
+import { BEAST_OPPONENTS } from '../data/beasts';
 
 const LAYOUT = FIGHT_LAYOUT;
 /** seconds of breath before the next fighter acts */
@@ -46,7 +49,9 @@ const profileParam = (v: string | null): AiProfile | undefined => (v === 'aggres
  * Press, Hold back or Yield (keys P, H, Y). The result goes to the save like an automatic bout; then the town.
  */
 export async function showAiFight(context: SceneContext): Promise<SceneUpdate> {
-  const { world, params, ui, add, rigs } = context;
+  const { world, params, ui, add, addBeast, rigs } = context;
+  // a beast from the menagerie as the opponent (#60): `&beast=lion|bear`
+  const beast = isBeastKind(params.get('beast')) ? params.get('beast') as BeastKind : undefined;
   const arena = new Container();
   world.addChild(arena);
   // the painted stands come alive (#52): over the backdrop, under the fighters
@@ -86,7 +91,8 @@ export async function showAiFight(context: SceneContext): Promise<SceneUpdate> {
     return g;
   });
   const P = await add(fighters.player.look, LAYOUT.left, pelvisY, UNIT, 1, arena, 0);
-  const E = await add(fighters.enemy.look, W - LAYOUT.left, pelvisY, UNIT, -1, arena, 0.7);
+  const E = beast ? await addBeast(beast, W - LAYOUT.left, pelvisY, UNIT, -1, arena, 0.7)
+    : await add(fighters.enemy.look, W - LAYOUT.left, pelvisY, UNIT, -1, arena, 0.7);
   const fx = new FxLayer();
   arena.addChild(fx);
   // the crowd murmurs while the arena is shown (#18); it fades out with the scene
@@ -162,13 +168,13 @@ export async function showAiFight(context: SceneContext): Promise<SceneUpdate> {
     for (;;) {
       const start = ward && foe ? startWardBout(seed >>> 0, ward, foe) : createCombat(seed,
         { name: fighters.player.name, equipment: loadoutFromLook(fighters.player.look) },
-        { name: fighters.enemy.name, equipment: loadoutFromLook(fighters.enemy.look) });
+        beast ? { ...BEAST_OPPONENTS[beast].setup } : { name: fighters.enemy.name, equipment: loadoutFromLook(fighters.enemy.look) });
       presenter.reset(start);
       fighting = true;
       const outcome = await runFight(start, {
         pickers: {
           player: ward ? wardPicker(seed ^ 0x9e3779b9) : aiPicker(profiles.player, seed ^ 0x9e3779b9),
-          enemy: aiPicker(foe?.profile ?? profiles.enemy, seed ^ 0x85ebca6b),
+          enemy: aiPicker(beast ? BEAST_OPPONENTS[beast].profile : foe?.profile ?? profiles.enemy, seed ^ 0x85ebca6b),
         },
         present: (events, after) => presenter.present(events, after),
         pause: () => pause(TURN_PAUSE),

@@ -51,6 +51,7 @@ import { PROLOGUE_ROAD, PROLOGUE_START, applyStart, roadDue } from '../data/prol
 import { isFirstBout } from '../ui/rookieRules';
 import { showDungeon } from './dungeon';
 import { isKragmoorBout } from '../data/regions';
+import type { BeastKind } from '../data/beasts';
 import { SONG_FLAG, songScene } from '../core/song';
 import { openDialogue } from '../ui/dialogue';
 import { DIALOGUES } from '../data/dialogues';
@@ -70,6 +71,8 @@ import { nextOpponent } from './opponents';
 export interface ArenaFighter {
   readonly look: Look;
   readonly name: string;
+  /** a beast from the menagerie (#60): its own puppet and no gear */
+  readonly beast?: BeastKind;
   readonly attributes?: Partial<Attributes>;
   readonly level?: number;
   /** set when the opponent is the saved gladiator's nemesis (#209): it fights with what it remembers */
@@ -117,7 +120,7 @@ const pause = (sec: number) => new Promise<void>((r) => setTimeout(r, sec * 1000
 export async function showArena(
   context: SceneContext, fighters?: readonly [ArenaFighter, ArenaFighter], options: ArenaOptions = {},
 ): Promise<SceneUpdate> {
-  const { world, params, ui, add, rigs } = context;
+  const { world, params, ui, add, addBeast, rigs } = context;
   // a dungeon run (#308) is fought on its own floor: `?view=arena&dungeon=<id>`
   if (!fighters && params.has('dungeon')) return (await showDungeon(context)) ?? (() => undefined);
   const askedArena = params.get('arena');
@@ -169,7 +172,8 @@ export async function showArena(
     return g;
   });
   const P = await add(player.look, LAYOUT.left, pelvisY, UNIT, 1, arena, 0);
-  const E = await add(enemy.look, W - LAYOUT.left, pelvisY, UNIT, -1, arena, 0.7);
+  const E = enemy.beast ? await addBeast(enemy.beast, W - LAYOUT.left, pelvisY, UNIT, -1, arena, 0.7)
+    : await add(enemy.look, W - LAYOUT.left, pelvisY, UNIT, -1, arena, 0.7);
   const fx = new FxLayer();
   arena.addChild(fx);
   // the crowd murmurs while the arena is shown (#18); it fades out with the scene
@@ -415,6 +419,11 @@ export async function showArena(
         // #187: same gear, at most 5% stronger, at most one level above the player
         enemy = enemy.successor
           ?? { ...nextOpponent(enemy, career?.level ?? player.level ?? 1), nemesis: undefined, bout: undefined, equipment: undefined, profile: undefined };
+        // a beast's puppet cannot become a gladiator: a new opponent after a beast starts at the pre-fight screen
+        if (enemy.beast) {
+          location.search = '?view=prefight&foe=random';
+          return;
+        }
         await E.setLook(drawableLook(context.kit, enemy.look));
       }
       seed++;
