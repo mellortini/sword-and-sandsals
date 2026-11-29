@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SavedCharacter } from '../core/save';
 import { resolveAttributes } from '../core/stats';
 import { item } from '../data/equipment';
-import { buy, buyAndWear, compareWorn, lookWith, ownedOfFamily, saleOffers, sell, shopLeague, shopOffers, vendorLine } from './shopRules';
+import { buy, buyAndWear, compareWorn, lookWith, ownedOfFamily, saleOffers, sell, shopLeague, shopOffers, vendorLine, wareCard } from './shopRules';
 
 const c: SavedCharacter = {
   name: 'Aelia', level: 3, experience: 0, gold: 100, attributes: resolveAttributes({ charm: 10 }),
@@ -87,5 +87,22 @@ describe('shop rules', () => {
       expect(vendorLine(shop, 'hello', 0)).not.toBe(vendorLine(shop, 'hello', 1));
       expect(vendorLine(shop, 'hello', 2)).toBe(vendorLine(shop, 'hello', 0));
     }
+  });
+});
+
+describe('the ware card (#408)', () => {
+  it('lists a weapon’s numbers and price, marking what the gladiator cannot meet', () => {
+    const card = wareCard(c, 'weaponsmith', 'hammer2')!;
+    expect(card.offer.price).toBeGreaterThan(0);
+    expect(card.rows.map((r) => r.label)).toEqual(['Damage', 'Energy', 'Needs level', 'Needs Might']);
+    expect(card.rows[1].value).toBe('quick 5 · normal 8 · power 15');
+    expect(wareCard({ ...c, level: 1, attributes: resolveAttributes({ might: 2 }) }, 'weaponsmith', 'hammer1')!.rows
+      .filter((r) => r.unmet).map((r) => r.label)).toEqual(['Needs Might']);
+  });
+
+  it('shows armour and shields, and nothing for goods not sold here yet', () => {
+    expect(wareCard(c, 'armourer', 'helmet2')!.rows.map((r) => r.label)).toEqual(['Armour', 'Needs level']);
+    expect(wareCard(c, 'armourer', 'shield1')!.rows[0].label).toBe('Shield health');
+    expect(wareCard(c, 'weaponsmith', 'sword9')).toBeUndefined();
   });
 });

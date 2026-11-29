@@ -2044,3 +2044,7 @@ Głosy NPC przez ComfyUI (#74):
 
 - Drabinka skalibrowana od nowa (`data/ladderEdges.ts`); `calibrateLadder` przyjmuje też id jednej walki.
 - Otwarte: z młotem championi są łatwiejsi (72% wobec 58% z mieczem). Szczegóły w `docs/BALANS.md`.
+
+### 2026-11-29 23:55 · Claude Code (Mateusz) · #408 / 408-shop-card
+
+- Sklep: kliknięcie towaru nie kupuje, tylko otwiera kartę (statystyki, wymagania, cena, Back / Buy). Dane karty: `wareCard` w `ui/shopRules.ts`; style `.ware-card` w `ui/counter.css`. Zakładka Sell bez zmian (sprzedaje od razu).

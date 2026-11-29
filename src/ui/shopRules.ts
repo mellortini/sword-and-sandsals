@@ -5,6 +5,7 @@ import type { SavedCharacter } from '../core/save';
 import type { Look } from '../rig/PaperRig';
 import { ITEMS } from '../data/equipment';
 import { WEAPONS } from '../data/weapons';
+import { actionEnergy } from '../core/combat';
 import { findShield } from '../data/shields';
 import { applyInventory, gearItem, savedInventory, wear, weaponBase } from './gearRules';
 import { RARITY_PRICE, readLootId } from '../core/lootId';
@@ -51,6 +52,31 @@ export function shopOffers(c: SavedCharacter, shop: Shop): ShopOffer[] {
       affordable: c.gold >= price, wearNote,
     };
   });
+}
+
+export interface WareRow {
+  readonly label: string;
+  readonly value: string;
+  /** a requirement the gladiator does not meet yet */
+  readonly unmet?: boolean;
+}
+
+/** the card a click on a ware opens (#408): the offer and its numbers, line by line; undefined if not sold here now */
+export function wareCard(c: SavedCharacter, shop: Shop, id: string): { offer: ShopOffer; rows: WareRow[] } | undefined {
+  const offer = shopOffers(c, shop).find((o) => o.id === id);
+  if (!offer) return undefined;
+  const info = gearItem(id)!;
+  // "Armour 12", "Damage 9", "Shield 30": the piece's own number
+  const [, label, value] = /^(.*?) (\d+)/.exec(offer.stat)!;
+  const rows: WareRow[] = [{ label: label === 'Shield' ? 'Shield health' : label, value }];
+  const blade = WEAPONS.find((w) => w.id === id);
+  if (blade) {
+    const energy = (['quick', 'normal', 'power'] as const).map((kind) => `${kind} ${actionEnergy(kind, blade)}`);
+    rows.push({ label: 'Energy', value: energy.join(' · ') });
+  }
+  rows.push({ label: 'Needs level', value: `${info.minLevel}`, unmet: c.level < info.minLevel });
+  if (info.minMight) rows.push({ label: 'Needs Might', value: `${info.minMight}`, unmet: c.attributes.might < info.minMight });
+  return { offer, rows };
 }
 
 export interface SaleOffer { readonly index: number; readonly id: string; readonly name: string; readonly stat: string; readonly price?: number }
