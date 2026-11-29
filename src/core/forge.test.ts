@@ -38,7 +38,7 @@ it('adds stats through the normal inventory and combat loadout', () => {
   const setup = equipmentLoadout(armed.equipped);
   expect(setup).toMatchObject({ helmet: 1, weapon: 'sword1^+3', improvements: { helmet: 2 } });
   expect(createCombat(1, { equipment: setup }).fighters.player).toMatchObject({
-    stats: { armour: 3, attackPower: 12 }, armourByZone: { head: 3 },
+    stats: { armour: 3, attackPower: 13 }, armourByZone: { head: 3 },
   });
 });
 

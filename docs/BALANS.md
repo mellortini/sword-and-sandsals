@@ -419,3 +419,38 @@ champion 60%; Silver–Kragmoor w tierze przeciwnika 80 / 78 / 75 / 72 / 70%, ch
 - Cele liczone są bez umiejętności, technik i afiksów gracza; z nimi walki będą łatwiejsze. Człowiek może grać lepiej lub gorzej niż AI.
 - Przestrojenie po zmianie walki lub broni (ok. 25 min): `$env:LADDER_CALIBRATE=1; npm test -- src/core/ladderBalance.test.ts --silent=false -t calibrates`.
 - `tools/economy.ts` nadal liczy walki z równym sobie, nie z drabinką.
+
+## Rodziny broni (#404)
+
+Zmienione wartości (`data/weapons.ts`, `core/weapons.ts`); premia do obrażeń ponad bazę tieru:
+
+| | miecz | topór | włócznia | młot | trójząb |
+|---|---:|---:|---:|---:|---:|
+| było | 0 | +2 | 0 | +4 | 0 |
+| jest | +1 | 0 | +2 | 0 | +1 |
+
+Mocny cios młotem omija teraz 10% pancerza (było 35%) i nadal ogłusza. Rozdarcie topora i odepchnięcie włóczni bez zmian.
+
+**Pomiar** (jak w „Rodziny broni” wyżej: te same atrybuty i pancerz, 300 par, średnia przeciw pozostałym; pierwsza trójka
+w nawiasie to wynik sprzed zmiany):
+
+| tier | miecz | topór | włócznia | młot | trójząb |
+|---|---:|---:|---:|---:|---:|
+| 3 | 47% (40) | 54% (63) | 54% (38) | 50% (71) | 46% (37) |
+| 6 | 49% (43) | 48% (55) | 51% (42) | 52% (65) | 52% (45) |
+| 9 | 47% (42) | 51% (53) | 49% (42) | 54% (68) | 50% (45) |
+
+Miecz i topór z tarczą swojego tieru przeciw młotowi i włóczni: 43–61% (300 par na zestawienie).
+
+**Drabinka po ponownej kalibracji** (45 walk, nowe `data/ladderEdges.ts`). Kontrola na innych losowaniach (600 walk,
+miecz, tier celu): zwykli 74–83% średnio w lidze (Bronze 83% tier niżej), championi 58–61%; każda walka ok. ±5 pkt od celu.
+Cała drabinka z każdą bronią (300 walk na szczebel; zwykli / championi): miecz 78 / 60, topór 79 / 64, włócznia 79 / 61,
+młot 79 / 65, trójząb 78 / 61.
+
+**Progi:** w brygadziście Kragmoor, półfinale i finale turnieju jeden punkt atrybutu zmieniał wynik o 20–60 punktów
+(np. Corvin: 96% → 70% → 29% przy edge 1,148 → 1,15 → 1,168), więc sam `edge` nie trafiał w cel. Te trzy dostały dodatkową
+Vitality (`LADDER_VITALITY`: 11 / 14 / 7), która zmienia wynik płynnie. Po zmianie walki lub broni trzeba je sprawdzić osobno:
+`calibrateLadder` zachowuje te punkty, ale ich nie dobiera.
+
+Ceny i wymagania Might broni bez zmian (młot nadal najdroższy, miecz najtańszy). Tabele sprzętu, atrybutów i Prób
+wyżej liczono przed tą zmianą.

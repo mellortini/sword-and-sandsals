@@ -2026,3 +2026,9 @@ Głosy NPC przez ComfyUI (#74):
 - Podpięte: dymek sprzedawcy (`dressRoom` w `counter.ts`) i cytat championa na plakacie przed walką (`preFight.ts`).
 - `tools/voices.py <lines.json>`: Qwen3-TTS VoiceClone w ComfyUI (sprzedawcy — brytyjska próbka, championi — lektor), ffmpeg → mono mp3, przycięcie „dogadywania” po kwestii, `VOICE_SEED` zmienia ziarno. Listę kwestii eksportujcie z `VOICE_LINES` do JSON.
 - 12 nagrań. Nowa kwestia championa = `python -I tools/voices.py <lines.json>` (nagrywa tylko brakujące/zmienione).
+
+### 2026-11-29 18:35 · Claude Code (Mateusz) · #404 / 404-weapon-balance
+
+- Bronie wyrównane: premie obrażeń miecz +1, topór 0, włócznia +2, młot 0, trójząb +1; mocny cios młotem omija 10% pancerza (było 35%). Każda rodzina 46–54%.
+- Drabinka (45 walk) skalibrowana od nowa; nowe `LADDER_VITALITY` w `data/ladderEdges.ts` dla trzech walk z progami. Po zmianie walki/broni: kalibracja jeszcze raz. Szczegóły: `docs/BALANS.md` → „Rodziny broni”.
+- Ceny i wymagania broni bez zmian.

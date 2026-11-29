@@ -16,6 +16,7 @@ import { rivalAttributes } from '../src/core/rivals';
 import { afterTrialBout, startTrial } from '../src/core/trials';
 import type { Attributes, FighterSetup } from '../src/core/types';
 import { MASTERS, trialOpponent } from '../src/data/masters';
+import { LADDER_VITALITY } from '../src/data/ladderEdges';
 import { LADDER_SHAPES, PULPPORT_LEAGUES } from '../src/data/leagues';
 import { KRAGMOOR_LADDER, RED_SANDS_LADDER } from '../src/data/regions';
 import { AURELON_TOURNAMENT } from '../src/data/tournament';
@@ -86,7 +87,9 @@ export function calibrateLadder(bouts = 1000, league?: string) {
     let low = 0.5, high = 1.6, best = { edge: 1, win: -100 };
     for (let k = 0; k < 9; k++) {
       const edge = Math.round(((low + high) / 2) * 1000) / 1000;
-      const win = heroWins(hero, { ...setup, attributes: rivalAttributes(LADDER_SHAPES.get(id)!, level, edge, minMight) }, profile, bouts, 379);
+      const attributes = rivalAttributes(LADDER_SHAPES.get(id)!, level, edge, minMight);
+      attributes.vitality += LADDER_VITALITY[id] ?? 0;
+      const win = heroWins(hero, { ...setup, attributes }, profile, bouts, 379);
       if (Math.abs(win - target.win) < Math.abs(best.win - target.win)) best = { edge, win };
       if (win > target.win) low = edge; else high = edge;
     }
