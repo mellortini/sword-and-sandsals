@@ -4,8 +4,8 @@ transparent layer per building, so the town scene (#30) can light up the buildin
 
   python -I tools/blender.py blender/town.py -- [samples] [only,...]
 
-`only` renders some of: bg, trophies, leagues, temple, enchanter, skills, weaponsmith, forge, armourer, trainer,
-tavern (town.json is always rewritten in full from the geometry). Output: assets/bg/town_<id>.png + town.json.
+`only` renders some of: bg, trophies, leagues, temple, enchanter, skills, monument, weaponsmith, forge, armourer, trainer,
+tavern, lights (town.json is always rewritten in full from the geometry). Output: assets/bg/town_<id>.png + town.json.
 
 Three rows, back to front: the arena between the triumphal arch and the temple (baseline y = 560), the tholos and the
 academy on the middle terrace (y = 725), the shops on the forum (y = 995). The road from the arena gate down the
@@ -438,7 +438,7 @@ def background():
     cypress(282, 722, 112, 28, 2.45)
     for x, r, fl in ((40, 26, 5), (250, 22, 4), (1600, 22, 4), (1900, 28, 5), (1080, 20, 3), (840, 20, 3)):
         bush(x, 712, r, 2.6, fl)
-    # fountain on the left of the road, a marble gladiator on the right
+    # fountain on the left of the road; the First Step's monument on the right (its own layer)
     fx, fy = FOUNTAIN
     E(fx, fy, 110, 22, TRAV_D, 2.65, 0.14)
     E(fx, fy - 4, 96, 16, WATER, 2.8, 0.04)
@@ -454,15 +454,7 @@ def background():
         poly(pts + [(x + side * 3, y + 4) for x, y in reversed(pts)], WATER_L, 3.04, 0.02)
         pts = [(fx + side * (40 + 34 * t), fy - 66 + 60 * t * t) for t in [i / 8 for i in range(9)]]
         poly(pts + [(x + side * 3, y + 3) for x, y in reversed(pts)], WATER_L, 3.04, 0.02)
-    sx, sy = 1225, 742                                       # statue on a plinth
-    B(sx - 34, sy - 58, sx + 34, sy, TRAV, 2.7, 0.16, 3)
-    B(sx - 40, sy - 64, sx + 40, sy - 54, TRAV_L, 2.86, 0.08, 2)
-    B(sx - 40, sy - 6, sx + 40, sy + 4, TRAV_D, 2.86, 0.08, 2)
-    poly([(sx - 14, sy - 64), (sx - 10, sy - 110), (sx - 18, sy - 150), (sx + 16, sy - 152), (sx + 12, sy - 110), (sx + 16, sy - 64)], MARBLE, 2.9, 0.12)
-    E(sx, sy - 166, 12, 13, MARBLE, 2.92, 0.1, 20)
-    poly([(sx + 14, sy - 148), (sx + 40, sy - 186), (sx + 46, sy - 182), (sx + 22, sy - 140)], MARBLE, 2.94, 0.08)   # raised sword arm
-    poly([(sx + 40, sy - 186), (sx + 50, sy - 228), (sx + 55, sy - 226), (sx + 47, sy - 184)], MARBLE_D, 2.96, 0.05)
-    E(sx - 22, sy - 120, 14, 22, MARBLE_D, 2.96, 0.08, 20)                   # shield
+    # the statue on the right of the road is the First Step's monument: its own layer, `monument()` (#375)
     # hedge line between the terrace and the forum
     for x0, x1 in ((-30, road_x(770)[0] - 20), (road_x(770)[1] + 20, 1950)):
         B(x0, 752, x1, 784, HEDGE_D, 3.1, 0.12, 12)
@@ -669,6 +661,34 @@ def enchanter():
         star(x, y, r, GOLD, 1.7)
     for x, m in ((cx - 132, TEAL), (cx + 132, PURPLE)):                     # potion amphorae
         amphora(x, base - 2, 0.7, 2.0, m)
+
+
+def monument():
+    """the First Step's monument (#375): the legendary Master from Kamionka, a cobbler's son, caught mid-step with his
+    sword raised, on a plinth with a bronze plaque. Its own layer, so the town can light it and read the plaque"""
+    sx, sy = 1225, 742
+    B(sx - 34, sy - 58, sx + 34, sy, TRAV, 2.7, 0.16, 3)
+    B(sx - 40, sy - 64, sx + 40, sy - 54, TRAV_L, 2.86, 0.08, 2)
+    B(sx - 40, sy - 6, sx + 40, sy + 4, TRAV_D, 2.86, 0.08, 2)
+    B(sx - 20, sy - 42, sx + 20, sy - 22, BRONZE, 2.88, 0.04, 2)              # the plaque
+    for i in range(3):
+        B(sx - 14, sy - 38 + i * 6, sx + 14 - i * 6, sy - 36 + i * 6, TRAV_D, 2.93, 0.01)
+    # a step forward: the near leg ahead and bent, the far one behind
+    poly([(sx - 4, sy - 64), (sx + 18, sy - 64), (sx + 14, sy - 96), (sx + 2, sy - 100)], MARBLE_D, 2.9, 0.1)
+    poly([(sx - 22, sy - 64), (sx - 8, sy - 64), (sx - 2, sy - 100), (sx - 14, sy - 98)], MARBLE_D, 2.89, 0.1)
+    # the body in a short tunic and a cobbler's apron, the head turned to the road
+    poly([(sx - 16, sy - 96), (sx + 16, sy - 96), (sx + 14, sy - 150), (sx - 14, sy - 152)], MARBLE, 2.92, 0.04)
+    poly([(sx - 10, sy - 98), (sx + 12, sy - 98), (sx + 9, sy - 132), (sx - 7, sy - 132)], MARBLE_D, 3.0, 0.02)
+    E(sx + 2, sy - 166, 12, 13, MARBLE, 2.94, 0.05, 20)
+    # the raised sword arm, and the far hand open, as if showing the step
+    poly([(sx + 12, sy - 146), (sx + 38, sy - 182), (sx + 44, sy - 178), (sx + 20, sy - 138)], MARBLE, 3.05, 0.03)
+    poly([(sx + 38, sy - 182), (sx + 48, sy - 228), (sx + 53, sy - 226), (sx + 45, sy - 180)], MARBLE_D, 3.1, 0.03)
+    poly([(sx - 12, sy - 144), (sx - 34, sy - 124), (sx - 30, sy - 119), (sx - 8, sy - 136)], MARBLE, 3.05, 0.03)
+    E(sx - 34, sy - 120, 6, 6, MARBLE, 3.1, 0.03, 14)
+    # a laurel wreath somebody from Kamionka left at his feet
+    for i in range(7):
+        a = math.pi * (0.1 + 0.8 * i / 6)
+        E(sx + 30 * math.cos(a), sy - 64 - 6 * math.sin(a), 5, 3, paper('laurel_l', '#7a9a48'), 3.15, 0.02, 12)
 
 
 def skills():
@@ -911,7 +931,7 @@ def flame_sprite():
 # src/ui/town.ts (`gear` is the player's own pack and has no building)
 BUILDINGS = [
     ('trophies', 'Hall of Fame', trophies), ('leagues', 'Arena', leagues), ('temple', 'Hospice of St. Lumen', temple),
-    ('enchanter', 'Enchantress', enchanter), ('skills', 'Academy', skills),
+    ('enchanter', 'Enchantress', enchanter), ('skills', 'Academy', skills), ('monument', 'Monument of the First Step', monument),
     ('weaponsmith', 'Weaponsmith', weaponsmith), ('forge', 'Forge', forge), ('armourer', 'Armourer', armourer),
     ('trainer', 'Trainer', trainer), ('tavern', 'Tavern', tavern),
 ]
