@@ -13,7 +13,7 @@ describe('weapon moves', () => {
   it('uses the equipped weapon from an inventory loadout', () => {
     const state = createCombat(1, { equipment: { weapon: 'spear3' }, position: 4 }, { position: 7 });
     expect(state.fighters.player.weapon?.id).toBe('spear3');
-    expect(state.fighters.player.stats.attackPower).toBe(13);
+    expect(state.fighters.player.stats.attackPower).toBe(15);
     expect(getActionOptions(state).some((option) => option.action === 'normal')).toBe(true);
   });
   it('tears on a landed heavy axe attack and ticks immediately on the next turn', () => {
@@ -30,7 +30,7 @@ describe('weapon moves', () => {
     const enemy = { equipment: { helmet: 8, armor: 8, shoulders: 8, greaves: 8, boots: 8 } };
     const hammer = performAction(equipped('hammer1', 1, enemy), 'power');
     const [attack] = attacks(hammer.events);
-    const [samePower] = attacks(performAction(equipped('sword3', 1, enemy), 'power').events);
+    const [samePower] = attacks(performAction(equipped('axe1', 1, enemy), 'power').events);
     expect(attack.damage).toBeGreaterThan(samePower.damage);
     expect(hammer.events).toContainEqual(expect.objectContaining({ type: 'status', kind: 'stunned', skipped: true }));
     expect(hammer.state.active).toBe('player');

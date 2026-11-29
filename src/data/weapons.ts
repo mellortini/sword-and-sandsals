@@ -44,12 +44,12 @@ interface FamilyBalance {
 }
 
 const FAMILIES: Record<WeaponFamily, FamilyBalance> = {
-  sword: { name: 'Sword', damageType: 'cut', damageBonus: 0, speed: 1, range: 2, mightBonus: 0, armourPriceShare: 0.45 },
-  axe: { name: 'Axe', damageType: 'cut', damageBonus: 2, speed: 0.88, range: 2, mightBonus: 2, armourPriceShare: 0.5 },
-  spear: { name: 'Spear', damageType: 'pierce', damageBonus: 0, speed: 1.05, range: 3, mightBonus: 1, armourPriceShare: 0.55 },
-  hammer: { name: 'Hammer', damageType: 'crush', damageBonus: 4, speed: 0.72, range: 1.5, mightBonus: 4, armourPriceShare: 0.6 },
+  sword: { name: 'Sword', damageType: 'cut', damageBonus: 1, speed: 1, range: 2, mightBonus: 0, armourPriceShare: 0.45 },
+  axe: { name: 'Axe', damageType: 'cut', damageBonus: 0, speed: 0.88, range: 2, mightBonus: 2, armourPriceShare: 0.5 },
+  spear: { name: 'Spear', damageType: 'pierce', damageBonus: 2, speed: 1.05, range: 3, mightBonus: 1, armourPriceShare: 0.55 },
+  hammer: { name: 'Hammer', damageType: 'crush', damageBonus: 0, speed: 0.72, range: 1.5, mightBonus: 4, armourPriceShare: 0.6 },
   // #258: one hand, a spear's reach (as long as one); the other hand throws the net once a bout
-  trident: { name: 'Trident', damageType: 'pierce', damageBonus: 0, speed: 1, range: 3, mightBonus: 1, armourPriceShare: 0.55 },
+  trident: { name: 'Trident', damageType: 'pierce', damageBonus: 1, speed: 1, range: 3, mightBonus: 1, armourPriceShare: 0.55 },
 };
 
 const weaponCatalogue: Weapon[] = TIERS.flatMap((balance, index) => {

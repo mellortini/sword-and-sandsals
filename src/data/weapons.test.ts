@@ -32,8 +32,8 @@ it('prices weapons against armour from the same tier and uses the same minimum l
 });
 
 it('models distinct family roles at the same tier', () => {
-  expect(weapon('sword', 5)).toMatchObject({ damageType: 'cut', range: 2, speed: 1 });
-  expect(weapon('axe', 5)).toMatchObject({ damageType: 'cut', damage: 16 });
-  expect(weapon('spear', 5)).toMatchObject({ damageType: 'pierce', range: 3 });
-  expect(weapon('hammer', 5)).toMatchObject({ damageType: 'crush', damage: 18, speed: 0.72 });
+  expect(weapon('sword', 5)).toMatchObject({ damageType: 'cut', damage: 15, range: 2, speed: 1 });
+  expect(weapon('axe', 5)).toMatchObject({ damageType: 'cut', damage: 14 });
+  expect(weapon('spear', 5)).toMatchObject({ damageType: 'pierce', damage: 16, range: 3 });
+  expect(weapon('hammer', 5)).toMatchObject({ damageType: 'crush', damage: 14, speed: 0.72 });
 });

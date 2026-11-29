@@ -5,7 +5,7 @@ import type { League } from '../core/leagues';
 import type { Attributes, FighterSetup } from '../core/types';
 import type { Look } from '../rig/PaperRig';
 import { CHAMPION_DIALOGUE } from './dialogue';
-import { LADDER_EDGE } from './ladderEdges';
+import { LADDER_EDGE, LADDER_VITALITY } from './ladderEdges';
 import { weapon, WEAPONS } from './weapons';
 import { rivalAttributes } from '../core/rivals';
 import type { Weapon, WeaponFamily } from './weapons';
@@ -31,7 +31,9 @@ export function ladderAttributes(
 ): Attributes {
   const blade = WEAPONS.find((w) => w.id === equipment?.weapon);
   LADDER_SHAPES.set(id, shape ?? {});
-  return rivalAttributes(shape ?? {}, level, LADDER_EDGE[id] ?? 1, blade?.minMight);
+  const out = rivalAttributes(shape ?? {}, level, LADDER_EDGE[id] ?? 1, blade?.minMight);
+  out.vitality += LADDER_VITALITY[id] ?? 0;
+  return out;
 }
 
 function contender(

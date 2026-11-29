@@ -59,7 +59,7 @@ export function weaponReach(weapon?: CombatWeapon): number {
 export function weaponMove(kind: AttackKind, weapon?: CombatWeapon): WeaponMove {
   if (weapon?.family === 'daggers') return { ...STANDARD, strikes: 2, damageMultiplier: 0.6 };
   if (weapon?.family === 'axe' && (kind === 'power' || kind === 'charge')) return { ...STANDARD, status: 'torn' };
-  if (kind === 'power' && weapon?.family === 'hammer') return { ...STANDARD, armourMultiplier: 0.65, status: 'stunned' };
+  if (kind === 'power' && weapon?.family === 'hammer') return { ...STANDARD, armourMultiplier: 0.9, status: 'stunned' };
   if (kind === 'power' && weapon?.family === 'spear') return { ...STANDARD, knockback: 1.6 };
   return STANDARD;
 }
