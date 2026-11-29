@@ -1,7 +1,7 @@
 import type { AiProfile } from '../core/ai';
 import type { StatusKind } from '../core/status';
 import type { Attributes, FighterSetup } from '../core/types';
-import { PULPPORT_LEGEND } from './leagues';
+import { ladderAttributes, PULPPORT_LEGEND } from './leagues';
 import type { PulpportBout } from './leagues';
 import { weapon } from './weapons';
 import type { WeaponFamily } from './weapons';
@@ -51,7 +51,8 @@ function kraftmoorRival({ id, name, level, profile, face, tier, family, strength
     appearance: { skin: (face + 2) % 10, face, hair: (face + 3) % 10, hairColor: face % 4, beard: face % 3 },
     setup: {
       name, level,
-      attributes: { might: 21, guard: 15, vitality: 14, stamina: 14, agility: 11, precision: 14, ...strengths },
+      attributes: ladderAttributes(id, level, { might: 21, guard: 15, vitality: 14, stamina: 14, agility: 11, precision: 14, ...strengths },
+        { weapon: `${family}${tier}` }),
       equipment: { helmet: tier, armor: tier, shoulders: tier, greaves: tier, boots: tier, weapon: `${family}${tier}` },
     },
   };

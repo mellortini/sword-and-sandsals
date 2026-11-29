@@ -1879,3 +1879,9 @@ Samouczek pierwszej walki: zasady `src/ui/tutorialRules.ts` (4 lekcje: podejdź,
 - AI gladiatorów (aggressor, defender) myśli silnikiem walki (`core/ai.ts`); stare zostało jako `chooseByInstinct` (bestie). Wagi dostrojone: agresor przeciw obrońcy 49–52%.
 - Nowe `tools/ladderBalance.ts` + `src/core/ladderBalance.test.ts` (w CI mały przebieg). Wyniki w `docs/BALANS.md`.
 - ⚠️ Drabinka: równo rozwinięty bohater w sprzęcie swojego tieru wygrywa 99–100% wszystkich 36 walk, bo przeciwnicy dostają ok. 2 punkty na poziom, a gracz 5. Do tego młot i topór wyraźnie biją resztę broni, a Stamina jest słaba. Nic z tego nie zmieniałem — czeka na decyzję.
+
+### 2026-11-29 01:40 · Claude Code (Mateusz) · #379 / 379-ladder-scale
+
+- Drabinka przeskalowana: atrybuty zawodnika w danych to teraz **kształt**; punkty liczy `core/rivals.ts` (pula bohatera × `data/ladderEdges.ts`). Nowy zawodnik drabinki → wpis w edges (inaczej 1,0) i najlepiej kalibracja (`LADDER_CALIBRATE=1`).
+- `DEFAULT_ATTRIBUTES` przeniesione do `core/attributes.ts` (`data/leagues` nie może importować `core/stats` — cykl).
+- ⚠️ `championWard` bierze atrybuty z walki, więc oszczędzony champion jako podopieczny jest teraz wyraźnie silniejszy — do sprawdzenia w balansie podopiecznych. Losowe walki („Arena bout”) bez zmian. Wyniki: `docs/BALANS.md` → „Przeskalowana drabinka”.

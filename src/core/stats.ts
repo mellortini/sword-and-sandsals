@@ -1,18 +1,8 @@
+import { DEFAULT_ATTRIBUTES } from './attributes';
 import { equipmentTotals } from './inventory';
 import { combatWeapon } from './weapons';
 import { setTotals } from './sets';
 import type { AttackKind, Attributes, CombatAction, EquipmentLoadout, FighterStats } from './types';
-
-const DEFAULT_ATTRIBUTES: Readonly<Attributes> = {
-  might: 5,
-  agility: 5,
-  precision: 5,
-  guard: 5,
-  vitality: 5,
-  stamina: 5,
-  charm: 5,
-  arcana: 5,
-};
 
 const ATTACKS: Record<AttackKind, { accuracy: number; power: number }> = {
   quick: { accuracy: 80, power: 0.7 },

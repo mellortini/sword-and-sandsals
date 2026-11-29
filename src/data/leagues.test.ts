@@ -87,4 +87,4 @@ it('checks each new champion against a contender and the champion of the precedi
     expect(contender, `${league} champion against its last contender`).toBeGreaterThan(60);
     expect(previousChampion, `${league} champion against the previous champion`).toBeGreaterThan(60);
   }
-});
+}, 120_000);   // evenly matched bouts (#379) run long

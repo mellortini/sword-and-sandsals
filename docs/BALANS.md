@@ -392,3 +392,30 @@ więc liczb nie należy porównywać wprost), poziomy 5 / 12 / 20: Old Hask 77 /
 
 **Do decyzji:** (1) przeskalowanie drabinki i docelowa krzywa, (2) osłabienie młota i topora albo wzmocnienie reszty,
 (3) wzmocnienie Staminy, a na wyższych poziomach Might i Vitality.
+
+## Przeskalowana drabinka (#379)
+
+Zastępuje wynik „Drabinka” z #360. Każdy zawodnik drabinki (36 walk) dostaje pulę punktów bojowych bohatera swojego
+poziomu (`40 + 5 × (poziom − 1)`) × własny `edge` (`data/ladderEdges.ts`, 0,81–1,09) w proporcjach swojego dawnego
+kształtu (`core/rivals.ts`; Might nie spada poniżej wymagań broni; Charm i Arcana bez zmian). Sprzęt bez zmian.
+
+**Cele** (bohater: punkty równo w 6 bojowych, miecz, AI agresora): Bronze w tierze niżej 90 / 85 / 82 / 78 / 75%,
+champion 60%; Silver–Kragmoor w tierze przeciwnika 80 / 78 / 75 / 72 / 70%, champion 57%.
+
+**Kontrola na innych losowaniach niż kalibracja** (600 walk na szczebel; Z = zwykli, średnia; C = champion):
+
+| liga | tier celu Z / C | cały komplet tieru przeciwnika Z / C | tier niżej Z / C | bez pancerza, średnia | z młotem (tier celu) Z / C |
+|---|---:|---:|---:|---:|---:|
+| Bronze | 82 / 59 | 91* / 87 | 78* / 59 | 71 | 95 / 82 |
+| Silver | 75 / 58 | 75 / 58 | 42* / 27 | 27 | 86 / 76 |
+| Gold | 76 / 60 | 76 / 60 | 57* / 37 | 22 | 86 / 78 |
+| Champion | 77 / 60 | 77 / 60 | 56* / 48 | 10 | 85 / 75 |
+| Legend | 74 / 59 | 74 / 59 | 53* / 35 | 7 | 84 / 75 |
+| Kragmoor | 75 / 55 | 75 / 55 | 56* / 42 | 13 | 83 / 73 |
+
+\* średnia całej ligi razem z championem.
+
+- Młot nadal daje ok. +10 pkt zwykłym i +18–23 pkt championom: to osobny problem rodzin broni.
+- Cele liczone są bez umiejętności, technik i afiksów gracza; z nimi walki będą łatwiejsze. Człowiek może grać lepiej lub gorzej niż AI.
+- Przestrojenie po zmianie walki lub broni (ok. 25 min): `$env:LADDER_CALIBRATE=1; npm test -- src/core/ladderBalance.test.ts --silent=false -t calibrates`.
+- `tools/economy.ts` nadal liczy walki z równym sobie, nie z drabinką.

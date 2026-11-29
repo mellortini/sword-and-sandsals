@@ -4,6 +4,7 @@
  *  - weapon families against each other with the same attributes and armour;
  *  - attributes: six points put into one attribute against the same six spread over the combat six;
  *  - the Masters' trials at several hero levels.
+ * `calibrateLadder` retunes every bout's edge (`data/ladderEdges.ts`) after a change to the combat or the weapons.
  * The hero is played by the thinking AI (aggressor), so a careful human should do at least as well.
  *
  *   npm test -- src/core/ladderBalance.test.ts --silent=false
@@ -11,12 +12,13 @@
 import { chooseAction } from '../src/core/ai';
 import type { AiProfile } from '../src/core/ai';
 import { createCombat, performAction } from '../src/core/combat';
+import { rivalAttributes } from '../src/core/rivals';
 import { afterTrialBout, startTrial } from '../src/core/trials';
 import type { Attributes, FighterSetup } from '../src/core/types';
 import { MASTERS, trialOpponent } from '../src/data/masters';
-import { PULPPORT_LEAGUES } from '../src/data/leagues';
+import { LADDER_SHAPES, PULPPORT_LEAGUES } from '../src/data/leagues';
 import { KRAGMOOR_LADDER } from '../src/data/regions';
-import { weapon, WEAPON_FAMILIES } from '../src/data/weapons';
+import { weapon, WEAPON_FAMILIES, WEAPONS } from '../src/data/weapons';
 import type { WeaponFamily } from '../src/data/weapons';
 import { compareContenders } from './balance';
 
@@ -38,10 +40,10 @@ function kit(tier: number, family: WeaponFamily = 'sword') {
 const percent = (wins: number, fights: number) => Math.round((wins / fights) * 1000) / 10;
 
 /** the hero always moves first, as in the game */
-function heroWins(hero: FighterSetup, enemy: FighterSetup, profile: AiProfile, bouts: number): number {
+function heroWins(hero: FighterSetup, enemy: FighterSetup, profile: AiProfile, bouts: number, salt = 360): number {
   let wins = 0;
   for (let i = 0; i < bouts; i++) {
-    if (bout((Math.imul(i + 1, 0x9e3779b1) + 360) >>> 0, hero, enemy, profile).winner === 'player') wins++;
+    if (bout((Math.imul(i + 1, 0x9e3779b1) + salt) >>> 0, hero, enemy, profile).winner === 'player') wins++;
   }
   return percent(wins, bouts);
 }
@@ -57,23 +59,47 @@ function bout(seed: number, hero: FighterSetup, enemy: FighterSetup, profile: Ai
   return state;
 }
 
+const rungs = () => [
+  ...Object.entries(PULPPORT_LEAGUES).flatMap(([league, list]) => list.map((b, i) => ({ league, step: i, ...b, isChampion: i === list.length - 1 }))),
+  ...KRAGMOOR_LADDER.map((b, i) => ({ league: 'kragmoor', step: i, ...b, isChampion: i === KRAGMOOR_LADDER.length - 1 })),
+];
+
+/**
+ * The win rate each bout is tuned to (#379), the hero's gear and edge aside: Bronze is met a tier below the fighter's
+ * weapon (its key gear is paid for only near its end), the later leagues in gear of that tier.
+ */
+export function ladderTarget(league: string, step: number, champion: boolean): { win: number; below: boolean } {
+  if (league === 'bronze') return { win: champion ? 60 : [90, 85, 82, 78, 75][step], below: true };
+  return { win: champion ? 57 : [80, 78, 75, 72, 70][step], below: false };
+}
+
+/** bisects every bout's edge until the hero wins its target share; the result goes into `data/ladderEdges.ts` */
+export function calibrateLadder(bouts = 1000) {
+  return rungs().map(({ league, step, isChampion, id, level, profile, setup }) => {
+    const target = ladderTarget(league, step, isChampion);
+    const tier = weaponTier(setup) - (target.below ? 1 : 0);
+    const hero = { level, attributes: heroAttributes(level), equipment: kit(tier) };
+    const minMight = WEAPONS.find((w) => w.id === setup.equipment?.weapon)?.minMight;
+    let low = 0.5, high = 1.6, best = { edge: 1, win: -100 };
+    for (let k = 0; k < 9; k++) {
+      const edge = Math.round(((low + high) / 2) * 1000) / 1000;
+      const win = heroWins(hero, { ...setup, attributes: rivalAttributes(LADDER_SHAPES.get(id)!, level, edge, minMight) }, profile, bouts, 379);
+      if (Math.abs(win - target.win) < Math.abs(best.win - target.win)) best = { edge, win };
+      if (win > target.win) low = edge; else high = edge;
+    }
+    return { league, id, level, target: target.win, ...best };
+  });
+}
+
 export function simulateLadder(bouts = 400) {
-  const rungs = [
-    ...Object.entries(PULPPORT_LEAGUES).flatMap(([league, list]) => list.map((b) => ({ league, ...b }))),
-    ...KRAGMOOR_LADDER.map((b) => ({ league: 'kragmoor', ...b })),
-  ];
-  return rungs.map(({ league, id, level, profile, setup }) => {
+  return rungs().map(({ league, id, level, profile, setup }) => {
     const tier = weaponTier(setup);
     const full = { level, attributes: heroAttributes(level) };
-    // the slow growth the league's own fighters have: how much of the margin is the hero's attribute points alone
-    const slow = 5 + Math.floor((level - 1) / 4);
-    const asRival = { level, attributes: Object.fromEntries(COMBAT.map((k) => [k, slow])) };
     return {
       league, id, level, tier,
       sameTier: heroWins({ ...full, equipment: kit(tier) }, setup, profile, bouts),
       tierBelow: heroWins({ ...full, equipment: kit(tier - 1) }, setup, profile, bouts),
       noArmour: heroWins({ ...full, equipment: { weapon: `sword${tier}` } }, setup, profile, bouts),
-      rivalGrowth: heroWins({ ...asRival, equipment: kit(tier) }, setup, profile, bouts),
     };
   });
 }
@@ -145,5 +171,15 @@ export function simulateTrials(runs = 400) {
       }
       return { level, win: percent(won, runs) };
     }) }];
+  });
+}
+
+/** the ladder again with the hero holding another weapon family, in the gear each target is set for */
+export function simulateHeroWeapon(family: WeaponFamily, bouts = 400) {
+  return rungs().map(({ league, step, isChampion, id, level, profile, setup }) => {
+    const target = ladderTarget(league, step, isChampion);
+    const tier = weaponTier(setup) - (target.below ? 1 : 0);
+    const hero = { level, attributes: heroAttributes(level), equipment: kit(tier, family) };
+    return { league, id, isChampion, target: target.win, win: heroWins(hero, setup, profile, bouts) };
   });
 }
