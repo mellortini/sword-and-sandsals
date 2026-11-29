@@ -103,6 +103,20 @@
       "always": false
     },
     {
+      "layer": "ludus",
+      "x": 92,
+      "y": 716,
+      "s": 0.55,
+      "always": false
+    },
+    {
+      "layer": "ludus",
+      "x": 208,
+      "y": 716,
+      "s": 0.55,
+      "always": false
+    },
+    {
       "layer": "forge",
       "x": 356,
       "y": 982,
@@ -190,6 +204,15 @@
       "y": 509,
       "w": 103,
       "h": 242
+    },
+    {
+      "id": "ludus",
+      "name": "Magpie's Ludus",
+      "image": "town_ludus.png",
+      "x": 7,
+      "y": 593,
+      "w": 298,
+      "h": 177
     },
     {
       "id": "weaponsmith",

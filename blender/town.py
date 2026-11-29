@@ -4,7 +4,7 @@ transparent layer per building, so the town scene (#30) can light up the buildin
 
   python -I tools/blender.py blender/town.py -- [samples] [only,...]
 
-`only` renders some of: bg, trophies, leagues, temple, enchanter, skills, monument, weaponsmith, forge, armourer, trainer,
+`only` renders some of: bg, trophies, leagues, temple, enchanter, skills, monument, ludus, weaponsmith, forge, armourer, trainer,
 tavern, lights (town.json is always rewritten in full from the geometry). Output: assets/bg/town_<id>.png + town.json.
 
 Three rows, back to front: the arena between the triumphal arch and the temple (baseline y = 560), the tholos and the
@@ -691,6 +691,50 @@ def monument():
         E(sx + 30 * math.cos(a), sy - 64 - 6 * math.sin(a), 5, 3, paper('laurel_l', '#7a9a48'), 3.15, 0.02, 12)
 
 
+def ludus():
+    """Magpie's ludus (#367): an old walled yard on the left terrace, a round-arched gate with wooden doors, a sign with
+    crossed swords, a red banner, a straw dummy and the top of a palus peering over the crenellated wall"""
+    base = 745
+    straw = paper('straw', '#d9b25a', 'washi', 0.35)
+    # the post and the dummy inside, seen over the wall
+    B(214, 598, 226, base - 60, WOOD, 0.1, 0.1, 3)
+    for y in (612, 634):
+        B(212, y, 228, y + 4, WOOD_D, 0.2, 0.03)
+    B(64, 612, 70, base - 60, WOOD_D, 0.15, 0.06)
+    B(46, 628, 88, 636, WOOD, 0.22, 0.06, 3)
+    E(67, 652, 18, 26, straw, 0.3, 0.12)
+    E(67, 612, 13, 14, straw, 0.32, 0.1)
+    E(67, 652, 8, 8, POMP, 0.44, 0.03)
+    # the wall, its crenels, and the cracks of an old school
+    B(18, 666, 282, base, TRAV_D, 0.6, 0.16, 3)
+    for x in range(22, 278, 30):
+        B(x, 652, x + 20, 668, TRAV_D, 0.72, 0.08, 2)
+    for x0, y0, x1, y1 in ((40, 684, 43, 708), (246, 690, 249, 714)):
+        poly([(x0, y0), (x1, y0 + 3), (x0 + 1, y1), (x0 - 2, y1 - 5)], TRAV_D, 0.82, 0.01)
+    # the gate: a round arch in the middle, wooden doors, studs
+    A(150, 668, base, 92, TRAV, 0.9, 0.12)
+    A(150, 678, base, 72, WOOD_D, 1.02, 0.06)
+    for k in (-0.25, 0.0, 0.25):
+        B(150 + k * 72 - 1.5, 694, 150 + k * 72 + 1.5, base - 4, WOOD, 1.1, 0.03)
+    for y in (704, 728):
+        for x in (128, 140, 160, 172):
+            E(x, y, 2.5, 2.5, BRONZE, 1.14, 0.03, 12)
+    # the sign over the gate: two crossed swords on a cream board, a red banner on the right
+    B(104, 640, 196, 668, WOOD_D, 1.2, 0.06, 3)
+    B(108, 644, 192, 664, CREAM, 1.27, 0.04, 2)
+    for a in (-1, 1):
+        poly([(150 - 26 * a, 649), (150 - 22 * a, 646), (150 + 26 * a, 660), (150 + 22 * a, 663)], STEEL, 1.32 + 0.02 * (a + 1), 0.02)
+        B(150 - 27 * a - 3, 645, 150 - 27 * a + 3, 652, WOOD_D, 1.38, 0.02)
+    B(262, 600, 266, base - 10, WOOD_D, 1.0, 0.06)
+    poly([(266, 604), (300, 604), (300, 652), (283, 642), (266, 652)], POMP, 1.04, 0.05)
+    # two braziers at the gate
+    for x in (92, 208):
+        B(x - 10, 724, x + 10, base - 2, BRONZE, 1.2, 0.06, 2)
+        poly([(x - 14, 724), (x + 14, 724), (x + 9, 716), (x - 9, 716)], BRONZE, 1.26, 0.05)
+        flame(x, 716, 0.55)
+    curb(12, 288, base)
+
+
 def skills():
     """the Academy: a stoa with scroll shelves, an owl on the gable and a bronze sundial"""
     base, cx = 725, 1475
@@ -931,7 +975,7 @@ def flame_sprite():
 # src/ui/town.ts (`gear` is the player's own pack and has no building)
 BUILDINGS = [
     ('trophies', 'Hall of Fame', trophies), ('leagues', 'Arena', leagues), ('temple', 'Hospice of St. Lumen', temple),
-    ('enchanter', 'Enchantress', enchanter), ('skills', 'Academy', skills), ('monument', 'Monument of the First Step', monument),
+    ('enchanter', 'Enchantress', enchanter), ('skills', 'Academy', skills), ('monument', 'Monument of the First Step', monument), ('ludus', 'Magpie\'s Ludus', ludus),
     ('weaponsmith', 'Weaponsmith', weaponsmith), ('forge', 'Forge', forge), ('armourer', 'Armourer', armourer),
     ('trainer', 'Trainer', trainer), ('tavern', 'Tavern', tavern),
 ]

@@ -72,10 +72,12 @@ export const BUILDINGS: readonly Building[] = [
     },
   },
   {
-    // Magpie's ludus (#302): from the town's bar once the Silver champion has fallen; its building waits for a render
+    // Magpie's ludus (#302): its building on the left terrace (#367) and the town bar's button once it opens
     id: 'ludus', name: 'Ludus', purpose: 'Your school: wards, rooms, recruits, the Map Table',
     note: (c) => { const l = ludusOf(c); return l ? `${wardsOf(c).length} wards · debt ${l.debt}` : 'after the Silver league'; },
-    open: (c, save, preview) => (ludusOf(c) ? openLudus(c, save, preview) : Promise.resolve(c)),
+    // the building on the left terrace (#367) is there from the start; the gate opens after the Silver league
+    open: (c, save, preview) => (ludusOf(c) ? openLudus(c, save, preview)
+      : openRoomNote('Magpie’s Ludus', 'The gate is shut. Magpie takes partners, not visitors: beat the Silver league first.').then(() => c)),
   },
   {
     id: 'home', name: 'Home', purpose: 'Sleep off your wounds for free',
