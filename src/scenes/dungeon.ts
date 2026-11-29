@@ -1,4 +1,5 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Assets, Container, Graphics, Sprite } from 'pixi.js';
+import type { Texture } from 'pixi.js';
 import { applyCombatStatus, createCombat, getAttackZoneOptions } from '../core/combat';
 import {
   afterRoomFight, enterRoom, leaveRun, mikolaj, openChest, partyAura, restAtShrine, roomEvent, roomFoe, roomOf, settleRun,
@@ -40,9 +41,19 @@ const LAYOUT = FIGHT_LAYOUT;
 const ENEMY_PAUSE = 0.5;
 const pause = (sec: number) => new Promise<void>((r) => setTimeout(r, sec * 1000));
 
-/** a dark vault: stone, a floor, two torches; the dungeon's own pictures can replace it later */
-function dungeonBackdrop(surroundings: string): Container {
+/** the dungeon's own picture (#309) when it has one, else a drawn dark vault: stone, a floor, two torches */
+async function dungeonBackdrop(surroundings: string, picture?: string): Promise<Container> {
   const c = new Container();
+  if (picture) {
+    const texture = await Assets.load<Texture>(`${import.meta.env.BASE_URL}${picture}`).catch(() => undefined);
+    if (texture) {
+      const s = new Sprite(texture);
+      s.width = W;
+      s.height = H;
+      c.addChild(s);
+      return c;
+    }
+  }
   c.addChild(new Graphics().rect(0, 0, W, H).fill(0x1a120d));
   c.addChild(new Graphics().rect(0, FEET_Y - 10, W, H - FEET_Y + 10).fill(surroundings === 'water' ? 0x1f2e33 : surroundings === 'wind' ? 0x4a3a24 : 0x2e2118));
   for (let x = 0; x < W; x += 160) c.addChild(new Graphics().rect(x, 0, 6, FEET_Y - 10).fill({ color: 0x0f0a07, alpha: 0.6 }));
@@ -72,7 +83,7 @@ export async function showDungeon(context: SceneContext): Promise<SceneUpdate | 
 
   const stage = new Container();
   world.addChild(stage);
-  stage.addChild(dungeonBackdrop(def.surroundings));
+  stage.addChild(await dungeonBackdrop(def.surroundings, def.picture));
   const pelvisY = FEET_Y - PELVIS_ABOVE_FEET * UNIT;
   const shadows = [0, 1].map(() => {
     const g = new Sprite(groundShadowTexture());

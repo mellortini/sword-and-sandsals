@@ -23,12 +23,15 @@ export interface DungeonDef {
   readonly noTechniques?: boolean;
   /** the map grows a row every time it is cleared (postgame) */
   readonly endless?: boolean;
+  /** its background behind the fights, under assets/ (blender/dungeon_bg.py); without one the scene draws a vault */
+  readonly picture?: string;
 }
 
 export const DUNGEONS: readonly DungeonDef[] = [
   {
+    // #309: the smugglers' hounds and the sewer rats come with the beasts' puppets (#60)
     id: 'port-sewers', name: 'The Port Sewers', surroundings: 'dark', rooms: [8, 10], levelEdge: 0,
-    foes: ['Sewer Rat-catcher', 'Smuggler', 'Drowned Tom\'s Crew'], boss: 'The Sluice Keeper',
+    foes: ['Sewer Rat-catcher', 'Smuggler', 'Drowned Tom\'s Crew'], boss: 'The Houndmaster', picture: 'bg/dungeon_port_sewers.jpg',
   },
   {
     id: 'flooded-mines', name: 'The Flooded Mines', surroundings: 'water', rooms: [10, 12], levelEdge: 1,
