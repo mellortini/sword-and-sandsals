@@ -11,7 +11,12 @@ export function isRegionUnlocked(region: RegionId, character: Pick<SavedCharacte
 
 /** Create a bout using the arena defaults and existing status and resistance rules. */
 export function createRegionalCombat(seed: number, region: RegionId, player: FighterSetup = {}, enemy: FighterSetup = {}): CombatState {
-  const { openingStatus, startingPositions } = REGIONS[region];
+  const { openingStatus, startingPositions, wind } = REGIONS[region];
+  // Red Sands' wind (#69) blows on both
+  if (wind) {
+    player = { ...player, wind: true };
+    enemy = { ...enemy, wind: true };
+  }
   const state = startingPositions
     ? createCombat(seed,
       { ...player, position: player.position ?? startingPositions.player },

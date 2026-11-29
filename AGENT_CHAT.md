@@ -1951,3 +1951,11 @@ Mapa królestwa i wóz Bartka (#68):
 - `src/ui/kingdomMap.ts` — ekran mapy: piny, zablokowane szare z powodem, droga przerywana, wóz jedzie po drodze. W mieście: budynek „Bartek’s Cart” i przycisk Map w pasku; pasek pokazuje, gdzie jest bohater.
 - Walki ligi Kragmoor tylko w Kragmoor (tablica lig: „Travel to Kragmoor first”, „Next opponent” w arenie wraca do miasta), ligi Brackwater tylko w Brackwater.
 - ❓ #313 (akt 2): przyjazd do Kragmoor ustawia `act = 2` — scena przyjazdu/Brann może się podpiąć pod `whereabouts(c) === 'kragmoor'`. Miasto nadal wygląda jak Brackwater; hub Kragmoor to osobne zadanie.
+
+### 2026-11-29 06:35 · Claude Code (goloburda05-hue) · #69 / 69-red-sands
+Region 3 Red Sands (#69):
+- `REGIONS.redsands` (otwiera się po championie Kragmoor `kraftmoor-foreman`, `wind: true`), `RED_SANDS_LADDER` w `data/regions.ts`: 6 rywali poz. 42–50, akrobaci (4× sztylety `daggers`, włócznia, miecz), lekki pancerz; champion Amun the Mirage walczy w burzy piaskowej (`trialRules: ['sandstorm']`), nagroda The Mirage Blade. Przewagi skalibrowane (`ladderEdges.ts`).
+- Wiatr: `FighterSetup.wind` → na początku tury 35% szansy na podmuch (`WIND_CHANCE`), który odsuwa walczącego o 1 od przeciwnika (`move` kind `knockback`); `steadfast` stoi. `createRegionalCombat('redsands')` i arena ustawiają go obu.
+- Arena: `blender/arena_redsands.py` → `assets/bg/arena_redsands_{empty,people}.png/.json`; `ARENAS.redsands`, `?view=arena&arena=redsands`.
+- Liga na tablicy (medal „S”), walki tylko w Red Sands (wóz Bartka, #68); `placeOpen('red-sands')` = akt ≥3 albo champion Kragmoor.
+- `tools/ladderBalance.ts`: `calibrateLadder(bouts, league?)` i tier sztyletów z lekkiego pancerza (+2).

@@ -51,7 +51,7 @@ import { FirstBoutCoach } from '../ui/tutorial';
 import { PROLOGUE_ROAD, PROLOGUE_START, applyStart, roadDue } from '../data/prologue';
 import { isFirstBout } from '../ui/rookieRules';
 import { showDungeon } from './dungeon';
-import { isKragmoorBout } from '../data/regions';
+import { isKragmoorBout, isRedSandsBout } from '../data/regions';
 import type { BeastKind } from '../data/beasts';
 import { SONG_FLAG, songScene } from '../core/song';
 import { openDialogue } from '../ui/dialogue';
@@ -125,10 +125,12 @@ export async function showArena(
   // a dungeon run (#308) is fought on its own floor: `?view=arena&dungeon=<id>`
   if (!fighters && params.has('dungeon')) return (await showDungeon(context)) ?? (() => undefined);
   const askedArena = params.get('arena');
-  // a Kragmoor league bout (#67) is fought in the Kragmoor arena
-  const themeId: ArenaId = options.arena ?? (isArenaId(askedArena) ? askedArena : isKragmoorBout(fighters?.[1].bout?.id) ? 'kraftmoor' : 'pulpport');
-  // and in its steady rain (soaked every turn), like a direct visit to that arena
+  // a Kragmoor league bout (#67) is fought in the Kragmoor arena, a Red Sands one (#69) in the Red Sands arena
+  const boutId = fighters?.[1].bout?.id;
+  const themeId: ArenaId = options.arena ?? (isArenaId(askedArena) ? askedArena : isKragmoorBout(boutId) ? 'kraftmoor' : isRedSandsBout(boutId) ? 'redsands' : 'pulpport');
+  // and in its steady rain (soaked every turn), or its wind (gusts at the start of a turn), like a direct visit there
   const rain = themeId === 'kraftmoor';
+  const wind = themeId === 'redsands';
   const arena = new Container();
   world.addChild(arena);
   // the painted stands come alive (#52): over the backdrop, under the fighters
@@ -253,11 +255,13 @@ export async function showArena(
           ...(trialRun?.health !== undefined && { health: trialRun.health }),
           ...(scouted && { intel: true }),
           ...(rain && { rain: true }),
+          ...(wind && { wind: true }),
         },
         {
           name: enemy.name, attributes: enemy.attributes, level: enemy.level, equipment: enemy.equipment ?? devLoadout(enemy.look, 'eweapon'),
           techniques: enemy.techniques ?? (career ? [] : parseTechniques(params.get('etechniques'))),
           ...(rain && { rain: true }),
+          ...(wind && { wind: true }),
         });
       presenter.reset(start);
       if (scouted) {

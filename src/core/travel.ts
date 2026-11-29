@@ -6,7 +6,7 @@
  */
 import { findPlace } from '../data/kingdom';
 import type { KingdomPlace, PlaceId } from '../data/kingdom';
-import { isKragmoorBout } from '../data/regions';
+import { isKragmoorBout, isRedSandsBout } from '../data/regions';
 import { isRegionUnlocked } from './regions';
 import type { SavedCharacter } from './save';
 import { enterAct, flagOf, passTime, setFlag, storyOf } from './story';
@@ -21,8 +21,8 @@ export function whereabouts(character: SavedCharacter): PlaceId {
   return typeof at === 'string' && findPlace(at) ? at as PlaceId : HOME_PLACE;
 }
 
-/** where a league bout is fought: Kragmoor's ladder (#67) in Kragmoor, the rest in Brackwater */
-export const boutPlace = (boutId: string): PlaceId => (isKragmoorBout(boutId) ? 'kragmoor' : 'brackwater');
+/** where a league bout is fought: Kragmoor's ladder (#67) in Kragmoor, Red Sands' (#69) in Red Sands, the rest in Brackwater */
+export const boutPlace = (boutId: string): PlaceId => (isKragmoorBout(boutId) ? 'kragmoor' : isRedSandsBout(boutId) ? 'red-sands' : 'brackwater');
 
 /** can the cart take the hero there */
 export function placeOpen(character: SavedCharacter, place: KingdomPlace): boolean {
@@ -30,6 +30,8 @@ export function placeOpen(character: SavedCharacter, place: KingdomPlace): boole
   switch (place.id) {
     case 'brackwater': return true;
     case 'kragmoor': return act >= 2 || isRegionUnlocked('kraftmoor', character);
+    // the desert road opens with act 3, or once Kragmoor's champion falls (#69)
+    case 'red-sands': return act >= 3 || isRegionUnlocked('redsands', character);
     default: return act >= place.act;
   }
 }

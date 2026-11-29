@@ -1,6 +1,8 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { PULPPORT_LEGEND } from '../data/leagues';
-import { KRAFTMOOR_OPPONENTS } from '../data/regions';
+import { KRAFTMOOR_OPPONENTS, KRAGMOOR_LADDER, RED_SANDS_LADDER } from '../data/regions';
+import { LEAGUES } from '../ui/leagueRules';
+import { boutPlace } from './travel';
 import { createCombat, performAction } from './combat';
 import { createRegionalCombat, isRegionUnlocked } from './regions';
 import { deserializeSave, serializeSave } from './save';
@@ -51,4 +53,52 @@ it('creates equipped heavy-armoured opponents in increasing level order', () => 
     expect(enemy.stats.armour).toBeGreaterThan(40);
     expect(enemy.level).toBeGreaterThan(KRAFTMOOR_OPPONENTS[index - 1]?.level ?? 32);
   }
+});
+
+describe('Red Sands (#69)', () => {
+  it('opens after Kragmoor’s champion and is reached on Bartek’s cart', () => {
+    expect(isRegionUnlocked('redsands', { leagueWins: [] })).toBe(false);
+    expect(isRegionUnlocked('redsands', { leagueWins: [KRAGMOOR_LADDER.at(-1)!.id] })).toBe(true);
+    expect(RED_SANDS_LADDER.every((b) => boutPlace(b.id) === 'red-sands')).toBe(true);
+    expect(LEAGUES.at(-1)!.id).toBe('redsands');
+  });
+
+  it('fields quick fighters, mostly with two daggers, in light gear, climbing in level to the Mirage in a sandstorm', () => {
+    const levels = RED_SANDS_LADDER.map((b) => b.level);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    expect(levels[0]).toBeGreaterThan(KRAGMOOR_LADDER.at(-1)!.level);
+    expect(RED_SANDS_LADDER.filter((b) => b.setup.equipment?.weapon === 'daggers').length).toBeGreaterThanOrEqual(3);
+    for (const b of RED_SANDS_LADDER) {
+      expect(b.setup.equipment?.armor).toBeUndefined();
+      expect(b.setup.attributes!.agility).toBeGreaterThan(b.setup.attributes!.guard!);
+    }
+    const mirage = RED_SANDS_LADDER.at(-1)!;
+    expect(mirage.champion?.weapon.id).toBe('mirage-blade');
+    expect(mirage.setup.trialRules).toEqual(['sandstorm']);
+  });
+
+  it('blows: a gust now and then pushes the fighter whose turn starts away from the foe, and never in Brackwater', () => {
+    let gusts = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      let state = createRegionalCombat(seed, 'redsands', { name: 'A', equipment: { weapon: 'sword3' } }, { name: 'B', equipment: { weapon: 'sword3' } });
+      expect(state.fighters.player.wind && state.fighters.enemy.wind).toBe(true);
+      for (let i = 0; i < 12 && state.winner === null; i++) {
+        const side = state.active;
+        const result = performAction(state, 'rest');
+        if (!result.ok) break;
+        const push = result.events.find((e) => e.type === 'move' && e.kind === 'knockback' && e.fighter !== side);
+        if (push && push.type === 'move') {
+          gusts++;
+          const other = push.fighter === 'player' ? 'enemy' : 'player';
+          // pushed away from the foe
+          expect(Math.abs(push.to - result.state.fighters[other].position)).toBeGreaterThan(Math.abs(push.from - result.state.fighters[other].position));
+        }
+        state = result.state;
+      }
+    }
+    expect(gusts).toBeGreaterThan(40);
+    expect(gusts).toBeLessThan(170);
+    const calm = createRegionalCombat(1, 'pulpport');
+    expect(calm.fighters.player.wind).toBeUndefined();
+  });
 });

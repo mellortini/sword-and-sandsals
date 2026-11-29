@@ -6,13 +6,15 @@ import type { PulpportBout } from './leagues';
 import { weapon } from './weapons';
 import type { WeaponFamily } from './weapons';
 
-export type RegionId = 'pulpport' | 'kraftmoor';
+export type RegionId = 'pulpport' | 'kraftmoor' | 'redsands';
 
 interface Region {
   readonly name: string;
   readonly unlockAfterBout?: string;
   readonly openingStatus?: StatusKind;
   readonly startingPositions?: { readonly player: number; readonly enemy: number };
+  /** gusts push the fighters back at the start of their turns (#69, Red Sands) */
+  readonly wind?: boolean;
 }
 
 export const REGIONS: Readonly<Record<RegionId, Region>> = {
@@ -22,6 +24,11 @@ export const REGIONS: Readonly<Record<RegionId, Region>> = {
     unlockAfterBout: PULPPORT_LEGEND.at(-1)!.id,
     openingStatus: 'soaked',
     startingPositions: { player: 6, enemy: 14 },
+  },
+  redsands: {
+    name: 'Red Sands',
+    unlockAfterBout: 'kraftmoor-foreman',
+    wind: true,
   },
 };
 
@@ -75,6 +82,7 @@ export const KRAFTMOOR_OPPONENTS: readonly RegionalOpponent[] = [
 ];
 
 const foremanMaul = weapon('hammer', 10);
+const mirageBlade = weapon('sword', 10)!;
 if (!foremanMaul) throw new Error('Kragmoor’s champion needs the tier-ten hammer.');
 
 /**
@@ -92,3 +100,63 @@ export const KRAGMOOR_LADDER: readonly PulpportBout[] = KRAFTMOOR_OPPONENTS.map(
 
 /** is this a Kragmoor bout (fought in the rain, in the Kragmoor arena) */
 export const isKragmoorBout = (id: string | undefined) => KRAGMOOR_LADDER.some((b) => b.id === id);
+
+interface RedSandsRival {
+  readonly id: string;
+  readonly name: string;
+  readonly level: number;
+  readonly profile: AiProfile;
+  readonly face: number;
+  readonly tier: 9 | 10;
+  /** two daggers (the acrobats), or a blade of a family */
+  readonly family: WeaponFamily | 'daggers';
+  readonly strengths: Partial<Attributes>;
+}
+
+/** a Red Sands fighter (#69): quick, light-armoured, built on Agility and Precision */
+function redSandsRival({ id, name, level, profile, face, tier, family, strengths }: RedSandsRival): RegionalOpponent {
+  const blade = family === 'daggers' ? 'daggers' : `${family}${tier}`;
+  const light = tier - 2;
+  return {
+    id, name, level, profile,
+    appearance: { skin: 2 + (face % 4), face, hair: (face + 5) % 10, hairColor: face % 4, beard: (face + 1) % 3 },
+    setup: {
+      name, level,
+      attributes: ladderAttributes(id, level, { agility: 24, precision: 20, might: 14, guard: 11, vitality: 14, stamina: 16, ...strengths }, { weapon: blade }),
+      // the acrobats fight light: helmet and boots of a lower tier, no heavy armour
+      equipment: { helmet: light, boots: light, greaves: light, weapon: blade },
+    },
+  };
+}
+
+/** Red Sands' ladder (#69): the caravan town's acrobats and knife-fighters; the Mirage is its champion. */
+export const RED_SANDS_OPPONENTS: readonly RegionalOpponent[] = [
+  redSandsRival({ id: 'redsands-kesra', name: 'Kesra Sandstep', level: 42, profile: 'aggressor', face: 3, tier: 9, family: 'daggers',
+    strengths: { agility: 26 } }),
+  redSandsRival({ id: 'redsands-idris', name: 'Idris of the Caravans', level: 43, profile: 'defender', face: 5, tier: 9, family: 'spear',
+    strengths: { guard: 16, precision: 22 } }),
+  redSandsRival({ id: 'redsands-nadia', name: 'Nadia Dunerunner', level: 44, profile: 'aggressor', face: 8, tier: 9, family: 'daggers',
+    strengths: { agility: 28, stamina: 19 } }),
+  redSandsRival({ id: 'redsands-tarek', name: 'Tarek Two-Knives', level: 46, profile: 'aggressor', face: 2, tier: 10, family: 'daggers',
+    strengths: { might: 18, precision: 24 } }),
+  redSandsRival({ id: 'redsands-lina', name: 'Lina Quickveil', level: 47, profile: 'defender', face: 9, tier: 10, family: 'sword',
+    strengths: { agility: 27, guard: 15 } }),
+  redSandsRival({ id: 'redsands-mirage', name: 'Amun the Mirage', level: 50, profile: 'aggressor', face: 6, tier: 10, family: 'daggers',
+    strengths: { agility: 32, precision: 26, vitality: 20, stamina: 22 } }),
+];
+
+/**
+ * Red Sands as a league (#69): opens after Kragmoor's champion, fought in the Red Sands arena in the wind; the Mirage,
+ * its champion, fights in a sandstorm too (`sandstorm`, as in Sefa's trial).
+ */
+export const RED_SANDS_LADDER: readonly PulpportBout[] = RED_SANDS_OPPONENTS.map((o, i, all) => (i < all.length - 1 ? o : {
+  ...o,
+  setup: { ...o.setup, trialRules: ['sandstorm'] },
+  champion: {
+    line: 'You came for the sand? The sand came for you.',
+    weapon: { ...mirageBlade, id: 'mirage-blade', name: 'The Mirage Blade', damage: mirageBlade.damage + 4 },
+  },
+}));
+
+/** is this a Red Sands bout (fought in the wind, in the Red Sands arena) */
+export const isRedSandsBout = (id: string | undefined) => RED_SANDS_LADDER.some((b) => b.id === id);

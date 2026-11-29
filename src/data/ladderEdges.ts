@@ -45,4 +45,11 @@ export const LADDER_EDGE: Readonly<Record<string, number>> = {
   'kraftmoor-frostline': 0.99,
   'kraftmoor-layer': 0.913,
   'kraftmoor-foreman': 1.064,
+  // red sands (#69)
+  'redsands-kesra': 1.016,
+  'redsands-idris': 0.986,
+  'redsands-nadia': 1.102,
+  'redsands-tarek': 0.996,
+  'redsands-lina': 1.107,
+  'redsands-mirage': 1.154,
 };

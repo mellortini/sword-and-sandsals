@@ -17,7 +17,7 @@ import { afterTrialBout, startTrial } from '../src/core/trials';
 import type { Attributes, FighterSetup } from '../src/core/types';
 import { MASTERS, trialOpponent } from '../src/data/masters';
 import { LADDER_SHAPES, PULPPORT_LEAGUES } from '../src/data/leagues';
-import { KRAGMOOR_LADDER } from '../src/data/regions';
+import { KRAGMOOR_LADDER, RED_SANDS_LADDER } from '../src/data/regions';
 import { weapon, WEAPON_FAMILIES, WEAPONS } from '../src/data/weapons';
 import type { WeaponFamily } from '../src/data/weapons';
 import { compareContenders } from './balance';
@@ -62,6 +62,7 @@ function bout(seed: number, hero: FighterSetup, enemy: FighterSetup, profile: Ai
 const rungs = () => [
   ...Object.entries(PULPPORT_LEAGUES).flatMap(([league, list]) => list.map((b, i) => ({ league, step: i, ...b, isChampion: i === list.length - 1 }))),
   ...KRAGMOOR_LADDER.map((b, i) => ({ league: 'kragmoor', step: i, ...b, isChampion: i === KRAGMOOR_LADDER.length - 1 })),
+  ...RED_SANDS_LADDER.map((b, i) => ({ league: 'redsands', step: i, ...b, isChampion: i === RED_SANDS_LADDER.length - 1 })),
 ];
 
 /**
@@ -74,8 +75,8 @@ export function ladderTarget(league: string, step: number, champion: boolean): {
 }
 
 /** bisects every bout's edge until the hero wins its target share; the result goes into `data/ladderEdges.ts` */
-export function calibrateLadder(bouts = 1000) {
-  return rungs().map(({ league, step, isChampion, id, level, profile, setup }) => {
+export function calibrateLadder(bouts = 1000, league?: string) {
+  return rungs().filter((r) => !league || r.league === league).map(({ league, step, isChampion, id, level, profile, setup }) => {
     const target = ladderTarget(league, step, isChampion);
     const tier = weaponTier(setup) - (target.below ? 1 : 0);
     const hero = { level, attributes: heroAttributes(level), equipment: kit(tier) };
@@ -105,7 +106,9 @@ export function simulateLadder(bouts = 400) {
 }
 
 function weaponTier(setup: FighterSetup): number {
-  return Number(/\d+$/.exec(String(setup.equipment?.weapon ?? '1'))?.[0] ?? 1);
+  // the daggers have no tiers (#69): the Red Sands acrobats wear light gear two tiers below their league's
+  const tier = /\d+$/.exec(String(setup.equipment?.weapon ?? '1'))?.[0];
+  return tier ? Number(tier) : (setup.equipment?.helmet ?? -1) + 2;
 }
 
 const LEVELS = [{ level: 5, tier: 3 }, { level: 12, tier: 6 }, { level: 25, tier: 9 }];
