@@ -1,0 +1,19 @@
+# Report relay (#412): Cloudflare Worker that turns the game's reports into GitHub issues. See README.md.
+name = "folded-glory-reports"
+main = "worker.ts"
+compatibility_date = "2025-09-01"
+
+[vars]
+REPO = "mellortini/sword-and-sandsals"
+MEDIA_BRANCH = "player-reports"
+# the game on GitHub Pages (PR previews too); localhost is always allowed
+ALLOWED_ORIGINS = "https://mellortini.github.io"
+
+# at most 5 reports a minute from one address
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "4120"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60

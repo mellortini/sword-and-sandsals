@@ -1,0 +1,104 @@
+/* Report button and sheet (src/ui/reportButton.ts, #412): a paper tag pinned in the top right corner on every screen,
+   and a panel in the forge style (forge.css) with paper fields. Above every panel and toast. */
+.report-tag {
+  position: fixed; z-index: 50;
+  top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right));
+  display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 11px 0 8px; box-sizing: border-box;
+  font: bold 14px Georgia, serif; letter-spacing: 0.02em; color: #3a2418; cursor: pointer;
+  border: 0; border-radius: 3px; transform: rotate(-1.5deg);
+  background: linear-gradient(160deg, #fff8e3 0%, transparent 55%), #ecd9b0;
+  box-shadow: inset 0 0 0 1px #a07a4f, 0 3px 0 #2a171299;
+}
+.report-tag svg { width: 19px; height: 19px; flex: none; }
+.report-tag:hover { background: linear-gradient(160deg, #fffbee 0%, transparent 55%), #f2e2bd; }
+.report-tag:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
+.report-tag[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .report-tag { transition: transform 0.15s ease-out; }
+  .report-tag:hover { transform: rotate(0deg) translateY(-1px); }
+}
+/* phones (landscape) and small windows: the icon alone */
+@media (max-width: 760px), (max-height: 500px) {
+  .report-tag { width: 38px; height: 38px; padding: 0; justify-content: center; }
+  .report-tag span { display: none; }
+}
+
+.report {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(28, 16, 19, 0.66);
+  font-family: Georgia, serif; color: #f3e6d6;
+}
+.report[hidden] { display: none; }
+.report__panel {
+  box-sizing: border-box; width: min(96vw, 560px); max-height: 96vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 18px 16px;
+  background: rgba(46, 27, 32, 0.97); border: 2px solid #815a46; border-radius: 12px;
+  box-shadow: 0 8px 0 rgba(20, 10, 12, 0.45);
+}
+.report__head { display: flex; align-items: center; gap: 10px; }
+.report__head h3 { margin: 0; flex: 1; font-size: 24px; font-weight: normal; letter-spacing: 0.06em; color: #f2c14e; }
+.report__x {
+  font: inherit; font-size: 20px; line-height: 1; width: 32px; height: 32px; border: 0; border-radius: 4px; cursor: pointer;
+  background: transparent; color: #cdb99a;
+}
+.report__x:hover { color: #f3e6d6; background: #6b4a3a; }
+
+.report__kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.report__kinds button {
+  font: inherit; font-size: 15px; padding: 7px 0; border: 0; border-radius: 4px; cursor: pointer;
+  background: #4a3030; color: #cdb99a; box-shadow: inset 0 0 0 1px #6b4a3a;
+}
+.report__kinds button[aria-checked='true'] { background: #9a6a2e; color: #fff4dc; font-weight: bold; box-shadow: none; }
+
+.report__panel textarea, .report__panel input[type='text'] {
+  box-sizing: border-box; width: 100%; font: inherit; font-size: 15px; color: #3a2418; border: 0; border-radius: 3px;
+  padding: 8px 10px; background: linear-gradient(160deg, #fff8e3 0%, transparent 50%), #ecd9b0;
+  box-shadow: inset 0 0 0 1px #a07a4f;
+}
+.report__panel textarea { min-height: 110px; resize: vertical; line-height: 1.35; }
+.report__panel textarea::placeholder, .report__panel input::placeholder { color: #8b6a4a; font-style: italic; }
+.report__panel textarea:focus, .report__panel input[type='text']:focus { outline: none; box-shadow: inset 0 0 0 2px #3a2418; }
+
+.report__pics {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 6px;
+  border: 2px dashed #6b4a3a; color: #cdb99a; font-size: 13px;
+}
+.report__pics.over { border-color: #f2c14e; background: rgba(242, 193, 78, 0.08); }
+.report__pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.report__pick button {
+  font: inherit; font-size: 13px; padding: 5px 10px; border: 0; border-radius: 4px; cursor: pointer;
+  background: #6b4a3a; color: #f3e6d6;
+}
+.report__pick button:hover { background: #8a5f48; }
+.report__pick button:disabled { opacity: 0.35; cursor: default; }
+.report__thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.report__thumbs:empty { display: none; }
+.report__thumb { position: relative; width: 120px; height: 72px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px #a07a4f; }
+.report__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.report__thumb button {
+  position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+  font: bold 14px/1 Georgia, serif; cursor: pointer; background: rgba(46, 27, 32, 0.85); color: #f3e6d6;
+}
+
+.report__note { margin: 0; color: #b9a28c; font-size: 12px; font-style: italic; }
+.report__problem { min-height: 1.1em; margin: 0; color: #e0866f; font-size: 13px; font-style: italic; text-align: center; }
+.report__problem a { color: #f2c14e; }
+.report__actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+.report__actions button, .report__done a, .report__done button {
+  font: inherit; padding: 8px 0; border: 0; border-radius: 4px; cursor: pointer; background: #6b4a3a; color: #f3e6d6;
+  text-align: center; text-decoration: none;
+}
+.report__actions .send, .report__done .send { background: #9a6a2e; font-weight: bold; font-size: 17px; }
+.report__actions button:disabled { opacity: 0.45; cursor: default; }
+.report__panel button:focus-visible, .report__done a:focus-visible { outline: 2px solid #fff0d0; outline-offset: 2px; }
+
+.report__done { display: flex; flex-direction: column; gap: 12px; align-items: stretch; text-align: center; padding: 8px 0; }
+.report__done p { margin: 0; font-size: 18px; color: #f3e6d6; }
+.report__done div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+@media (max-height: 500px) {
+  .report__panel { gap: 7px; padding: 10px 14px 12px; }
+  .report__head h3 { font-size: 19px; }
+  .report__panel textarea { min-height: 70px; }
+}
