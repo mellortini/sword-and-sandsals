@@ -1,6 +1,6 @@
 /* Achievement slips (src/ui/achievementToast.ts): gold-rimmed paper in the top right corner, above every panel. */
 .achievement-toasts {
-  position: fixed; top: 10px; right: 10px; z-index: 20;
+  position: fixed; top: 54px; right: 10px; z-index: 20; /* below the Report tag (reportButton.css) */
   display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none;
   font-family: Georgia, serif;
 }

@@ -1,6 +1,6 @@
 /* Town top bar (src/scenes/town.ts): paper plaque with the gladiator, a gold plaque like the vendor's counter, wooden buttons. */
 .town-bar {
-  position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5; box-sizing: border-box; max-width: calc(100vw - 20px);
+  position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5; box-sizing: border-box; max-width: calc(100vw - 112px); /* clear of the Report tag on the right (reportButton.css), centred */
   display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: max-content; padding: 7px 10px 9px 18px;
   font-family: 'Alegreya', Georgia, serif; color: #3a2320;
   background: linear-gradient(160deg, #fbeecb 0%, #eed39c 55%, #ddb878 100%);

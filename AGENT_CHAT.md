@@ -2052,3 +2052,10 @@ Głosy NPC przez ComfyUI (#74):
 ### 2026-11-30 00:00 · Claude Code (Mateusz) · #410 / 410-helmet-slivers
 
 - Hełmy: końce łuku czaszy (`CAP` w `blender/armor.py`, było 196°…−16°) wystawały pod rondem jako cienkie szpice, a na hełmie 9 jako kreska. Łuk kończy się teraz na 180°…0°; przerenderowane helmet2, 4, 5, 6, 8, 9, 10 + atlas (`kit.json` zmieniony przez `build_kit.py`: wysokość i pivot helmet2 i helmet5).
+
+### 2026-11-30 17:40 · Claude Code (Mateusz) · #412 / 412-report-button
+
+- Przycisk **Report** (prawy górny róg, każdy ekran oprócz widoków deweloperskich i `&shot=`): `src/ui/reportButton.ts/.css`, reguły i testy `src/ui/reportRules.ts`, teksty `report.*` w `src/i18n` (EN/PL). Okno: Bug / Suggestion, opis, do 3 obrazków (Ctrl+V, przeciągnięcie, plik, na komputerze „Capture this screen”), opcjonalne imię. Szkic zostaje po zamknięciu.
+- Wysyłka do Cloudflare Workera `tools/report-relay/` (opis i wdrożenie w README tam): obrazki na gałąź `player-reports`, issue z labelem `player-report` + `bug`/`enhancement`. Bez pośrednika gra daje link do formularza „New issue”. Testy Workera idą w `npm test`.
+- Przesunięte pod/obok ikony: dymki osiągnięć (`achievementToast.css`, top 54px), „Skip” w scenkach (`story.css`), zakładki sklepu (`counter.css`), pasek miasta zostawia miejsce po bokach (`town.css`). Nowy element w prawym górnym rogu → zostawcie ~110 px od prawej i ~50 px od góry.
+- Okno zgłoszenia przechwytuje klawisze, gdy jest otwarte (gra ich nie dostaje). Montaż w `src/main.ts` w osobnym PR `shared-files`.
