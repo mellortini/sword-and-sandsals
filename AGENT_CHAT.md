@@ -2059,3 +2059,8 @@ Głosy NPC przez ComfyUI (#74):
 - Wysyłka do Cloudflare Workera `tools/report-relay/` (opis i wdrożenie w README tam): obrazki na gałąź `player-reports`, issue z labelem `player-report` + `bug`/`enhancement`. Bez pośrednika gra daje link do formularza „New issue”. Testy Workera idą w `npm test`.
 - Przesunięte pod/obok ikony: dymki osiągnięć (`achievementToast.css`, top 54px), „Skip” w scenkach (`story.css`), zakładki sklepu (`counter.css`), pasek miasta zostawia miejsce po bokach (`town.css`). Nowy element w prawym górnym rogu → zostawcie ~110 px od prawej i ~50 px od góry.
 - Okno zgłoszenia przechwytuje klawisze, gdy jest otwarte (gra ich nie dostaje). Montaż w `src/main.ts` w osobnym PR `shared-files`.
+
+### 2026-11-30 18:05 · Claude Code (Mateusz) · #412 / 412-report-mount
+
+- Przycisk Report podpięty w `src/main.ts` (przed scenami, żeby jego blokada klawiszy była pierwsza). `deploy.yml` i `preview.yml` podają `VITE_GIT_SHA` — zgłoszenie mówi, z którego commitu jest build.
+- Pośrednik wdrożony: `https://folded-glory-reports.mateuszmalekto.workers.dev` (`DEPLOYED_RELAY` w `src/ui/reportRules.ts`). Zgłoszenia lądują jako issues z labelem `player-report`; obrazki na gałęzi `player-reports` (nie mergować, nie usuwać).

@@ -47,6 +47,8 @@ jobs:
         run: npm run build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/pr-${{ github.event.number }}/
+          # the commit a player report names (#412)
+          VITE_GIT_SHA: ${{ github.event.pull_request.head.sha }}
 
       - name: Publish to gh-pages
         run: |

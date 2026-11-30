@@ -37,8 +37,8 @@ export const MAX_ERRORS = 12;
 /** the GitHub repository a report lands in (also the fallback "open an issue" page) */
 export const REPORT_REPO = 'mellortini/sword-and-sandsals';
 
-/** the deployed relay (tools/report-relay/README.md); empty until it is set up, then reports open GitHub instead */
-const DEPLOYED_RELAY = '';
+/** the deployed relay (tools/report-relay/README.md); without one, reports open GitHub's new-issue form instead */
+const DEPLOYED_RELAY = 'https://folded-glory-reports.mateuszmalekto.workers.dev';
 /** the relay's address: `VITE_REPORT_URL` at build time (a local relay while testing), else the deployed one */
 export const REPORT_ENDPOINT: string = (import.meta.env?.VITE_REPORT_URL as string | undefined) || DEPLOYED_RELAY;
 

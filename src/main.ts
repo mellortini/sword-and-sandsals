@@ -15,6 +15,7 @@ import { showPreFight } from './scenes/preFight';
 import { showTitle } from './scenes/title';
 import { showWardrobe } from './scenes/wardrobe';
 import { installPhoneLayout } from './ui/phone';
+import { installReportButton } from './ui/reportButton';
 import { registerServiceWorker } from './pwa';
 
 const scenes = new Map<string, Scene>([
@@ -37,6 +38,8 @@ async function main() {
   // playable offline once loaded, and installable (#82)
   registerServiceWorker();
   const params = new URLSearchParams(location.search);
+  // bug reports and suggestions from players, on every screen (#412)
+  installReportButton(params);
   // Use the same path prefix as the kit on GitHub Pages and PR previews.
   const base = import.meta.env.BASE_URL;
   const modName = params.get('mod');
