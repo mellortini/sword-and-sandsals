@@ -58,7 +58,7 @@ class PlaceTag extends Container {
     this.visible = false;
   }
 
-  show(name: string, purpose: string, note: string, cx: number, top: number) {
+  show(name: string, purpose: string, note: string, cx: number, top: number, ceiling: number) {
     this.title.text = name;
     this.purpose.text = purpose;
     this.note.text = note;
@@ -73,7 +73,7 @@ class PlaceTag extends Container {
       .roundRect(-w / 2, 0, w, h, 10).fill(0xf6ecd6).stroke({ color: 0xb98350, width: 3 })
       .poly([-12, h, 12, h, 0, h + 14]).fill(0xf6ecd6);
     // above the building, kept on the screen and below the town bar
-    this.position.set(Math.max(w / 2 + 12, Math.min(1920 - w / 2 - 12, cx)), Math.max(78, top - h - 22));
+    this.position.set(Math.max(w / 2 + 12, Math.min(1920 - w / 2 - 12, cx)), Math.max(ceiling + 12, top - h - 22));
     this.visible = true;
   }
 }
@@ -160,7 +160,10 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
     sprite.filters = [bright];
     const b = town.manifest.buildings.find((q) => q.id === id)!;
     const place = BUILDINGS.find((p) => p.id === id)!;
-    tag.show(b.name, place.purpose, gladiator ? place.note(gladiator) : '', b.x + b.w / 2, b.y);
+    // the bar is HTML: on a phone it covers far more of the scene than on a desktop
+    const barBottom = document.querySelector('.town-bar')?.getBoundingClientRect().bottom ?? 0;
+    const ceiling = world.toLocal({ x: 0, y: barBottom - app.canvas.getBoundingClientRect().top }).y;
+    tag.show(b.name, place.purpose, gladiator ? place.note(gladiator) : '', b.x + b.w / 2, b.y, ceiling);
   };
 
   const tryOn = lookPreview(kit, app.renderer);
