@@ -1,3 +1,4 @@
+import { FONT, woodFrame } from './canvasKit';
 import { Container, Graphics, Text } from 'pixi.js';
 import { RHYTHM_STEPS, onSeventhStep, rhythmSteps } from '../core/rhythm';
 
@@ -23,7 +24,7 @@ export class RhythmTrack extends Container {
   private readonly feet: Graphics[] = [];
   private readonly stepText = new Text({
     text: '7TH STEP',
-    style: { fontFamily: 'Georgia', fontSize: 14, fontWeight: 'bold', fill: '#f5d462', letterSpacing: 1 },
+    style: { fontFamily: FONT, fontSize: 14, fontWeight: 'bold', fill: '#f5d462', letterSpacing: 1 },
   });
   private lit = -1;
   private full = false;
@@ -31,13 +32,10 @@ export class RhythmTrack extends Container {
 
   constructor(width: number) {
     super();
-    const strip = new Graphics()
-      .roundRect(0, 0, width, 30, 6)
-      .fill({ color: 0x2a1b1d, alpha: 0.9 })
-      .stroke({ color: 0x815a46, width: 2 });
+    const strip = woodFrame('plank', width, 31, 0.34) ?? new Graphics().roundRect(0, 0, width, 30, 6).fill({ color: 0x2a1b1d, alpha: 0.9 });
     const label = new Text({
       text: 'RHYTHM',
-      style: { fontFamily: 'Georgia', fontSize: 16, fontWeight: 'bold', fill: '#c9a47e', letterSpacing: 1 },
+      style: { fontFamily: FONT, fontSize: 16, fontWeight: 'bold', fill: '#c9a47e', letterSpacing: 1 },
     });
     label.anchor.set(0, 0.5);
     label.position.set(12, 15);

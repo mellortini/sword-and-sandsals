@@ -10,6 +10,7 @@ import {
   issueFallbackUrl, reportButtonShown, reportProblem,
 } from './reportRules';
 import type { ReportContext, ReportImage, ReportKind, ReportPayload } from './reportRules';
+import './wood.css';
 import './reportButton.css';
 
 interface Picture { readonly image: ReportImage; readonly url: string }

@@ -2,7 +2,7 @@
 .achievement-toasts {
   position: fixed; top: 54px; right: 10px; z-index: 20; /* below the Report tag (reportButton.css) */
   display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none;
-  font-family: Georgia, serif;
+  font-family: 'Alegreya', Georgia, serif;
 }
 .achievement-toast {
   display: grid; justify-items: center; gap: 0; min-width: 200px; max-width: min(70vw, 280px); padding: 5px 12px 6px;

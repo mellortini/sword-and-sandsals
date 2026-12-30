@@ -4,7 +4,7 @@
   --ink: #241a33;
   --ink-wet: #0d0816;
   --ink-pad: 7px 12px;
-  --ink-font: italic 23px Georgia, 'Times New Roman', serif;
+  --ink-font: italic 23px 'Alegreya', Georgia, serif;
 }
 .ink-name .ink-input {
   width: 100%; box-sizing: border-box; margin: 0;
@@ -56,7 +56,7 @@
 }
 /* Phones held sideways: the compact creator panel. */
 @media (max-height: 500px) {
-  .ink-name { --ink-pad: 4px 8px; --ink-font: italic 17px Georgia, 'Times New Roman', serif; }
+  .ink-name { --ink-pad: 4px 8px; --ink-font: italic 17px 'Alegreya', Georgia, serif; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ink-ch.fresh, .ink-ch.fresh::after, .ink-name.full { animation: none; }

@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import { icon, type IconName } from './icons';
+import { itemPicture } from './shopPictures';
 import type { SavedCharacter } from '../core/save';
 import type { EquipmentSlot } from '../core/types';
 import { GEAR_SLOTS, SLOT_NAMES, careerLoadout, gearItem, gearTotals, savedInventory, takeOff, weaponNote, wear, wearProblem } from './gearRules';
@@ -21,6 +23,15 @@ function statHtml(id: string, fallback: string): string {
   return `${view.stat}<span class="gear-rarity">${view.rarityLabel}</span>${view.affixes.map((a) => `<span class="gear-affix">${a}</span>`).join('')}`
     + (view.rule ? `<span class="gear-rule">${view.rule}</span>` : '');
 }
+
+const SLOT_ICONS: Readonly<Record<EquipmentSlot, IconName>> = {
+  helmet: 'helmet', armor: 'armor', shoulders: 'shoulders', greaves: 'greaves', boots: 'boots', weapon: 'sword', offHand: 'offhand',
+};
+/** the piece itself, as the shops show it; a slot's icon when it has no picture */
+const picture = (id: string, slot: EquipmentSlot) => {
+  const p = itemPicture(id);
+  return `<span class="gear-pic">${p ? `<img src="${p.src}" alt=""${p.blade ? ' class="blade"' : ''}>` : icon(SLOT_ICONS[slot])}</span>`;
+};
 
 /**
  * The gear screen (#197, logic in core #31): what the gladiator wears in each slot and the wearable items in the
@@ -58,16 +69,17 @@ export function openGear(character: SavedCharacter, save: (character: SavedChara
 
   const refresh = (focus?: string) => {
     const totals = gearTotals(draft);
-    $('grTotals').innerHTML = `Armour <b>${totals.armour}</b> · Weight <b>${totals.weight}</b>${totals.fullSet ? ' · <i>full set +10%</i>' : ''}`;
+    $('grTotals').innerHTML = `${icon('shield')}Armour <b>${totals.armour}</b> ${icon('weight')}Weight <b>${totals.weight}</b>${totals.fullSet ? ' · <i>full set +10%</i>' : ''}`;
     const worn = savedInventory(draft).equipped;
     $('grSlots').innerHTML = GEAR_SLOTS.map((slot) => {
       const id = worn[slot];
       const item = id === undefined ? undefined : gearItem(id);
       return `<div class="gear-slot${item ? '' : ' empty'}"${id && item ? rarityStyle(id) : ''}>
+        ${item && id ? picture(id, slot) : `<span class="gear-pic">${icon(SLOT_ICONS[slot])}</span>`}
         <span class="gear-slot__name">${SLOT_NAMES[slot]}</span>
         <span class="gear-slot__item">${item ? escapeHtml(item.name) : 'nothing'}</span>
         <span class="gear-slot__stat">${item && id ? statHtml(id, item.stat) : ''}</span>
-        ${item ? `<button type="button" data-act="off" data-slot="${slot}">Take off</button>` : '<span></span>'}
+        ${item ? `<button type="button" data-act="off" data-slot="${slot}">Take off</button>` : ''}
       </div>`;
     }).join('');
     // the armour set (#349): pieces worn, what it gives now, what the next piece would add
@@ -88,6 +100,7 @@ export function openGear(character: SavedCharacter, save: (character: SavedChara
           .map((c) => `<i class="${c.better ? 'up' : 'down'}">${c.text}</i>`).join(' ')}</span>`
         : '';
       return `<div class="gear-item"${rarityStyle(id)}>
+        ${picture(id, item!.slot === 'hand' ? 'weapon' : item!.slot)}
         <span class="gear-item__name">${escapeHtml(item!.name)}</span>
         <span class="gear-item__stat">${where} · ${statHtml(id, item!.stat)}${problem ? ` · <b>${problem}</b>` : ''}</span>
         ${weaponNote(id) ? `<span class="gear-item__stat">${weaponNote(id)}</span>` : ''}

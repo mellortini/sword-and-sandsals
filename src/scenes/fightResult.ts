@@ -1,3 +1,4 @@
+import { FONT, loadCanvasKit } from '../ui/canvasKit';
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { t as tx } from '../i18n';
 import { createCombat, getActionOptions, performAction } from '../core/combat';
@@ -45,6 +46,7 @@ const TOP = 196;
  * Resolves with the choice and removes everything it added. Keyboard: Enter = Fight again, Escape = Leave.
  */
 export async function openFightResult(context: SceneContext, result: FightResult): Promise<FightResultChoice> {
+  await loadCanvasKit();
   const { world } = context;
   const { summary } = result;
   const won = summary.winner === 'player';
@@ -133,7 +135,7 @@ export async function openFightResult(context: SceneContext, result: FightResult
 }
 
 function subtitle(s: string, x: number, y: number) {
-  const t = new Text({ text: s, style: { fontFamily: 'Georgia', fontSize: 30, fill: '#f4d3a7', fontStyle: 'italic' } });
+  const t = new Text({ text: s, style: { fontFamily: FONT, fontSize: 30, fill: '#f4d3a7', fontStyle: 'italic' } });
   t.anchor.set(0.5);
   t.position.set(x, y);
   return t;
@@ -144,7 +146,7 @@ function defeatedStamp(x: number, y: number) {
   const c = new Container();
   c.addChild(new Graphics().roundRect(x, y, PORTRAIT_W, PORTRAIT_H, 12).fill({ color: 0x1c1013, alpha: 0.5 }));
   const stamp = new Container();
-  const t = new Text({ text: tx('result.stamp'), style: { fontFamily: 'Georgia', fontSize: 54, fontWeight: 'bold', fill: '#c8432f', letterSpacing: 4 } });
+  const t = new Text({ text: tx('result.stamp'), style: { fontFamily: FONT, fontSize: 54, fontWeight: 'bold', fill: '#c8432f', letterSpacing: 4 } });
   t.anchor.set(0.5);
   const w = t.width + 44, h = t.height + 18;
   stamp.addChild(new Graphics().roundRect(-w / 2, -h / 2, w, h, 10).stroke({ color: 0xc8432f, width: 5 }), t);

@@ -23,7 +23,7 @@
 .medal-board h3 { margin: 0; font-size: max(20px, 4.2vh); line-height: 1.1; text-transform: uppercase; }
 .medal-head__name { font-style: italic; font-size: max(13px, 2.2vh); color: #6b4a2a; }
 .medal-head__score {
-  margin-left: auto; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: max(13px, 2.1vh); letter-spacing: 0.06em;
+  margin-left: auto; font-family: var(--display); font-weight: 700; font-size: max(13px, 2.1vh); letter-spacing: 0.06em;
   text-transform: uppercase; color: #5c2a1c;
 }
 .medal-head__score b { margin-left: 0.6vh; font-size: 1.5em; color: #2f6b2a; }
@@ -31,7 +31,7 @@
 .medal-grid { min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6vh 2vh; padding: 0.4vh 1vh 0.8vh; }
 .medal-tree { display: flex; flex-direction: column; min-width: 0; }
 .medal-board .medal-tree h4 {
-  margin: 0 0 0.9vh; text-align: center; font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: max(12px, 2.1vh);
+  margin: 0 0 0.9vh; text-align: center; font-family: var(--display); font-weight: 800; font-size: max(12px, 2.1vh);
   letter-spacing: 0.08em; text-transform: uppercase; color: #6b2416;
 }
 
@@ -82,7 +82,7 @@
 .medal-actions { display: flex; justify-content: center; gap: 3vh; width: 100%; }
 .counter-room .medal-actions button {
   width: min(30vw, 30vh); padding: 0.9vh 0; border: 0; border-radius: 0.8vh; cursor: pointer;
-  font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: max(15px, 2.7vh); color: #f6e5c4; background: #62412e;
+  font-family: var(--display); font-weight: 700; font-size: max(15px, 2.7vh); color: #f6e5c4; background: #62412e;
   box-shadow: inset 0 0 0 0.2vh #8a6244, 0 0.5vh 0 rgba(30, 14, 10, 0.45);
 }
 .counter-room .medal-actions .keep { background: #9a6a2e; }

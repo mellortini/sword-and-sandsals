@@ -1,3 +1,4 @@
+import { loadCanvasKit } from '../ui/canvasKit';
 import { Assets, Container, Graphics, Sprite } from 'pixi.js';
 import { readScroll, scrollDue } from '../core/finale';
 import { ledgersDue, readLedgers } from '../core/act4';
@@ -107,6 +108,7 @@ export async function showDungeon(context: SceneContext): Promise<SceneUpdate | 
   const fx = new FxLayer();
   stage.addChild(fx);
   const empty = { name: '', health: 1, energy: 1, stats: { maxHealth: 1, maxEnergy: 1 } };
+  await loadCanvasKit();
   const hud = new CombatHud({ fighters: { player: empty, enemy: empty } }, W, H);
   world.addChild(hud);
   hud.visible = false;

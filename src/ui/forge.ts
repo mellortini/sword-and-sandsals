@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { icon, type IconName } from './icons';
 import { FORGE_MATERIALS, salvageForgeItem, upgradeForgeItem } from '../core/forge';
 import type { ForgeState } from '../core/forge';
 import type { SavedCharacter } from '../core/save';
@@ -13,6 +14,8 @@ const REASON_TEXT = {
   'insufficient-materials': 'Not enough materials for this upgrade.',
   'material-limit': 'You cannot carry more materials.',
 } as const;
+
+const MATERIAL_ICONS: Readonly<Record<keyof typeof MATERIAL_NAMES, IconName>> = { scraps: 'scrap', glue: 'pitch', ink: 'oil', threads: 'thread' };
 
 /**
  * The forge screen (#189, logic in core #63): every item of the pack as a paper card with its upgrade number and
@@ -65,15 +68,16 @@ export function openForge(character: SavedCharacter, save: (character: SavedChar
       <div class="forge-item__cost">${row.cost ? 'Cost: ' : ''}${cost}</div>
       <div class="forge-item__buttons">
         <button type="button" data-act="upgrade" data-index="${row.index}" aria-disabled="${!canUpgrade}">Upgrade</button>
-        <button type="button" data-act="salvage" data-index="${row.index}" title="Gives ${materialsText(row.salvage)}">Salvage · ${materialsText(row.salvage)}</button>
+        <button type="button" data-act="salvage" data-index="${row.index}" title="Gives ${materialsText(row.salvage)}">Salvage</button>
       </div>
+      <div class="forge-item__cost">Salvage gives: ${materialsText(row.salvage)}</div>
     </section>`;
   };
 
   const refresh = () => {
     $('fgMaterials').innerHTML = FORGE_MATERIALS.map((key) => {
       const change = draft.materials[key] - start.materials[key];
-      return `<span class="forge-material"><span>${MATERIAL_NAMES[key]}</span><b>${draft.materials[key]}</b>${change ? `<i>${change > 0 ? '+' : ''}${change}</i>` : ''}</span>`;
+      return `<span class="forge-material">${icon(MATERIAL_ICONS[key])}<span>${MATERIAL_NAMES[key]}</span><b>${draft.materials[key]}</b>${change ? `<i>${change > 0 ? '+' : ''}${change}</i>` : ''}</span>`;
     }).join('');
     const rows = forgeRows(draft);
     $('fgItems').innerHTML = rows.length

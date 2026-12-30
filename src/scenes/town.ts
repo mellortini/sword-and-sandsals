@@ -1,3 +1,5 @@
+import { FONT, loadCanvasKit } from '../ui/canvasKit';
+import { icon, type IconName } from '../ui/icons';
 import { ColorMatrixFilter, Container, Graphics, Sprite, Text } from 'pixi.js';
 import { t } from '../i18n';
 import { whereabouts } from '../core/travel';
@@ -47,9 +49,9 @@ function alphaHitArea(tex: Texture) {
 /** paper tag with the building's name, what it is for and the gladiator's state there */
 class PlaceTag extends Container {
   private readonly paper = new Graphics();
-  private readonly title = new Text({ text: '', style: { fontFamily: 'Georgia', fontSize: 34, fontWeight: 'bold', fill: '#3a2320' } });
-  private readonly purpose = new Text({ text: '', style: { fontFamily: 'Georgia', fontSize: 22, fontStyle: 'italic', fill: '#5c3a24' } });
-  private readonly note = new Text({ text: '', style: { fontFamily: 'Georgia', fontSize: 22, fill: '#8b3324' } });
+  private readonly title = new Text({ text: '', style: { fontFamily: FONT, fontSize: 34, fontWeight: 'bold', fill: '#3a2320' } });
+  private readonly purpose = new Text({ text: '', style: { fontFamily: FONT, fontSize: 22, fontStyle: 'italic', fill: '#5c3a24' } });
+  private readonly note = new Text({ text: '', style: { fontFamily: FONT, fontSize: 22, fill: '#8b3324' } });
 
   constructor() {
     super();
@@ -87,6 +89,7 @@ class PlaceTag extends Container {
  * (src/data/dialogues, #292) over the town, e.g. `&dialogue=old-hask`.
  */
 export async function showTown({ app, world, params, add, kit, ui }: SceneContext) {
+  await loadCanvasKit();
   const saved = await loadSavedGladiator();
   if (!saved && !params.has('preview')) {
     location.search = '?view=creator';
@@ -197,9 +200,10 @@ export async function showTown({ app, world, params, add, kit, ui }: SceneContex
   ui.innerHTML = '';
   const bar = document.createElement('div');
   bar.className = 'town-bar';
+  const sign = (name: IconName) => `<span class="town-bar__sign">${icon(name)}</span>`;
   bar.innerHTML = `<span class="town-bar__who"><b></b><small></small></span>
-    <span class="town-bar__gold"><i aria-hidden="true"></i><b></b><span class="town-bar__sr">gold</span></span>
-    <button type="button" data-act="ludus" hidden>${t('town.ludus')}</button><button type="button" data-act="home">${t('town.home')}</button><button type="button" data-act="book">${t('town.book')}</button><button type="button" data-act="map">${t('town.map')}</button><button type="button" data-act="gear">${t('town.gear')}</button><button type="button" data-act="menu">${t('town.menu')}</button>`;
+    <span class="town-bar__gold">${icon('coin')}<b></b><span class="town-bar__sr">gold</span></span>
+    <button type="button" data-act="ludus" hidden>${sign('shield')}${t('town.ludus')}</button><button type="button" data-act="home">${sign('home')}${t('town.home')}</button><button type="button" data-act="book">${sign('book')}${t('town.book')}</button><button type="button" data-act="map">${sign('map')}${t('town.map')}</button><button type="button" data-act="gear">${sign('bag')}${t('town.gear')}</button><button type="button" data-act="menu">${sign('menu')}${t('town.menu')}</button>`;
   addFonts();
   document.body.append(bar);
   const hud = () => {

@@ -1,3 +1,4 @@
+import { loadCanvasKit } from '../ui/canvasKit';
 import { Container } from 'pixi.js';
 import { speakLine } from '../audio/voiceLines';
 import { deriveStats, resolveAttributes } from '../core/stats';
@@ -118,6 +119,7 @@ function rookieEnemy(): PreFightFighter {
  * gladiator, the title for a random one.
  */
 export async function showPreFight(context: SceneContext): Promise<SceneUpdate> {
+  await loadCanvasKit();
   // the saved gladiator fights unless the address asks for a random one (a test bout)
   const saved = context.params.get('gladiator') === 'random' ? null : await loadSavedGladiator();
   const tp = context.params.get('tier');

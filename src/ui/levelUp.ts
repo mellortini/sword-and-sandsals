@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { ATTRIBUTE_ICONS, icon } from './icons';
 import type { SavedCharacter } from '../core/save';
 import { deriveStats } from '../core/stats';
 import type { EquipmentLoadout } from '../core/types';
@@ -24,7 +25,7 @@ export function openLevelUp(
       <h3 id="lvlTitle">Level ${character.level}</h3>
       <div class="level-up__name">${escapeHtml(character.name)}</div>
       <div class="level-up__points">Attribute points <b id="lvlFree"></b></div>
-      ${ATTRIBUTE_INFO.map((a) => `<div class="level-up__row" title="${a.hint}"><span>${a.label}</span>`
+      ${ATTRIBUTE_INFO.map((a) => `<div class="level-up__row" title="${a.hint}">${icon(ATTRIBUTE_ICONS[a.key])}<span>${a.label}</span>`
         + `<button type="button" data-attr="${a.key}" data-d="-1" aria-label="take back from ${a.label}">−</button>`
         + `<span class="v" id="lvl_${a.key}"></span>`
         + `<button type="button" data-attr="${a.key}" data-d="1" aria-label="add to ${a.label}">+</button>`

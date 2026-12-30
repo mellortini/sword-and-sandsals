@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { ATTRIBUTE_ICONS, icon } from './icons';
 import type { SavedCharacter } from '../core/save';
 import { resetAttributes } from '../core/trainer';
 import type { EquipmentLoadout } from '../core/types';
@@ -29,7 +30,7 @@ export function openTrainer(
       <div class="forge__head">
         <h3 id="trTitle">Trainer</h3>
         <div class="forge__name">${escapeHtml(character.name)} · level ${character.level}</div>
-        <div class="trainer__gold">Gold <b id="trGold"></b></div>
+        <div class="trainer__gold">${icon('coin')}Gold <b id="trGold"></b></div>
       </div>
       <div class="trainer__rows" id="trRows"></div>
       <div class="trainer__actions">
@@ -59,7 +60,7 @@ export function openTrainer(
     const view = trainerView(current);
     $('trGold').textContent = String(current.gold);
     $('trRows').innerHTML = view.rows.map((r) => `<div class="trainer__row${r.trained ? ' trained' : ''}">
-      <span>${r.label}</span><b>${r.value}</b><i>${r.trained ? `+${r.trained} trained` : 'base'}</i></div>`).join('');
+      ${icon(ATTRIBUTE_ICONS[r.key])}<span>${r.label}</span><b>${r.value}</b><i>${r.trained ? `+${r.trained} trained` : 'base'}</i></div>`).join('');
     const place = button('place');
     place.textContent = view.points ? `Place ${pointsText(view.points)}` : 'No points to place';
     place.disabled = view.points === 0 || busy;

@@ -1,3 +1,4 @@
+import { FONT, woodFrame } from './canvasKit';
 import { Container, Graphics, Text } from 'pixi.js';
 import type { CrowdGift } from '../core/crowd';
 import { CROWD_BONUS_FROM, CROWD_GIFTS_FROM, crowdFraction, crowdGiftText, crowdMood } from './crowdMood';
@@ -24,7 +25,7 @@ const TIER_COLOR: Record<CrowdTier, number> = {
 export class CrowdMeter extends Container {
   private readonly fill = new Graphics();
   private readonly moodText = new Text({
-    style: { fontFamily: 'Georgia', fontSize: 18, fontWeight: 'bold', fill: '#f4d3a7' },
+    style: { fontFamily: FONT, fontSize: 18, fontWeight: 'bold', fill: '#f4d3a7' },
   });
   private readonly notes = new Container();
   private floating: { note: Text; age: number }[] = [];
@@ -36,10 +37,8 @@ export class CrowdMeter extends Container {
 
   constructor(width: number) {
     super();
-    const strip = new Graphics()
-      .roundRect(0, 0, width, 30, 6)
-      .fill({ color: 0x2a1b1d, alpha: 0.9 })
-      .stroke({ color: 0x815a46, width: 2 })
+    const strip = woodFrame('plank', width, 31, 0.34) ?? new Graphics().roundRect(0, 0, width, 30, 6).fill({ color: 0x2a1b1d, alpha: 0.9 });
+    const trough = new Graphics()
       .roundRect(BAR_X, 9, BAR_W, BAR_H, 4)
       .fill(0x51424a);
     const notches = new Graphics();
@@ -51,13 +50,13 @@ export class CrowdMeter extends Container {
     const frame = new Graphics().roundRect(BAR_X, 9, BAR_W, BAR_H, 4).stroke({ color: 0xe7bc99, width: 1.5 });
     const label = new Text({
       text: 'CROWD',
-      style: { fontFamily: 'Georgia', fontSize: 16, fontWeight: 'bold', fill: '#c9a47e', letterSpacing: 1 },
+      style: { fontFamily: FONT, fontSize: 16, fontWeight: 'bold', fill: '#c9a47e', letterSpacing: 1 },
     });
     label.anchor.set(0, 0.5);
     label.position.set(12, 15);
     this.moodText.anchor.set(0, 0.5);
     this.moodText.position.set(BAR_X + BAR_W + 12, 15);
-    this.addChild(strip, this.fill, notches, frame, label, this.moodText, this.notes);
+    this.addChild(strip, trough, this.fill, notches, frame, label, this.moodText, this.notes);
   }
 
   setFavour(favour: number, immediate = false) {
@@ -84,7 +83,7 @@ export class CrowdMeter extends Container {
     const note = new Text({
       text: crowdGiftText(gift, amount),
       style: {
-        fontFamily: 'Georgia', fontSize: 24, fontWeight: 'bold',
+        fontFamily: FONT, fontSize: 24, fontWeight: 'bold',
         fill: gift === 'bouquet' ? '#ffb3c4' : '#ffd86a', stroke: { color: '#3a1a10', width: 4 },
       },
     });

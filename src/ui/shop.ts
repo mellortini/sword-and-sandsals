@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { goldHtml, icon, type IconName } from './icons';
 import { LEAGUE_MAX_TIER } from '../core/leagues';
 import type { League } from '../core/leagues';
 import type { Shop } from '../core/shop';
@@ -73,12 +74,16 @@ const pic = (id: string, cls = '') => {
  * (#408) with its numbers and price; its Buy button buys: armour goes straight on, a weapon into the pack (take it in
  * hand under Gear). Nothing the gladiator already has can be bought again. Sell lists what the shop buys back. The door (or Escape) leaves and saves what changed.
  */
+const STAT_ICONS: readonly (readonly [string, IconName])[] = [
+  ['damage', 'sword'], ['energy', 'energy'], ['weight', 'weight'], ['armour', 'shield'], ['block', 'shield'], ['level', 'star'], ['might', 'hammer'], ['reach', 'spear'],
+];
+
 export function openShop(
   shop: Shop, character: SavedCharacter, save: (character: SavedCharacter) => Promise<void>, preview?: LookPreview,
 ): Promise<SavedCharacter> {
   const counter = new Counter({
     building: shop, title: SHOP_NAMES[shop], gold: character.gold,
-    tabs: [{ id: 'buy', label: 'Buy' }, { id: 'today', label: 'Today' }, { id: 'sell', label: 'Sell' }],
+    tabs: [{ id: 'buy', label: 'Buy', icon: 'buy' }, { id: 'today', label: 'Today', icon: 'today' }, { id: 'sell', label: 'Sell', icon: 'sell' }],
   });
   const board = counter.board;
   const title = counter.root.querySelector<HTMLElement>('.counter__title')!;
@@ -154,15 +159,28 @@ export function openShop(
         : `\n${offer.price} gold.${offer.affordable ? '' : ' More than your purse holds.'}`);
   };
 
+  /** the number a ware is bought for, in the card's corner */
+  const chip = (id: string) => {
+    const weapon = WEAPONS.find((w) => w.id === id);
+    const piece = ITEMS.find((i) => i.id === id);
+    const board = SHIELDS.find((i) => i.id === id);
+    const value = weapon?.damage ?? piece?.armor ?? board?.health;
+    return value === undefined ? '' : `<span class="ware__chip">${icon(weapon ? 'sword' : board ? 'heart' : 'shield')}${value}</span>`;
+  };
+  const statIcon = (label: string) => {
+    const hit = STAT_ICONS.find(([word]) => label.toLowerCase().includes(word));
+    return hit ? icon(hit[1]) : '';
+  };
+
   const ware = (id: string, offer: ShopOffer | undefined, tier: number) => {
     const item = ALL_GOODS.find((i) => i.id === id)!;
     const cls = !offer ? 'locked' : offer.owned ? 'owned' : offer.affordable ? '' : 'poor';
     const has = offer?.owned ? (offer.equipped ? 'Equipped' : 'In your pack') : '';
     const label = !offer ? 'not sold yet' : has || `${offer.price} gold`;
     return `<button type="button" class="ware ${cls}" data-ware="${id}" aria-label="${item.name}, ${label}"${has ? ' aria-disabled="true"' : ''}>
-      ${has ? '<span class="ware__badge">✓ Owned</span>' : ''}
+      ${has ? '<span class="ware__badge">✓ Owned</span>' : !offer ? icon('lock', 'ware__lock') : ''}${chip(id)}
       <span class="ware__pic">${pic(id)}</span><span class="ware__name">${offer ? item.name : `Tier ${tier}`}</span>
-      <span class="ware__price">${offer ? has || `${offer.price} gold` : leagueFor(tier)}</span></button>`;
+      <span class="ware__price">${offer ? has || goldHtml(offer.price) : leagueFor(tier)}</span></button>`;
   };
 
   /** the card of a clicked ware (#408): picture, numbers, price and the button that buys it */
@@ -180,9 +198,9 @@ export function openShop(
       <div class="ware-card__body">
         <span class="ware-card__pic">${pic(id)}</span>
         <div class="ware-card__text">
-          <table class="ware-card__stats"><tbody>${rows.map((r) => `<tr${r.unmet ? ' class="unmet"' : ''}><th>${r.label}</th><td>${r.value}</td></tr>`).join('')}</tbody></table>
+          <table class="ware-card__stats"><tbody>${rows.map((r) => `<tr${r.unmet ? ' class="unmet"' : ''}><th>${statIcon(r.label)}${r.label}</th><td>${r.value}</td></tr>`).join('')}</tbody></table>
           ${cmp}
-          <p class="ware-card__price${short ? ' poor' : ''}">${offer.price} gold${short ? ` <small>you have ${draft.gold}</small>` : ''}</p>
+          <p class="ware-card__price${short ? ' poor' : ''}">${goldHtml(offer.price)}${short ? ` <small>you have ${draft.gold}</small>` : ''}</p>
         </div>
       </div>
       <div class="ware-card__buttons">
@@ -253,7 +271,7 @@ export function openShop(
       board.innerHTML = sales.length
         ? `<div class="counter__grid">${sales.map((s) => `<button type="button" class="ware ${s.price === undefined ? 'locked' : ''}" data-sell="${s.index}"${saleRarity(s.id)}>
             <span class="ware__pic">${pic(s.id)}</span><span class="ware__name">${s.name}</span>
-            <span class="ware__price">${s.price === undefined ? 'not bought here' : `${s.price} gold`}</span></button>`).join('')}</div>`
+            <span class="ware__price">${s.price === undefined ? 'not bought here' : goldHtml(s.price)}</span></button>`).join('')}</div>`
         : `<p class="counter__empty">Nothing in your pack that I buy.</p>`;
       for (const img of board.querySelectorAll<HTMLImageElement>('.ware__pic img.blade')) standUp(img, 0.98, 0.94);
     } else if (shop === 'weaponsmith' && !open) {
@@ -278,8 +296,8 @@ export function openShop(
       const { x0, y0, x1, y1 } = MANNEQUIN_CROP;
       board.innerHTML = `<div class="counter__split"><div class="mannequin">${ARMOURER_PARTS.map((s) => {
         const [x, y] = MANNEQUIN_PARTS[s];
-        return `<button type="button" class="mannequin__part" data-open="${s}" aria-pressed="${open === s}"
-          style="left:${((x - x0) / (x1 - x0)) * 100}%;top:${((y1 - y) / (y1 - y0)) * 100}%">${SLOT_LABEL[s]}</button>`;
+        return `<button type="button" class="mannequin__part" data-open="${s}" aria-pressed="${open === s}" aria-label="${SLOT_LABEL[s]}" title="${SLOT_LABEL[s]}"
+          style="left:${((x - x0) / (x1 - x0)) * 100}%;top:${((y1 - y) / (y1 - y0)) * 100}%">${icon(s)}</button>`;
       }).join('')}</div>${open
         ? `<div class="counter__grid">${section(shop, open).map((i) => ware(i.id, offers.get(i.id), i.tier)).join('')}</div>`
         : `<p class="counter__empty">Pick a part to see what I have for it.</p>`}</div>`;

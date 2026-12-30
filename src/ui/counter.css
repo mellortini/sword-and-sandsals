@@ -26,8 +26,8 @@
   clip-path: polygon(0 60%, 100% 0, 100% 100%, 0 100%);
 }
 .counter__say { margin: 0; font-size: max(15px, 2.7vh); line-height: 1.32; white-space: pre-line; }
-.counter__say b { font-family: 'Cinzel', Georgia, serif; font-size: 0.92em; }
-.counter__who { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: max(11px, 1.6vh); letter-spacing: 0.08em; color: #8b3324; }
+.counter__say b { font-family: var(--display); font-size: 0.92em; }
+.counter__who { font-family: var(--display); font-weight: 700; font-size: max(11px, 1.6vh); letter-spacing: 0.08em; color: #8b3324; }
 .counter__who small { font-family: 'Alegreya', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: 0; color: #7a5a3a; }
 .counter--empty .counter__bubble { display: none; }
 
@@ -41,7 +41,7 @@
     84% 98.6%, 66% 100%, 49% 98.8%, 31% 99.8%, 14% 98.7%, 0.6% 99.6%, 0% 80%, 0.9% 61%, 0.1% 40%, 0.8% 19%);
 }
 .counter__title {
-  margin: 0; font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: max(18px, 3.6vh); letter-spacing: 0.06em; color: #5c2a1c;
+  margin: 0; font-family: var(--display); font-weight: 800; font-size: max(18px, 3.6vh); letter-spacing: 0.06em; color: #5c2a1c;
   display: flex; align-items: baseline; gap: 1.2vh;
 }
 .counter__title small { font-family: 'Alegreya', Georgia, serif; font-style: italic; font-weight: 400; font-size: 0.55em; letter-spacing: 0; color: #7a5a3a; }
@@ -51,7 +51,7 @@
 /* left of the Report tag (reportButton.css: 10 px from the edge, about 95 px wide) */
 .counter__tabs { position: absolute; right: max(3vw, 116px); top: 1.6vh; display: flex; gap: 0.6vh; z-index: 2; }
 .counter__tabs button {
-  font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: max(13px, 2.4vh); padding: 0.5vh 2.2vh; cursor: pointer; color: #4a2a14;
+  font-family: var(--display); font-weight: 700; font-size: max(13px, 2.4vh); padding: 0.5vh 2.2vh; cursor: pointer; color: #4a2a14;
   border: 0.35vh solid #6b3d16; border-radius: 0.8vh; background: linear-gradient(180deg, #ffd978 0%, #f0b33e 55%, #d98f22 100%);
   box-shadow: 0 0.5vh 0 rgba(30, 14, 10, 0.35);
 }
@@ -60,7 +60,7 @@
 /* ---------------------------------------------------------------- gold plaque and the door */
 .counter__gold {
   position: absolute; left: 2vw; bottom: 3vh; display: flex; align-items: center; gap: 1.4vh; padding: 0.6vh 3vh 0.6vh 1.4vh; z-index: 2;
-  font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: max(16px, 3.6vh); color: #4a2a14;
+  font-family: var(--display); font-weight: 800; font-size: max(16px, 3.6vh); color: #4a2a14;
   border: 0.35vh solid #6b3d16; border-radius: 1vh; background: linear-gradient(180deg, #ffe08a 0%, #f2b640 60%, #db9426 100%);
   box-shadow: 0 0.6vh 0 rgba(30, 14, 10, 0.4);
 }
@@ -84,7 +84,7 @@
 .counter__wall { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1vh; align-items: stretch; min-height: 0; }
 .wall-item {
   position: relative; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  gap: 1vh; padding: 1vh 0; border-radius: 1.4vh; font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: max(13px, 2.6vh); color: #5c2a1c;
+  gap: 1vh; padding: 1vh 0; border-radius: 1.4vh; font-family: var(--display); font-weight: 800; font-size: max(13px, 2.6vh); color: #5c2a1c;
 }
 .wall-item:hover, .wall-item:focus-visible { background: rgba(255, 246, 214, 0.45); }
 .wall-item__pic { flex: 1; width: 100%; min-height: 0; position: relative; }
@@ -97,7 +97,7 @@
 
 .counter__head { display: flex; align-items: center; gap: 1.4vh; }
 .counter__back {
-  font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: max(12px, 2vh); padding: 0.4vh 1.6vh; cursor: pointer; color: #f6ecd6;
+  font-family: var(--display); font-weight: 700; font-size: max(12px, 2vh); padding: 0.4vh 1.6vh; cursor: pointer; color: #f6ecd6;
   background: #6b3d16; border: 0; border-radius: 0.8vh;
 }
 /* the card of a clicked ware (#408), laid over the goods */
@@ -108,7 +108,7 @@
   box-sizing: border-box; width: min(100%, 62vh); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 1.4vh; padding: 2vh 2.4vh;
   background: #fbf2da; border: 0.4vh solid #6b3d16; border-radius: 1.4vh; box-shadow: 0 1vh 2vh rgba(30, 14, 10, 0.5); color: #3a2320;
 }
-.ware-card__name { margin: 0; font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: max(16px, 2.8vh); color: #5c2a1c; text-align: center; }
+.ware-card__name { margin: 0; font-family: var(--display); font-weight: 800; font-size: max(16px, 2.8vh); color: #5c2a1c; text-align: center; }
 .ware-card__name small { font-family: 'Alegreya', Georgia, serif; font-style: italic; font-weight: 400; font-size: 0.65em; color: #7a5a3a; }
 .ware-card__body { display: flex; gap: 1.8vh; align-items: stretch; }
 .ware-card__pic { flex: 0 0 11vh; position: relative; min-height: 22vh; }
@@ -124,12 +124,12 @@
 .ware-card__cmp i { font-style: normal; font-weight: 700; }
 .ware-card__cmp .up { color: #2f6b2a; }
 .ware-card__cmp .down { color: #a8322a; }
-.ware-card__price { margin: 0; font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: max(16px, 2.8vh); color: #8b5a12; text-align: right; }
+.ware-card__price { margin: 0; font-family: var(--display); font-weight: 800; font-size: max(16px, 2.8vh); color: #8b5a12; text-align: right; }
 .ware-card__price.poor { color: #a8322a; }
 .ware-card__price small { display: block; font-family: 'Alegreya', Georgia, serif; font-style: italic; font-weight: 400; font-size: 0.6em; }
 .ware-card__buttons { display: flex; justify-content: space-between; gap: 1.4vh; }
 .ware-card__buttons button {
-  flex: 1; font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: max(14px, 2.4vh); padding: 1vh 1.6vh; cursor: pointer;
+  flex: 1; font-family: var(--display); font-weight: 800; font-size: max(14px, 2.4vh); padding: 1vh 1.6vh; cursor: pointer;
   border: 0.3vh solid #6b3d16; border-radius: 1vh;
 }
 .ware-card__close { background: transparent; color: #6b3d16; }
@@ -168,9 +168,9 @@
 .ware__pic img { position: absolute; left: 50%; top: 50%; max-width: 86%; max-height: 92%; transform: translate(-50%, -50%); filter: drop-shadow(0.3vh 0.4vh 0 rgba(40, 20, 10, 0.35)); }
 .ware__pic img.blade { max-width: none; max-height: none; height: auto; transform: translate(-50%, -50%) rotate(-90deg); }
 .ware__name { font-weight: 700; font-size: max(11px, 1.75vh); line-height: 1.1; text-align: center; }
-.ware__price { font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: max(11px, 1.8vh); color: #8b5a12; }
+.ware__price { font-family: var(--display); font-weight: 800; font-size: max(11px, 1.8vh); color: #8b5a12; }
 .ware__badge {
-  position: absolute; top: 0.6vh; right: 0.6vh; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: max(10px, 1.4vh);
+  position: absolute; top: 0.6vh; right: 0.6vh; font-family: var(--display); font-weight: 700; font-size: max(10px, 1.4vh);
   padding: 0.1vh 0.8vh; border-radius: 0.8vh; background: #5f8b3d; color: #f6ecd6;
 }
 /* not affordable: plain and a little faded; not stocked yet (a higher league): a dark silhouette, like goods behind glass */
@@ -223,7 +223,7 @@
 .mannequin canvas { display: block; width: 100%; height: 100%; }
 .mannequin__part {
   position: absolute; transform: translate(-50%, -50%); z-index: 1; cursor: pointer; white-space: nowrap;
-  font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: max(11px, 1.8vh); letter-spacing: 0.04em; color: #fff6e0;
+  font-family: var(--display); font-weight: 800; font-size: max(11px, 1.8vh); letter-spacing: 0.04em; color: #fff6e0;
   padding: 0.3vh 1.2vh; border: 0; border-radius: 0.8vh; background: rgba(58, 35, 32, 0.78); box-shadow: 0 0.3vh 0 rgba(20, 10, 8, 0.4);
 }
 .mannequin__part[aria-pressed='true'], .mannequin__part:hover, .mannequin__part:focus-visible { background: #a8321f; }
@@ -256,18 +256,18 @@
 }
 /* buildings without a vendor (leagues, trophies, gear, skills) get the board in the middle */
 .counter-room:not(:has(.counter__vendor)) .forge__panel, .counter-room:not(:has(.counter__vendor)) .skill-tree__panel { right: 50%; transform: translateX(50%); width: min(80vw, 150vh); }
-.counter-room h3 { font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: max(18px, 3.6vh); letter-spacing: 0.06em; color: #5c2a1c !important; }
-.counter-room h4 { font-family: 'Cinzel', Georgia, serif; font-weight: 700; color: #8b3324 !important; }
+.counter-room h3 { font-family: var(--display); font-weight: 800; font-size: max(18px, 3.6vh); letter-spacing: 0.06em; color: #5c2a1c !important; }
+.counter-room h4 { font-family: var(--display); font-weight: 700; color: #8b3324 !important; }
 .counter-room .forge__name, .counter-room .skill-tree__name { color: #7a5a3a; }
 .counter-room [class$='__gold'], .counter-room [class$='__count'], .counter-room [class$='__totals'], .counter-room [class$='__points'],
-.counter-room .trophies__counters { color: #6b3d16; font-family: 'Cinzel', Georgia, serif; font-weight: 700; }
+.counter-room .trophies__counters { color: #6b3d16; font-family: var(--display); font-weight: 700; }
 .counter-room [class$='__gold'] b, .counter-room [class$='__count'] b, .counter-room [class$='__totals'] b, .counter-room [class$='__points'] b,
 .counter-room .trophies__counters b, .counter-room .enchanter__offer i { color: #8b5a12; }
 .counter-room .gear__totals i, .counter-room .skill-tree__points b.done { color: #2f6b2a; }
 .counter-room .forge__hint, .counter-room .forge__empty { color: #6b4a2a; }
 .counter-room .forge__problem { color: #a8322a; }
 .counter-room .forge__problem.ok { color: #2f6b2a; }
-.counter-room .forge__actions button, .counter-room .skill-tree button { font-family: 'Cinzel', Georgia, serif; font-weight: 700; }
+.counter-room .forge__actions button, .counter-room .skill-tree button { font-family: var(--display); font-weight: 700; }
 .counter-room__parts .counter__exit { position: fixed; }
 .counter-room__parts .counter__bubble, .counter-room__parts .counter__vendor { position: fixed; }
 
@@ -280,11 +280,11 @@
 }
 .special__rarity {
   position: absolute; top: -1.6vh; left: 2vh; padding: 0.2vh 1.2vh; border-radius: 0.5vh; background: var(--rarity); color: #2a1a14;
-  font-family: 'Cinzel', Georgia, serif; font-size: max(12px, 1.9vh); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--display); font-size: max(12px, 1.9vh); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
 }
 .special__pic { display: flex; justify-content: center; align-items: center; min-height: 22vh; }
 .special__pic img { max-width: 100%; max-height: 26vh; }
-.special__name { margin: 0; font-family: 'Cinzel', Georgia, serif; font-size: max(15px, 2.8vh); font-weight: 800; color: #5c2a1c; }
+.special__name { margin: 0; font-family: var(--display); font-size: max(15px, 2.8vh); font-weight: 800; color: #5c2a1c; }
 .special__stat { margin: 0.4vh 0; font-size: max(13px, 2vh); }
 .special__affixes { list-style: none; margin: 0.6vh 0; padding: 0; font-size: max(13px, 2.1vh); font-weight: 700; color: #3f6a1c; }
 .special__cmp { margin: 0.6vh 0 1.2vh; font-size: max(11px, 1.6vh); color: #6a5040; }

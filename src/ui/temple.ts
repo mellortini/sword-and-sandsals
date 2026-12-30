@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { icon, type IconName } from './icons';
 import { buyTempleRemedy, healAtTemple } from '../core/temple';
 import type { TempleRemedy } from '../core/temple';
 import type { SavedCharacter } from '../core/save';
@@ -11,6 +12,8 @@ const REASON_TEXT = {
   'insufficient-gold': 'Not enough gold.',
   'already-healed': 'There are no wounds to mend.',
 } as const;
+
+const REMEDY_ICONS: Readonly<Record<string, IconName>> = { 'glue-tonic': 'magic', 'repair-tape': 'bandage', staples: 'thread' };
 
 /**
  * The Hospice of St. Lumen, once the Glue Temple (#191, logic in core #39): mend wounds for gold and buy remedies for the fight. Each kind of
@@ -25,7 +28,7 @@ export function openTemple(character: SavedCharacter, save: (character: SavedCha
       <div class="forge__head">
         <h3 id="tpTitle">Hospice of St. Lumen</h3>
         <div class="forge__name">${escapeHtml(character.name)} · level ${character.level}</div>
-        <div class="temple__gold">Gold <b id="tpGold"></b></div>
+        <div class="temple__gold">${icon('coin')}Gold <b id="tpGold"></b></div>
       </div>
       <section class="temple__heal" aria-label="Healing">
         <div class="temple__heal-line" id="tpHeal"></div>
@@ -54,7 +57,7 @@ export function openTemple(character: SavedCharacter, save: (character: SavedCha
     backdrop.querySelector('[data-act="heal"]')!.setAttribute('aria-disabled', String(!heal.canHeal));
     $('tpRemedies').innerHTML = remedyRows(draft).map((r) => `
       <section class="forge-item temple-remedy" style="--glow:0" aria-label="${r.name}">
-        <div class="forge-item__title"><span class="forge-item__name">${r.name}</span>
+        <div class="forge-item__title"><span class="forge-item__name temple-remedy__title">${icon(REMEDY_ICONS[r.id] ?? 'heart')}${r.name}</span>
           <span class="forge-item__tier">${r.owned ? `in pack ×${r.owned}` : 'none in pack'}</span></div>
         <div class="forge-item__stat">${r.effect}</div>
         <div class="forge-item__buttons temple-remedy__buttons">

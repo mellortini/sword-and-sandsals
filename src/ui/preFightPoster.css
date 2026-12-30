@@ -2,9 +2,9 @@
 .bout-stage .poster-post { left: 617px; width: 46px; }
 .bout-poster { left: 394px; top: 12px; width: 492px; height: 602px; transform: rotate(-0.7deg); }
 .bout-poster__print { padding: 22px 34px 0; }
-.bout-poster__kicker { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 14px; letter-spacing: 0.34em; text-transform: uppercase; color: #8b3324; }
+.bout-poster__kicker { font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: 0.34em; text-transform: uppercase; color: #8b3324; }
 .bout-poster__print h1 {
-  margin: 4px 0 0; font-family: 'Cinzel', Georgia, serif; font-weight: 900; font-size: 32px; line-height: 1.05; text-transform: uppercase; color: #8a261c;
+  margin: 4px 0 0; font-family: var(--display); font-weight: 900; font-size: 32px; line-height: 1.05; text-transform: uppercase; color: #8a261c;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bout-poster__against { font-style: italic; font-size: 19px; line-height: 1.15; color: #6b4a2a; }
@@ -14,8 +14,8 @@
 .bout-poster td, .bout-poster th { height: 30px; padding: 0; }
 /* the line about a feud takes two lines of the sheet: the table gives them back */
 .bout-stage--note .bout-poster td, .bout-stage--note .bout-poster th { height: 27px; }
-.bout-poster th { width: 46%; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: #6b4a2a; }
-.bout-poster__value { font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: 19px; color: #8a7458; }
+.bout-poster th { width: 46%; font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: #6b4a2a; }
+.bout-poster__value { font-family: var(--display); font-weight: 800; font-size: 19px; color: #8a7458; }
 .bout-poster__value--better span { padding: 1px 12px; color: #3a2010; background: #f0c45c; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%); }
 
 /* ---------------------------------------------------------------- the opponent's line */
@@ -29,7 +29,7 @@
   clip-path: polygon(0 58%, 100% 0, 100% 100%, 0 100%);
 }
 .bout-quote p { margin: 0; font-size: 18px; line-height: 1.28; }
-.bout-quote cite { display: block; margin-top: 5px; font-family: 'Cinzel', Georgia, serif; font-style: normal; font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #8b3324; }
+.bout-quote cite { display: block; margin-top: 5px; font-family: var(--display); font-style: normal; font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #8b3324; }
 
 /* ---------------------------------------------------------------- the prize and the two ways on */
 .bout-prize, .bout-back {
@@ -39,8 +39,8 @@
 .bout-prize { position: absolute; left: 944px; top: 636px; display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
 .bout-prize img { width: 70px; transform: rotate(-14deg); filter: drop-shadow(2px 4px 3px rgba(40, 20, 10, 0.35)); }
 .bout-prize span { font-style: italic; font-size: 14px; line-height: 1.3; color: #6b4a2a; white-space: nowrap; }
-.bout-prize b { display: block; font-family: 'Cinzel', Georgia, serif; font-style: normal; font-weight: 800; font-size: 15px; color: #5c2a1c; }
-.bout-actions button { position: absolute; cursor: pointer; pointer-events: auto; font-family: 'Cinzel', Georgia, serif; text-transform: uppercase; }
+.bout-prize b { display: block; font-family: var(--display); font-style: normal; font-weight: 800; font-size: 15px; color: #5c2a1c; }
+.bout-actions button { position: absolute; cursor: pointer; pointer-events: auto; font-family: var(--display); text-transform: uppercase; }
 /* tall enough to hit with a thumb when the whole stage shrinks to a phone held sideways */
 .bout-back { left: 270px; top: 630px; width: 186px; height: 74px; font-weight: 900; font-size: 24px; color: #3a2418; }
 .bout-fight {
