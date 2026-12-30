@@ -309,6 +309,6 @@ Stare zadania: #70, #71, #72, #86 zamknięte (zastąpione przez #315–#317 i #3
 
 ## 9. Otwarte pytania
 - Nazwy miejsc (Brackwater, Kragmoor, Red Sands, Aurelon) i postaci — zostają czy inne?
-- Miasto zostaje rzymsko-greckie (spadek po Imperium) czy przerabiamy je na średniowieczne?
+- ~~Miasto rzymsko-greckie czy średniowieczne?~~ Rozstrzygnięte 2026-12-30: Brackwater to **średniowieczny port** (nabrzeże ze statkiem, arena-zamek na skale), `blender/town.py`.
 - Śmierć podopiecznych domyślnie (Ironman) czy tylko opcja?
 - Czy my jako easter eggi bijemy się też w lidze Bronze?

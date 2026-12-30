@@ -13,8 +13,13 @@
   "chimneys": [
     {
       "layer": "forge",
-      "x": 469,
-      "y": 736
+      "x": 187.0,
+      "y": 706.3
+    },
+    {
+      "layer": "tavern",
+      "x": 1858.0,
+      "y": 668.0
     }
   ],
   "sky": {
@@ -32,23 +37,23 @@
   "clouds": [
     {
       "image": "town_cloud0.png",
-      "w": 233,
-      "h": 75
+      "w": 226,
+      "h": 78
     },
     {
       "image": "town_cloud1.png",
-      "w": 269,
-      "h": 78
+      "w": 278,
+      "h": 87
     },
     {
       "image": "town_cloud2.png",
-      "w": 245,
-      "h": 75
+      "w": 220,
+      "h": 71
     },
     {
       "image": "town_cloud3.png",
-      "w": 254,
-      "h": 78
+      "w": 272,
+      "h": 85
     }
   ],
   "lights": "town_lights.png",
@@ -57,207 +62,398 @@
     "w": 46,
     "h": 55,
     "ax": 0.5,
-    "ay": 0.909
+    "ay": 0.9091
   },
   "flames": [
     {
-      "layer": "bg",
-      "x": 817.1,
-      "y": 665,
-      "s": 0.8,
-      "always": false
-    },
-    {
-      "layer": "bg",
-      "x": 1102.9,
-      "y": 665,
-      "s": 0.8,
+      "layer": "leagues",
+      "x": 1374.0,
+      "y": 466.9,
+      "s": 0.75,
       "always": false
     },
     {
       "layer": "leagues",
-      "x": 874,
-      "y": 457,
-      "s": 0.7,
-      "always": false
-    },
-    {
-      "layer": "leagues",
-      "x": 1046,
-      "y": 457,
-      "s": 0.7,
-      "always": false
-    },
-    {
-      "layer": "temple",
-      "x": 1469,
-      "y": 494,
-      "s": 0.85,
-      "always": false
-    },
-    {
-      "layer": "temple",
-      "x": 1861,
-      "y": 494,
-      "s": 0.85,
+      "x": 1626.0,
+      "y": 466.9,
+      "s": 0.75,
       "always": false
     },
     {
       "layer": "ludus",
-      "x": 92,
-      "y": 716,
+      "x": 91.0,
+      "y": 712.6,
       "s": 0.55,
       "always": false
     },
     {
       "layer": "ludus",
-      "x": 208,
-      "y": 716,
+      "x": 205.0,
+      "y": 712.6,
       "s": 0.55,
       "always": false
     },
     {
       "layer": "forge",
-      "x": 356,
-      "y": 982,
-      "s": 0.62,
-      "always": true
-    },
-    {
-      "layer": "forge",
-      "x": 390,
-      "y": 982,
-      "s": 0.66,
-      "always": true
-    },
-    {
-      "layer": "forge",
-      "x": 373,
-      "y": 982,
-      "s": 0.85,
-      "always": true
-    },
-    {
-      "layer": "tavern",
-      "x": 1741,
-      "y": 899,
+      "x": 90.1,
+      "y": 990.5,
       "s": 0.6,
-      "always": false
+      "always": true
+    },
+    {
+      "layer": "forge",
+      "x": 124.6,
+      "y": 990.5,
+      "s": 0.63,
+      "always": true
+    },
+    {
+      "layer": "forge",
+      "x": 107.4,
+      "y": 990.5,
+      "s": 0.86,
+      "always": true
     }
   ],
   "fountain": {
-    "x": 690,
-    "y": 742,
-    "clip": 768
+    "x": 1400,
+    "y": 742
   },
+  "front": {
+    "image": "town_front.png",
+    "x": 0,
+    "y": 535,
+    "w": 1920,
+    "h": 545
+  },
+  "ship": {
+    "image": "town_ship.png",
+    "x": 627,
+    "y": 276,
+    "w": 430,
+    "h": 385,
+    "px": 838,
+    "py": 640
+  },
+  "flags": [
+    {
+      "layer": "ship",
+      "image": "town_flag_swallow_navy.png",
+      "x": 839.0,
+      "y": 293.1,
+      "s": 1.323
+    },
+    {
+      "layer": "leagues",
+      "image": "town_flag_pennant_red.png",
+      "x": 1293.2,
+      "y": 168.9,
+      "s": 0.94
+    },
+    {
+      "layer": "leagues",
+      "image": "town_flag_pennant_navy.png",
+      "x": 1359.0,
+      "y": 168.9,
+      "s": 0.94
+    },
+    {
+      "layer": "leagues",
+      "image": "town_flag_pennant_navy.png",
+      "x": 1644.8,
+      "y": 168.9,
+      "s": 0.94
+    },
+    {
+      "layer": "leagues",
+      "image": "town_flag_pennant_red.png",
+      "x": 1710.6,
+      "y": 168.9,
+      "s": 0.94
+    },
+    {
+      "layer": "leagues",
+      "image": "town_flag_swallow_red.png",
+      "x": 1422.0,
+      "y": 112.5,
+      "s": 0.94
+    },
+    {
+      "layer": "leagues",
+      "image": "town_flag_swallow_navy.png",
+      "x": 1579.9,
+      "y": 112.5,
+      "s": 0.94
+    },
+    {
+      "layer": "skills",
+      "image": "town_flag_swallow_navy.png",
+      "x": 1838.0,
+      "y": 415.1,
+      "s": 0.92
+    }
+  ],
+  "flagSprites": {
+    "town_flag_swallow_red.png": {
+      "image": "town_flag_swallow_red.png",
+      "w": 61,
+      "h": 36,
+      "ax": 0.082,
+      "ay": 0.5
+    },
+    "town_flag_swallow_navy.png": {
+      "image": "town_flag_swallow_navy.png",
+      "w": 61,
+      "h": 36,
+      "ax": 0.082,
+      "ay": 0.5
+    },
+    "town_flag_pennant_red.png": {
+      "image": "town_flag_pennant_red.png",
+      "w": 62,
+      "h": 36,
+      "ax": 0.0806,
+      "ay": 0.5
+    },
+    "town_flag_pennant_navy.png": {
+      "image": "town_flag_pennant_navy.png",
+      "w": 62,
+      "h": 36,
+      "ax": 0.0806,
+      "ay": 0.5
+    }
+  },
+  "gull": {
+    "image": "town_gull.png",
+    "w": 82,
+    "h": 33,
+    "ax": 0.5,
+    "ay": 0.6667
+  },
+  "folk": [
+    {
+      "id": "fishwife",
+      "size": 1.0,
+      "hip": 62,
+      "body": {
+        "image": "town_folk_fishwife.png",
+        "w": 87,
+        "h": 171,
+        "ax": 0.3678,
+        "ay": 1.0292
+      },
+      "leg": {
+        "image": "town_folk_fishwife_leg.png",
+        "w": 39,
+        "h": 74,
+        "ax": 0.359,
+        "ay": 0.0946
+      }
+    },
+    {
+      "id": "monk",
+      "size": 1.0,
+      "hip": 62,
+      "body": {
+        "image": "town_folk_monk.png",
+        "w": 79,
+        "h": 172,
+        "ax": 0.4051,
+        "ay": 1.0174
+      },
+      "leg": {
+        "image": "town_folk_monk_leg.png",
+        "w": 39,
+        "h": 74,
+        "ax": 0.359,
+        "ay": 0.0946
+      }
+    },
+    {
+      "id": "sailor",
+      "size": 1.02,
+      "hip": 62,
+      "body": {
+        "image": "town_folk_sailor.png",
+        "w": 87,
+        "h": 130,
+        "ax": 0.6667,
+        "ay": 1.3923
+      },
+      "leg": {
+        "image": "town_folk_sailor_leg.png",
+        "w": 39,
+        "h": 74,
+        "ax": 0.359,
+        "ay": 0.0946
+      }
+    },
+    {
+      "id": "merchant",
+      "size": 1.0,
+      "hip": 62,
+      "body": {
+        "image": "town_folk_merchant.png",
+        "w": 78,
+        "h": 174,
+        "ax": 0.5641,
+        "ay": 1.1322
+      },
+      "leg": {
+        "image": "town_folk_merchant_leg.png",
+        "w": 39,
+        "h": 74,
+        "ax": 0.359,
+        "ay": 0.0946
+      }
+    },
+    {
+      "id": "guard",
+      "size": 1.05,
+      "hip": 62,
+      "body": {
+        "image": "town_folk_guard.png",
+        "w": 74,
+        "h": 234,
+        "ax": 0.4189,
+        "ay": 0.9786
+      },
+      "leg": {
+        "image": "town_folk_guard_leg.png",
+        "w": 39,
+        "h": 74,
+        "ax": 0.359,
+        "ay": 0.0946
+      }
+    },
+    {
+      "id": "boy",
+      "size": 0.68,
+      "hip": 62,
+      "body": {
+        "image": "town_folk_boy.png",
+        "w": 90,
+        "h": 119,
+        "ax": 0.3111,
+        "ay": 1.4118
+      },
+      "leg": {
+        "image": "town_folk_boy_leg.png",
+        "w": 39,
+        "h": 74,
+        "ax": 0.359,
+        "ay": 0.0946
+      }
+    }
+  ],
   "buildings": [
+    {
+      "id": "temple",
+      "name": "Hospice of St. Lumen",
+      "image": "town_temple.png",
+      "x": 62,
+      "y": 121,
+      "w": 370,
+      "h": 459
+    },
     {
       "id": "trophies",
       "name": "Hall of Fame",
       "image": "town_trophies.png",
-      "x": 0,
-      "y": 61,
-      "w": 515,
-      "h": 524
+      "x": 405,
+      "y": 188,
+      "w": 214,
+      "h": 387
     },
     {
       "id": "leagues",
       "name": "Arena",
       "image": "town_leagues.png",
-      "x": 577,
-      "y": 57,
-      "w": 766,
-      "h": 528
+      "x": 1151,
+      "y": 95,
+      "w": 698,
+      "h": 463
     },
     {
-      "id": "temple",
-      "name": "Hospice of St. Lumen",
-      "image": "town_temple.png",
-      "x": 1442,
-      "y": 151,
-      "w": 446,
-      "h": 434
+      "id": "ludus",
+      "name": "Magpie's Ludus",
+      "image": "town_ludus.png",
+      "x": 8,
+      "y": 542,
+      "w": 279,
+      "h": 214
     },
     {
       "id": "enchanter",
       "name": "Enchantress",
       "image": "town_enchanter.png",
-      "x": 297,
-      "y": 355,
-      "w": 296,
-      "h": 376
-    },
-    {
-      "id": "skills",
-      "name": "Academy",
-      "image": "town_skills.png",
-      "x": 1310,
-      "y": 451,
-      "w": 357,
-      "h": 278
+      "x": 338,
+      "y": 348,
+      "w": 198,
+      "h": 411
     },
     {
       "id": "monument",
       "name": "Monument of the First Step",
       "image": "town_monument.png",
       "x": 1180,
-      "y": 509,
-      "w": 103,
-      "h": 242
+      "y": 528,
+      "w": 92,
+      "h": 237
     },
     {
-      "id": "ludus",
-      "name": "Magpie's Ludus",
-      "image": "town_ludus.png",
-      "x": 7,
-      "y": 593,
-      "w": 298,
-      "h": 177
-    },
-    {
-      "id": "weaponsmith",
-      "name": "Weaponsmith",
-      "image": "town_weaponsmith.png",
-      "x": 0,
-      "y": 721,
-      "w": 290,
-      "h": 299
+      "id": "skills",
+      "name": "Academy",
+      "image": "town_skills.png",
+      "x": 1579,
+      "y": 398,
+      "w": 302,
+      "h": 354
     },
     {
       "id": "forge",
       "name": "Forge",
       "image": "town_forge.png",
-      "x": 264,
-      "y": 733,
-      "w": 291,
-      "h": 287
+      "x": 0,
+      "y": 701,
+      "w": 271,
+      "h": 316
+    },
+    {
+      "id": "weaponsmith",
+      "name": "Weaponsmith",
+      "image": "town_weaponsmith.png",
+      "x": 255,
+      "y": 684,
+      "w": 278,
+      "h": 330
     },
     {
       "id": "armourer",
       "name": "Armourer",
       "image": "town_armourer.png",
-      "x": 512,
-      "y": 780,
-      "w": 268,
-      "h": 240
+      "x": 510,
+      "y": 720,
+      "w": 263,
+      "h": 295
     },
     {
       "id": "trainer",
       "name": "Trainer",
       "image": "town_trainer.png",
-      "x": 1142,
-      "y": 771,
-      "w": 345,
-      "h": 249
+      "x": 1158,
+      "y": 815,
+      "w": 349,
+      "h": 199
     },
     {
       "id": "tavern",
       "name": "Tavern",
       "image": "town_tavern.png",
-      "x": 1485,
-      "y": 728,
-      "w": 435,
-      "h": 292
+      "x": 1489,
+      "y": 663,
+      "w": 431,
+      "h": 353
     }
   ]
 }

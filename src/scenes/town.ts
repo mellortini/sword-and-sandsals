@@ -72,14 +72,14 @@ class PlaceTag extends Container {
       .roundRect(-w / 2 + 5, 7, w, h, 10).fill({ color: 0x3a2320, alpha: 0.35 })
       .roundRect(-w / 2, 0, w, h, 10).fill(0xf6ecd6).stroke({ color: 0xb98350, width: 3 })
       .poly([-12, h, 12, h, 0, h + 14]).fill(0xf6ecd6);
-    // above the building, kept on the screen
-    this.position.set(Math.max(w / 2 + 12, Math.min(1920 - w / 2 - 12, cx)), Math.max(12, top - h - 22));
+    // above the building, kept on the screen and below the town bar
+    this.position.set(Math.max(w / 2 + 12, Math.min(1920 - w / 2 - 12, cx)), Math.max(78, top - h - 22));
     this.visible = true;
   }
 }
 
 /**
- * `?view=town`: Pulpport as the game's hub (#30). The animated town (#29) with the saved gladiator on the road;
+ * `?view=town`: the port of Brackwater as the game's hub (#30). The animated town (#29) with the saved gladiator on the road;
  * pointing at a building lights it up and shows what it is for, a click (or ←/→ and Enter) opens its screen, and the
  * arena opens the leagues, from where a bout goes to the arena and back here. Gear (the pack) and the menu are
  * buttons, they have no building. Escape goes back to the title.

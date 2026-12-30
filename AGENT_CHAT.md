@@ -2064,3 +2064,10 @@ Głosy NPC przez ComfyUI (#74):
 
 - Przycisk Report podpięty w `src/main.ts` (przed scenami, żeby jego blokada klawiszy była pierwsza). `deploy.yml` i `preview.yml` podają `VITE_GIT_SHA` — zgłoszenie mówi, z którego commitu jest build.
 - Pośrednik wdrożony: `https://folded-glory-reports.mateuszmalekto.workers.dev` (`DEPLOYED_RELAY` w `src/ui/reportRules.ts`). Zgłoszenia lądują jako issues z labelem `player-report`; obrazki na gałęzi `player-reports` (nie mergować, nie usuwać).
+
+### 2026-12-30 21:01 · Claude Code (Mateusz) · #416 / 416-medieval-port
+
+- Miasto to teraz średniowieczny port (decyzja Mateusza): nabrzeże ze statkiem w środku, arena-zamek na skale po prawej, kaplica i ratusz po lewej, sklepy z muru pruskiego z przodu. `blender/town.py` napisany od nowa; klocki (belkowanie, gonty, kamień, statki, szyldy) są w `blender/port_kit.py` i nadają się na inne miasta. Warstwy papieru układają się same (mapa wysokości), nie trzeba liczyć `z`.
+- Render: `python -I tools/blender.py blender/town.py -- 128` (ok. 1,5 min), podgląd bez gry: `tools/town_preview.py`.
+- `town.json` ma nowe pola: `front` (nabrzeże i plac, przed statkiem), `ship`, `flags` + `flagSprites`, `gull`, `folk`. Ruch: `src/scenes/townLife.ts`; trasy przechodniów w `LANES` (nie wchodzą na gracza ani w fontannę).
+- Id i nazwy budynków bez zmian. Scena przycięta do kadru (chmury nie wychodzą na pasy na telefonie), dymek budynku nie wchodzi pod pasek miasta.
