@@ -1,14 +1,17 @@
 /**
- * The animated Pulpport town (#29): the layered render from blender/town.py plus a day and night cycle.
+ * The animated port town: the layered render from blender/town.py plus a day and night cycle.
  * Clouds drift left to right, the sun (and at night the moon) crosses the sky on an arc, the sky and the paper world
  * change colour with it, windows, torches and braziers light up at dusk and the forge fire always burns.
  *
- * Draw order: sky gradient → paper sky (multiply) → stars → sun/moon → clouds → background → each building with its
- * flames just above it → lit windows. `buildings` maps a building id to its sprite (for hover highlight / hit-tests).
+ * Draw order: sky gradient → paper sky (multiply) → stars → sun/moon → clouds → far shore → gulls → sea and headlands →
+ * ship → quay and square → each building with its flags and flames just above it, townsfolk between the rows → lit
+ * windows. The ship, flags, gulls and walkers are in townLife.ts. `buildings` maps a building id to its sprite (for hover highlight / hit-tests).
  */
 import { Assets, BlurFilter, Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { dayState, mixColor } from './dayCycle';
 import type { DayState } from './dayCycle';
+import { LANES, glints, gulls, rockingShip, walkerOn, wavingFlag } from './townLife';
+import type { Anchored, FlagSpot, Moving, Walker } from './townLife';
 
 interface Rect { image: string; x: number; y: number; w: number; h: number }
 interface TownManifest {
@@ -25,6 +28,13 @@ interface TownManifest {
   far?: string;
   smoke?: { image: string; w: number; h: number };
   chimneys?: { layer: string; x: number; y: number }[];
+  /** the quay and the square, drawn over the ship */
+  front?: Rect;
+  ship?: Rect & { px: number; py: number };
+  flags?: FlagSpot[];
+  flagSprites?: Record<string, Anchored>;
+  gull?: Anchored;
+  folk?: Walker[];
 }
 
 interface Flame { root: Container; fire: Sprite; glow: Sprite; s: number; always: boolean; ph: number }
@@ -110,7 +120,8 @@ export class TownBackdrop extends Container {
   private readonly stars = new Graphics();
   private readonly body: Sprite;
   private readonly clouds: Cloud[] = [];
-  private readonly tinted: Sprite[] = [];
+  private readonly tinted: Container[] = [];
+  private readonly life: Moving[] = [];
   private readonly flames: Flame[] = [];
   private readonly lights: Sprite;
   private readonly hazes: { sprite: Sprite; strength: number }[] = [];
@@ -127,7 +138,9 @@ export class TownBackdrop extends Container {
     const dir = `${base}bg/`;
     const manifest: TownManifest = await (await fetch(`${dir}town.json`)).json();
     const files = [...(manifest.far ? [manifest.far] : []), ...(manifest.smoke ? [manifest.smoke.image] : []), manifest.background, manifest.sky.image, manifest.sun.image, manifest.lights, manifest.flame.image,
-      ...manifest.clouds.map((c) => c.image), ...manifest.buildings.map((b) => b.image)];
+      ...manifest.clouds.map((c) => c.image), ...manifest.buildings.map((b) => b.image),
+      ...[manifest.front, manifest.ship, manifest.gull].flatMap((q) => (q ? [q.image] : [])), ...Object.keys(manifest.flagSprites ?? {}),
+      ...(manifest.folk ?? []).flatMap((f) => [f.body.image, f.leg.image])];
     const tex = new Map<string, Texture>();
     await Promise.all(files.map(async (f) => tex.set(f, await Assets.load(dir + f))));
     return new TownBackdrop(manifest, tex, options);
@@ -140,6 +153,10 @@ export class TownBackdrop extends Container {
     this.daySeconds = o.daySeconds ?? 120;
     this.frozen = o.frozen ?? false;
     const [W] = m.size;
+    // clouds and gulls leave at the edge of the picture, not over the bars beside it on a wide phone
+    const frame = new Graphics().rect(0, 0, m.size[0], m.size[1]).fill(0xffffff);
+    this.addChild(frame);
+    this.mask = frame;
 
     // sky: a tiny gradient canvas stretched over the sky, the paper sky multiplied on top
     this.skyCanvas.width = 2;
@@ -216,11 +233,33 @@ export class TownBackdrop extends Container {
       }
     };
 
+    // a piece of the port's life at this depth; it takes the light of the hour like the rest of the paper world
+    const live = (piece: Moving) => {
+      this.life.push(piece);
+      this.tinted.push(piece.root);
+      this.addChild(piece.root);
+    };
+    const flagsOf = (layer: string) => (m.flags ?? []).filter((f) => f.layer === layer)
+      .map((f) => wavingFlag(f, m.flagSprites![f.image], tex.get(f.image)!));
+    if (m.gull) live(gulls(m.gull, tex.get(m.gull.image)!, W));
+
     const bg = new Sprite(tex.get(m.background)!);
     this.tinted.push(bg);
     this.addChild(bg);
+    if (m.ship) {
+      live(glints());
+      const hull = new Sprite(tex.get(m.ship.image)!);
+      hull.position.set(m.ship.x, m.ship.y);
+      live(rockingShip(hull, m.ship.px, m.ship.py, flagsOf('ship')));
+    }
+    if (m.front) {
+      const front = new Sprite(tex.get(m.front.image)!);
+      front.position.set(m.front.x, m.front.y);
+      this.tinted.push(front);
+      this.addChild(front);
+    }
     this.fountain = m.fountain;
-    this.tinted.push(this.water as unknown as Sprite);
+    this.tinted.push(this.water);
     this.addChild(this.water);
     if (m.fountain?.clip) {
       // the potted cypress beside the road stands in front of the basin
@@ -229,6 +268,7 @@ export class TownBackdrop extends Container {
       this.water.mask = mask;
     }
     flamesOf('bg');
+    flamesOf('front');
     const haze = hazeTexture(), shadow = shadowTexture();
     let row = 0;
     const addHaze = ([top, bottom, strength]: readonly [number, number, number]) => {
@@ -239,12 +279,20 @@ export class TownBackdrop extends Container {
       this.hazes.push({ sprite: h, strength });
       this.addChild(h);
     };
+    const strollers = (lane: keyof typeof LANES) => {
+      for (const l of LANES[lane]) {
+        const who = m.folk?.find((f) => f.id === l.id);
+        if (who) live(walkerOn(l, who, (image) => tex.get(image)!, shadow));
+      }
+    };
     for (const b of m.buildings) {
       // a nearer row starts: veil everything behind it in the air of the farther row
       while (b.y + b.h > ROWS[row].until) {
         const hz = ROWS[row].haze;
         if (hz) addHaze(hz);
         row++;
+        // the quay runs behind the shops of the front row
+        if (row === 2) strollers('quay');
       }
       const sh = new Sprite(shadow);
       sh.anchor.set(0.5, 0.5);
@@ -258,12 +306,16 @@ export class TownBackdrop extends Container {
       this.buildings.set(b.id, s);
       this.tinted.push(s);
       this.addChild(s);
+      flagsOf(b.id).forEach(live);
       flamesOf(b.id);
       chimneysOf(b.id);
     }
     for (; row < ROWS.length; row++) if (ROWS[row].haze) addHaze(ROWS[row].haze!);
+    // lit windows first: nobody on the square is shone through
     this.lights = new Sprite(tex.get(m.lights)!);
     this.addChild(this.lights);
+    strollers('square');
+    for (const piece of this.life) piece.update(0);
     this.apply(dayState(this.phase));
   }
 
@@ -277,6 +329,7 @@ export class TownBackdrop extends Container {
       const half = Math.abs(c.sprite.width) / 2;
       if (c.sprite.x - half > W) c.sprite.x = -half;
     }
+    for (const piece of this.life) piece.update(this.time);
     this.updateSmoke(dt);
     this.apply(dayState(this.phase));
   }
