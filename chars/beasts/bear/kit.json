@@ -1,0 +1,410 @@
+{
+ "ppu": 90.0,
+ "sun_dir": [
+  0.375,
+  -0.5625
+ ],
+ "zk": 0.65,
+ "head_scale": 1.0,
+ "neutral": 0.75,
+ "jaw_center": [
+  0.0,
+  0.0
+ ],
+ "ref_jaw": [
+  1.0,
+  1.0
+ ],
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": null,
+   "x": 0.0,
+   "y": 3.75
+  },
+  {
+   "name": "torso",
+   "parent": "pelvis",
+   "x": 0.0,
+   "y": 0.0
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "x": 2.9,
+   "y": 0.8
+  },
+  {
+   "name": "tail",
+   "parent": "pelvis",
+   "x": -3.1,
+   "y": 0.5
+  },
+  {
+   "name": "leg_f2_up",
+   "parent": "torso",
+   "x": 1.55,
+   "y": -0.75
+  },
+  {
+   "name": "leg_f2_lo",
+   "parent": "leg_f2_up",
+   "x": 0.0,
+   "y": -1.5
+  },
+  {
+   "name": "paw_f2",
+   "parent": "leg_f2_lo",
+   "x": 0.0,
+   "y": -1.3
+  },
+  {
+   "name": "leg_b2_up",
+   "parent": "pelvis",
+   "x": -2.35,
+   "y": -0.55
+  },
+  {
+   "name": "leg_b2_lo",
+   "parent": "leg_b2_up",
+   "x": 0.0,
+   "y": -1.6
+  },
+  {
+   "name": "paw_b2",
+   "parent": "leg_b2_lo",
+   "x": 0.0,
+   "y": -1.3
+  },
+  {
+   "name": "leg_b_up",
+   "parent": "pelvis",
+   "x": -1.9,
+   "y": -0.55
+  },
+  {
+   "name": "leg_b_lo",
+   "parent": "leg_b_up",
+   "x": 0.0,
+   "y": -1.6
+  },
+  {
+   "name": "foot_b",
+   "parent": "leg_b_lo",
+   "x": 0.0,
+   "y": -1.3
+  },
+  {
+   "name": "leg_f_up",
+   "parent": "torso",
+   "x": 2.0,
+   "y": -0.75
+  },
+  {
+   "name": "leg_f_lo",
+   "parent": "leg_f_up",
+   "x": 0.0,
+   "y": -1.5
+  },
+  {
+   "name": "foot_f",
+   "parent": "leg_f_lo",
+   "x": 0.0,
+   "y": -1.3
+  },
+  {
+   "name": "arm_b_up",
+   "parent": "torso",
+   "x": -0.54,
+   "y": 1.04
+  },
+  {
+   "name": "arm_b_lo",
+   "parent": "arm_b_up",
+   "x": 0.0,
+   "y": -0.74
+  },
+  {
+   "name": "hand_b",
+   "parent": "arm_b_lo",
+   "x": 0.0,
+   "y": -0.64
+  },
+  {
+   "name": "arm_f_up",
+   "parent": "torso",
+   "x": 0.568,
+   "y": 1.04
+  },
+  {
+   "name": "arm_f_lo",
+   "parent": "arm_f_up",
+   "x": 0.0,
+   "y": -0.74
+  },
+  {
+   "name": "hand_f",
+   "parent": "arm_f_lo",
+   "x": 0.0,
+   "y": -0.64
+  },
+  {
+   "name": "weapon",
+   "parent": "hand_f",
+   "x": 0.024,
+   "y": -0.152
+  },
+  {
+   "name": "shield",
+   "parent": "hand_b",
+   "x": 0.0,
+   "y": -0.12
+  },
+  {
+   "name": "weapon_b",
+   "parent": "hand_b",
+   "x": 0.024,
+   "y": -0.152
+  }
+ ],
+ "layers": [
+  {
+   "bone": "paw_f2",
+   "slot": "body",
+   "piece": "paw_far"
+  },
+  {
+   "bone": "leg_f2_lo",
+   "slot": "body",
+   "piece": "leg_lo_far"
+  },
+  {
+   "bone": "leg_f2_up",
+   "slot": "body",
+   "piece": "leg_up_far"
+  },
+  {
+   "bone": "paw_b2",
+   "slot": "body",
+   "piece": "paw_far"
+  },
+  {
+   "bone": "leg_b2_lo",
+   "slot": "body",
+   "piece": "leg_lo_far"
+  },
+  {
+   "bone": "leg_b2_up",
+   "slot": "body",
+   "piece": "thigh_far"
+  },
+  {
+   "bone": "tail",
+   "slot": "body",
+   "piece": "tail"
+  },
+  {
+   "bone": "torso",
+   "slot": "body",
+   "piece": "torso"
+  },
+  {
+   "bone": "head",
+   "slot": "body",
+   "piece": "head"
+  },
+  {
+   "bone": "foot_b",
+   "slot": "body",
+   "piece": "paw"
+  },
+  {
+   "bone": "leg_b_lo",
+   "slot": "body",
+   "piece": "shin"
+  },
+  {
+   "bone": "leg_b_up",
+   "slot": "body",
+   "piece": "thigh"
+  },
+  {
+   "bone": "foot_f",
+   "slot": "body",
+   "piece": "paw"
+  },
+  {
+   "bone": "leg_f_lo",
+   "slot": "body",
+   "piece": "leg_lo"
+  },
+  {
+   "bone": "leg_f_up",
+   "slot": "body",
+   "piece": "leg_up"
+  }
+ ],
+ "pose_test": {
+  "pelvis": 0.0,
+  "torso": 0.0,
+  "head": 0.0,
+  "tail": 0.0,
+  "leg_f2_up": 0.0,
+  "leg_f2_lo": 0.0,
+  "paw_f2": 0.0,
+  "leg_b2_up": 0.0,
+  "leg_b2_lo": 0.0,
+  "paw_b2": 0.0,
+  "leg_b_up": 0.0,
+  "leg_b_lo": 0.0,
+  "foot_b": 0.0,
+  "leg_f_up": 0.0,
+  "leg_f_lo": 0.0,
+  "foot_f": 0.0,
+  "arm_b_up": 0.0,
+  "arm_b_lo": 0.0,
+  "hand_b": 0.0,
+  "arm_f_up": 0.0,
+  "arm_f_lo": 0.0,
+  "hand_f": 0.0,
+  "weapon": 0.0,
+  "shield": 0.0,
+  "weapon_b": 0.0
+ },
+ "skins": [
+  {
+   "name": "fur",
+   "color": "#ffffff"
+  }
+ ],
+ "hair_colors": [
+  {
+   "name": "fur",
+   "color": "#ffffff"
+  }
+ ],
+ "faces": [
+  {
+   "name": "beast",
+   "jaw": [
+    1.0,
+    1.0
+   ]
+  }
+ ],
+ "hairs": [],
+ "hair_top_back": [],
+ "hood_helmets": [],
+ "beards": [],
+ "sets": [],
+ "sprites": {
+  "body_torso": {
+   "w": 618,
+   "h": 339,
+   "pivot": [
+    308.7,
+    192.3
+   ],
+   "tint": null
+  },
+  "body_head": {
+   "w": 251,
+   "h": 208,
+   "pivot": [
+    34.2,
+    140.5
+   ],
+   "tint": null
+  },
+  "body_tail": {
+   "w": 96,
+   "h": 78,
+   "pivot": [
+    65.71,
+    39.3
+   ],
+   "tint": null
+  },
+  "body_leg_up": {
+   "w": 137,
+   "h": 215,
+   "pivot": [
+    68.0,
+    68.3
+   ],
+   "tint": null
+  },
+  "body_leg_lo": {
+   "w": 114,
+   "h": 186,
+   "pivot": [
+    56.72,
+    57.3
+   ],
+   "tint": null
+  },
+  "body_paw": {
+   "w": 127,
+   "h": 75,
+   "pivot": [
+    44.84,
+    26.83
+   ],
+   "tint": null
+  },
+  "body_thigh": {
+   "w": 159,
+   "h": 235,
+   "pivot": [
+    79.32,
+    79.3
+   ],
+   "tint": null
+  },
+  "body_shin": {
+   "w": 109,
+   "h": 184,
+   "pivot": [
+    54.46,
+    55.3
+   ],
+   "tint": null
+  },
+  "body_leg_up_far": {
+   "w": 127,
+   "h": 211,
+   "pivot": [
+    63.5,
+    64.3
+   ],
+   "tint": null
+  },
+  "body_leg_lo_far": {
+   "w": 109,
+   "h": 184,
+   "pivot": [
+    54.46,
+    55.3
+   ],
+   "tint": null
+  },
+  "body_paw_far": {
+   "w": 123,
+   "h": 75,
+   "pivot": [
+    43.4,
+    26.8
+   ],
+   "tint": null
+  },
+  "body_thigh_far": {
+   "w": 150,
+   "h": 231,
+   "pivot": [
+    74.81,
+    75.3
+   ],
+   "tint": null
+  }
+ }
+}
