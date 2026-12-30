@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { icon } from './icons';
 import {
   BET_STAKES, QUESTS, acceptQuest, betCard, claimQuest, placeBet, questReward, questState, tavernRumours,
 } from '../core/quests';
@@ -31,7 +32,7 @@ export function openTavern(character: SavedCharacter, save: (character: SavedCha
       <div class="forge__head">
         <h3 id="tvTitle">The Crooked Step</h3>
         <div class="forge__name">${escapeHtml(character.name)} · level ${character.level}</div>
-        <div class="tavern__gold">Gold <b id="tvGold"></b></div>
+        <div class="tavern__gold">${icon('coin')}Gold <b id="tvGold"></b></div>
       </div>
       <section class="tavern__hask" id="tvHask" aria-label="Old Hask"></section>
       <section aria-label="Rumours"><h4>Overheard</h4><ul class="tavern__rumours" id="tvRumours"></ul></section>

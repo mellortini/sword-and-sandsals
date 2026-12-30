@@ -3,7 +3,7 @@
   position: fixed; inset: 0; z-index: 5;
   display: flex; align-items: center; justify-content: center;
   background: rgba(28, 16, 19, 0.66);
-  font-family: Georgia, serif; color: #f3e6d6;
+  font-family: 'Alegreya', Georgia, serif; color: #f3e6d6;
 }
 .forge[hidden] { display: none; }
 .forge__panel {

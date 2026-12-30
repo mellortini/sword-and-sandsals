@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { icon } from './icons';
 import type { EnchantElement, EnchantPower } from '../core/enchant';
 import type { SavedCharacter } from '../core/save';
 import { ELEMENT_NAMES, ENCHANT_ELEMENTS, POWERS, applyEnchantment, effectText, enchantPrice, enchantTargets } from './enchanterRules';
@@ -25,7 +26,7 @@ export function openEnchanter(character: SavedCharacter, save: (character: Saved
       <div class="forge__head">
         <h3 id="enTitle">Enchantress</h3>
         <div class="forge__name">${escapeHtml(character.name)} · Arcana ${character.attributes.arcana}</div>
-        <div class="enchanter__gold">Gold <b id="enGold"></b></div>
+        <div class="enchanter__gold">${icon('coin')}Gold <b id="enGold"></b></div>
       </div>
       <div class="enchanter__step"><h4>Weapon</h4><div class="enchanter__weapons" id="enWeapons" role="radiogroup" aria-label="Weapon"></div></div>
       <div class="enchanter__step"><h4>Element</h4><div class="enchanter__choices" id="enElements" role="radiogroup" aria-label="Element"></div></div>

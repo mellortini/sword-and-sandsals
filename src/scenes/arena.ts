@@ -1,3 +1,4 @@
+import { loadCanvasKit } from '../ui/canvasKit';
 import { Container, Sprite } from 'pixi.js';
 import { playEnding, playLostFinal } from '../ui/ending';
 import { FINAL_BOUT, finalEdge, finalLocked } from '../core/finale';
@@ -192,6 +193,7 @@ export async function showArena(
   arena.on('destroyed', () => { crowd.stop(); music.stop(); });
 
   const empty = { name: '', health: 1, energy: 1, stats: { maxHealth: 1, maxEnergy: 1 } };
+  await loadCanvasKit();
   const hud = new CombatHud({ fighters: { player: empty, enemy: empty } }, W, H);
   // the HUD stays still while the camera moves the arena under it (#75)
   world.addChild(hud);

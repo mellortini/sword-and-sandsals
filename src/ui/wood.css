@@ -1,0 +1,426 @@
+/*
+ * The interface's one look: beams and iron from the port town (blender/wood_ui.py), parchment inside.
+ * The frames are nine-slices, so they fit any size: panel, button (red = the main action), plank (dark strips), card and
+ * round. Every screen lays itself out in its own stylesheet; what it is made of is said here. Screens load their styles
+ * lazily and in any order, so the rules here carry a doubled :root to win over them.
+ */
+@font-face { font-family: 'Alegreya'; src: url('/fonts/Alegreya.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('/fonts/Alegreya-Italic.woff2') format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }
+/* the canvas cannot ask a font for its lining figures, so its numbers come from Cinzel (canvasKit.ts) */
+@font-face { font-family: 'Numerals'; src: url('/fonts/Cinzel.woff2') format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+2F-39; }
+
+/* not inherited, so a plain button on a panel does not take the panel's */
+@property --back { syntax: '*'; inherits: false; }
+
+:root {
+  font-variant-numeric: lining-nums;
+  --display: 'Alegreya', Georgia, serif;
+  --panel: url('/ui/wood/panel.png') 100 fill;
+  --button: url('/ui/wood/button.png') 56 68 fill / 50% 1.7em / 3px;
+  --button-red: url('/ui/wood/button_red.png') 56 68 fill / 50% 1.7em / 3px;
+  --plank: url('/ui/wood/plank.png') 30 fill / 12px / 2px;
+  --card: url('/ui/wood/card.png') 42 fill / 15px / 4px;
+  --card-locked: url('/ui/wood/card_locked.png') 42 fill / 15px / 4px;
+  /* the same colour under each frame: at fractional screen scales (125 %, 150 %) nine-slices show hairlines between the slices */
+  --panel-back: linear-gradient(#ffe1a0 0 0) 50% / calc(100% - 40px) calc(100% - 40px) no-repeat border-box, linear-gradient(#573523 0 0) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat border-box;
+  --button-back: linear-gradient(#8a572f 0 0) 50% / calc(100% - 12px) 72% no-repeat border-box;
+  --button-red-back: linear-gradient(#d44331 0 0) 50% / calc(100% - 12px) 72% no-repeat border-box;
+  --plank-back: linear-gradient(#573523 0 0) 50% / calc(100% - 6px) calc(100% - 6px) no-repeat border-box;
+  --card-back: linear-gradient(#fff5c5 0 0) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat border-box;
+  --card-locked-back: linear-gradient(#e2b97b 0 0) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat border-box;
+  --ink: #3b2417; --ink-soft: #6b4a2e; --red: #9c2a1e; --green: #2f6b2a; --cream: #fff1d2; --gold-ink: #7a4a10;
+}
+.ic {
+  display: inline-block; flex: none; width: 1.6em; height: 1.6em; vertical-align: middle;
+  background: url('/ui/wood/icons.png') 0 0 / 800% auto no-repeat;
+}
+.ic-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+:root:root {
+  /* ---------------------------------------------------------------- panels */
+  .forge__panel, .level-up__panel, .leave-fight__panel, .dialogue__panel, .credits__sheet, .counter__board, .duel-book__panel, .kmap__panel, .report__panel, .medal-board {
+    color: var(--ink); font-family: 'Alegreya', Georgia, serif; background: var(--back, none); border-radius: 0; box-shadow: none; clip-path: none;
+    border: 40px solid transparent; border-image: var(--panel); --back: var(--panel-back); filter: drop-shadow(0 8px 3px rgba(30, 14, 10, 0.45));
+  }
+  .forge__panel, .level-up__panel, .credits__sheet { padding: 6px 10px; }
+  .leave-fight__panel, .dialogue__panel { padding: 2px 8px; }
+  .duel-book__panel { padding: 0 4px; }
+  .counter__board { border-width: 5.2vh; padding: 0.4vh 1vh; top: 9.5vh; bottom: 11.5vh; }
+  .counter-room :is(.forge__panel, .level-up__panel) { border-width: 5.2vh; padding: 0.6vh 1.2vh; top: 9.5vh; max-height: 80vh; }
+  .counter-room:not(:has(.counter__vendor)) .forge__panel:not(.medal-panel) { top: 7vh; max-height: 88vh; }
+  .forge, .level-up, .leave-fight { font-family: 'Alegreya', Georgia, serif; }
+
+  .forge h3, .level-up h3, .leave-fight h3, .duel-book h3, .kmap h3, .report h3, .medal-board h3, .counter__title, .counter-room h3, .credits h2, .dialogue__speaker, .ware-card__name, .special__name {
+    font-family: var(--display); font-weight: 800; letter-spacing: 0.01em; text-transform: none; color: #4a2c18 !important;
+  }
+  .forge h3, .level-up h3, .duel-book h3 { font-size: max(24px, 3.9vh); }
+  .counter__title { font-size: max(20px, 4.3vh); }
+  .forge h4, .counter-room h4, .duel-book h4, .tavern h4 {
+    font-family: var(--display); font-weight: 800; font-size: max(15px, 2.2vh); letter-spacing: 0.01em; text-transform: none; color: var(--red) !important;
+  }
+  .forge__name, .level-up__name, .leave-fight p, .duel-book__name, .duel-book__value { color: var(--ink-soft); }
+  .duel-book__value b { color: var(--red); font-weight: 800; }
+  .forge__hint, .forge__empty, .ludus__wall, .ludus__empty { color: var(--ink-soft); }
+  .forge__problem, .level-up__problem { color: #a3261b; }
+  .forge__problem.ok { color: var(--green); }
+  .forge__panel { font-size: max(14px, 1.9vh); }
+  .forge__panel > * { flex-shrink: 0; }
+  .forge__panel > :is(.medal-board, .medal-actions, .forge__items, .settings__rows, .gear__columns) { flex-shrink: 1; }
+  button, input { font-variant-numeric: lining-nums; }
+
+  /* the purse in a panel's corner */
+  .forge__head { align-items: center; }
+  .forge__head > [class$='__gold'], .kmap__gold { color: var(--ink-soft); }
+  .forge__head > [class$='__gold'] {
+    display: flex; align-items: center; gap: 4px; font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ink-soft);
+  }
+  .forge__head > [class$='__gold'] b { font-size: 24px; font-weight: 800; color: var(--gold-ink); }
+
+  /* ---------------------------------------------------------------- buttons */
+  .forge__actions button, .level-up__actions button, .leave-fight button, .credits button, .duel-book__actions button, .trainer__actions button, .trainer__confirm button, .kmap__actions button, .report__actions button, .report__done :is(a, button), .report__kinds button, .report__pick button, .counter-room .medal-actions button,
+  .league-stage .league-actions button, .bout-actions button, .reward button,
+  .forge-item__buttons button, .gear button[data-act='wear'], .gear button[data-act='off'], .temple__heal button, .enchanter__offer button, .tavern button.tavern__do,
+  .counter__tabs button, .counter__back, .ware-card__buttons button, .special__buy, .dialogue__choice--go, .ward-orders button, .coach button,
+  #ui.creator .actions button {
+    box-sizing: border-box; border: 1px solid transparent; border-image: var(--button); --back: var(--button-back); background: var(--back, none); box-shadow: none; border-radius: 0;
+    color: var(--cream); font-family: var(--display); font-weight: 800; letter-spacing: 0.01em; text-transform: none; cursor: pointer;
+    text-shadow: 0 1px 1px rgba(40, 16, 8, 0.55); filter: drop-shadow(0 3px 0 rgba(30, 14, 10, 0.32));
+  }
+  .forge__actions .keep, .level-up__actions .keep, .leave-fight button.stay, .trainer .trainer__main, .forge-item__buttons [data-act='upgrade'], .temple-remedy__buttons [data-act='buy'],
+  .gear button[data-act='wear'], .temple__heal button, .enchanter__offer button, .tavern button.tavern__do, .counter__tabs [aria-selected='true'], .ware-card__buy, .special__buy,
+  .dialogue__choice--go, .ward-orders button[data-order='yield'], .report__actions .send, .report__done .send, .report__kinds button[aria-checked='true'], .counter-room .medal-actions .keep,
+  .league-stage .league-actions .league-fight, .bout-actions .bout-fight, .reward button.main, #ui.creator .actions .begin {
+    border-image: var(--button-red); --back: var(--button-red-back);
+  }
+  .forge__actions button, .level-up__actions button, .leave-fight button, .credits button, .duel-book__actions button, .trainer__actions button, .kmap__actions button, .report__actions button, .report__done :is(a, button), .reward button, #ui.creator .actions button {
+    min-height: 42px; padding: 4px 26px; font-size: 18px;
+  }
+  .forge-item__buttons button, .gear button[data-act], .temple__heal button, .enchanter__offer button, .tavern button.tavern__do, .trainer__confirm button, .ward-orders button, .coach button {
+    min-height: 32px; padding: 2px 18px; font-size: 15px;
+  }
+  .forge__actions, .level-up__actions, .leave-fight__actions { gap: 16px; padding: 3px; }
+  .forge__actions:has(> :only-child) { grid-template-columns: 1fr; justify-self: center; align-self: center; }
+  .forge__actions:has(> :only-child), .trainer__close { width: min(100%, 230px); }
+  .gear .forge__actions button { font-size: 18px; min-height: 42px; }
+  .ware-card__buttons .ware-card__buy { border-image: var(--button-red); --back: var(--button-red-back); }
+  .ware-card__buttons .ware-card__buy.owned, .special__buy.owned { border-image: var(--button); --back: var(--button-back); color: #cfe6a8; }
+  .ware-card__buttons .ware-card__buy.poor, .special__buy.poor { border-image: var(--button-red); --back: var(--button-red-back); filter: grayscale(0.75) drop-shadow(0 3px 0 rgba(30, 14, 10, 0.3)); color: #eadcc4; background: var(--back, none); }
+  .counter__tabs button { display: flex; align-items: center; gap: 0.7vh; min-height: 5.8vh; padding: 0 3.6vh 0 2.8vh; font-size: max(14px, 2.6vh); transform: none; }
+  .counter__tabs button .ic { width: 4.6vh; height: 4.6vh; }
+  .counter__tabs { gap: 1.2vh; top: 1.4vh; }
+  .counter__back { min-height: 4.4vh; padding: 0 3.4vh; font-size: max(13px, 2.1vh); align-self: flex-start; }
+  .ware-card__buttons { gap: 2vh; }
+  .ware-card__buttons button { min-height: 6vh; padding: 0 3vh; font-size: max(15px, 2.6vh); }
+  .special__buy { min-height: 5.8vh; }
+  .ward-orders button[aria-pressed='true'] { border-image: var(--button-red); --back: var(--button-red-back); outline-color: var(--cream); }
+  .dialogue__choice--go { padding: 8px 32px; }
+  button:disabled, button[aria-disabled='true'] { &:is(.forge__actions *, .level-up *, .trainer *, .temple *, .enchanter *, .gear *, .forge-item *, .tavern__do, #ui.creator .actions *) { opacity: 0.5; filter: grayscale(0.6); cursor: default; } }
+
+  /* the keyboard's ring follows the board: gold, a little off its edge */
+  :is(.forge, .counter, .level-up, .leave-fight, .dialogue, .duel-book, .kmap, .report, .reward, .credits, .league-actions, .bout-actions, .medal-actions, .town-bar, #ui.creator) button:focus-visible {
+    outline: 3px solid #f2b63c; outline-offset: 3px; border-radius: 7px;
+  }
+
+  /* small square ones: steppers and arrows */
+  .settings__choice button, .level-up__row button, #ui.creator :is(.look-row, .attr-row) button {
+    border: 1px solid transparent; border-image: var(--plank); --back: var(--plank-back); background: var(--back, none); border-radius: 0; color: var(--cream); font-weight: 800; font-size: 16px; min-height: 28px;
+  }
+  .settings__choice button:hover, .level-up__row button:hover:not(:disabled), #ui.creator :is(.look-row, .attr-row) button:hover:not(:disabled) { background: var(--back, none); filter: brightness(1.35); }
+
+  /* the round door */
+  .counter__exit {
+    display: grid; place-items: center; border: 0; box-shadow: none; border-radius: 50%; background: url('/ui/wood/round.png') center / 114% no-repeat;
+  }
+  .counter__exit .ic { width: 72%; height: 72%; }
+
+  /* ---------------------------------------------------------------- dark planks: purses, materials, offers */
+  .forge-material, .temple__heal, .enchanter__offer, .trainer__confirm, .counter-room .trophies__counters span {
+    border: 1px solid transparent; border-image: var(--plank); --back: var(--plank-back); background: var(--back, none); box-shadow: none; border-radius: 0; color: var(--cream);
+  }
+  .forge-material { align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: 0; text-transform: none; }
+  .forge-material b { color: #ffd987; }
+  .forge-material .ic { width: 2.1em; height: 2.1em; }
+  .enchanter__offer i { color: #ffd987 !important; }
+  .counter__gold {
+    left: 2vw; bottom: 3vh; gap: 1vh; min-height: 7.6vh; padding: 0 4.6vh 0 3vh; border: 1px solid transparent; border-image: url('/ui/wood/button.png') 56 68 fill / 50% 4vh / 3px; --back: var(--button-back);
+    background: var(--back, none); box-shadow: none; border-radius: 0; color: var(--cream); font-family: var(--display); filter: drop-shadow(0 4px 0 rgba(30, 14, 10, 0.4));
+  }
+  .counter__gold b { font-family: var(--display); font-weight: 800; color: var(--cream); }
+  .counter__gold .ic { width: 5.4vh; height: 5.4vh; }
+
+  /* ---------------------------------------------------------------- cards */
+  .forge-item, .town-place, .gear-item, .gear-slot, .settings__row, .trainer__row, .enchanter [role='radio'], .dialogue__choice:not(.dialogue__choice--go), .special,
+  .trophies__tablet {
+    border: 1px solid transparent; border-image: var(--card); --back: var(--card-back); background: var(--back, none); border-radius: 0; box-shadow: none; color: var(--ink);
+  }
+  .forge-item, .town-place { padding: 13px 15px; font-size: 15px; }
+  .forge-item { filter: drop-shadow(0 0 calc(var(--glow) * 9px) color-mix(in srgb, #e79a1c calc(var(--glow) * 100%), transparent)); }
+  .forge-item__name { font-size: 17px; font-weight: 800; }
+  .forge-item__tier { font-size: 13px; }
+  .forge-item { display: flex; flex-direction: column; }
+  .forge-item__buttons { gap: 10px; grid-template-columns: 1fr 1fr; order: 1; margin-top: auto; padding: 5px 2px 2px; }
+  .forge-item__buttons:has(> :only-child) { grid-template-columns: 1fr; }
+  .forge-item__cost, .temple .forge-item__stat { font-size: 14px; }
+  .forge__items, .temple__remedies, .tavern__quests, .tavern__bet, .town__places, .ludus__wards, .ludus__rooms { gap: 14px; padding: 5px; }
+  .tavern-quest--completed { filter: sepia(0.5) saturate(1.6); }
+  .temple-remedy__title .ic { width: 2.4em; height: 2.4em; margin: -0.4em 0; }
+  .temple-remedy__title { display: flex; align-items: center; gap: 6px; }
+  .temple__heal, .enchanter__offer { padding: 9px 16px; margin: 3px; }
+  .settings__rows, .trainer__rows { gap: 12px 16px; padding: 5px; }
+  .settings__row, .trainer__row { padding: 8px 15px; }
+  .settings__row:focus-within { filter: brightness(1.05); }
+  .settings__label { font-size: 17px; }
+  .settings__label small, .trainer__row i { font-size: 13.5px; }
+  .settings__choice input[type='range'] { accent-color: var(--red); }
+
+  .forge__items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .trainer__row { grid-template-columns: auto 1fr auto 6.5em; align-items: center; font-size: 17px; }
+  .trainer__row .ic { width: 2em; height: 2em; }
+  .trainer__row b { font-size: 20px; }
+  .enchanter [role='radio'] { padding: 9px 16px; margin: 4px; font-size: 16px; }
+  .enchanter [role='radio'] small { font-size: 13px; }
+  .enchanter [role='radio'][aria-checked='true'] { box-shadow: 0 0 0 5px #b5301f; border-radius: 6px; color: var(--red); }
+  .dialogue__choice:not(.dialogue__choice--go) { padding: 10px 18px; margin: 2px 4px; }
+  .dialogue__choice:not(.dialogue__choice--go):is(:hover, :focus-visible) { background: var(--back, none); filter: brightness(1.06); outline: 3px solid #b5301f; outline-offset: 2px; }
+  .special { padding: 3vh 3vh 2.4vh; }
+  .special__rarity { font-family: var(--display); letter-spacing: 0.02em; text-transform: none; }
+  .special__pic { min-height: 24vh; box-shadow: inset 0 0 0 0.4vh var(--rarity); border-radius: 0.6vh; background: color-mix(in srgb, var(--rarity) 24%, transparent); }
+
+  /* ---------------------------------------------------------------- goods in the shops */
+  .ware, .wall-item, .counter--weaponsmith :is(.ware, .wall-item) {
+    border: 1px solid transparent; border-image: var(--card); --back: var(--card-back); border-radius: 0; background: var(--back, none); box-shadow: none; color: var(--ink); filter: drop-shadow(0 3px 1px rgba(40, 20, 10, 0.28));
+  }
+  .ware:is(:hover, :focus-visible), .wall-item:is(:hover, :focus-visible) { background: var(--back, none) !important; filter: brightness(1.07) drop-shadow(0 5px 2px rgba(40, 20, 10, 0.35)) !important; transform: translateY(-2px); }
+  .counter__grid { gap: 1.7vh 1.6vh; padding: 0.7vh; }
+  .counter__wall { gap: 1.8vh; padding: 0.6vh; }
+  .ware { padding: 1.4vh 0.8vh 1.2vh; }
+  .ware__name { font-size: max(11px, 1.85vh); }
+  .ware__price, .counter--weaponsmith .ware__price { display: flex; align-items: center; gap: 0.3vh; font-family: var(--display); font-weight: 800; font-size: max(12px, 2.2vh); color: var(--gold-ink); }
+  .ware__price .ic { width: 1.35em; height: 1.35em; }
+  .ware__chip { position: absolute; left: 1.1vh; top: 1.1vh; z-index: 1; display: flex; align-items: center; font-family: var(--display); font-weight: 800; font-size: max(12px, 2.1vh); }
+  .ware__lock { position: absolute; right: 0.7vh; top: 0.8vh; z-index: 1; width: 3.8vh; height: 3.8vh; }
+  .ware.poor, .counter--weaponsmith .ware.poor { opacity: 1; }
+  .ware.poor .ware__price { color: #a3261b; }
+  .ware.owned { box-shadow: none; }
+  .ware.owned .ware__price { color: var(--green); font-size: max(11px, 1.8vh); }
+  .ware__badge { top: 0.9vh; right: 0.9vh; font-family: var(--display); border-radius: 0.4vh; background: #4f7a3c; color: var(--cream); }
+  .ware.locked, .counter--weaponsmith .ware.locked { border-image: var(--card-locked); --back: var(--card-locked-back); color: #5b4735; background: var(--back, none); }
+  .ware.locked .ware__pic img, .counter--weaponsmith .ware.locked .ware__pic img { filter: sepia(0.35) saturate(0.6); opacity: 0.55; }
+  .ware.locked .ware__price, .counter--weaponsmith .ware.locked .ware__price { font-weight: 500; font-style: italic; font-size: max(10px, 1.6vh); color: #5b4735; }
+  .ware[data-rarity] { box-shadow: 0 0 0 0.5vh var(--rarity); }
+  .ware[data-rarity]::before { font-family: var(--display); text-transform: none; letter-spacing: 0; z-index: 1; }
+  .wall-item { font-family: var(--display); font-weight: 800; font-size: max(14px, 2.6vh); letter-spacing: 0; text-transform: none; }
+
+  .counter__stack .counter__grid { opacity: 0.2; }
+  .ware-card {
+    width: min(100%, 72vh); padding: 0.4vh 1.4vh; overflow: visible; color: var(--ink); background: var(--back, none); border-radius: 0; box-shadow: none;
+    border: 4.4vh solid transparent; border-image: var(--panel); --back: var(--panel-back); filter: drop-shadow(0 1vh 1.2vh rgba(30, 14, 10, 0.5));
+  }
+  .ware-card__pic { flex-basis: 15vh; min-height: 24vh; border: 1px solid transparent; border-image: var(--card); --back: var(--card-back); }
+  .ware-card__stats th .ic { width: 1.5em; height: 1.5em; margin-right: 0.3em; }
+  .ware-card__stats td, .ware-card__stats th { vertical-align: middle; }
+  .ware-card__price { font-family: var(--display); font-size: max(17px, 3.2vh); color: var(--gold-ink); }
+
+  .mannequin__part {
+    display: grid; place-items: center; width: 7.2vh; height: 7.2vh; padding: 0; border-radius: 50%; box-shadow: none; background: url('/ui/wood/round.png') center / 114% no-repeat;
+  }
+  .mannequin__part .ic { width: 4.8vh; height: 4.8vh; }
+  .mannequin__part:is([aria-pressed='true'], :hover, :focus-visible) { background: url('/ui/wood/round.png') center / 114% no-repeat; outline: 0.5vh solid #c03a2c; outline-offset: -0.1vh; }
+
+  .counter__bubble { color: var(--ink); background: #f7ead0; border-color: #5b3a28; }
+  .counter__bubble::before, .counter__bubble::after { content: ''; position: absolute; left: 34%; top: 100%; bottom: auto; width: 5vh; height: 4.4vh; border: 0; transform: none; background: #5b3a28; clip-path: polygon(0 0, 100% 0, 12% 100%); }
+  .counter__bubble::after { left: calc(34% + 0.75vh); top: calc(100% - 0.35vh); width: 3.2vh; height: 3.3vh; background: #f7ead0; }
+  .counter__who, .counter__who small { font-family: var(--display); letter-spacing: 0; }
+
+  /* ---------------------------------------------------------------- gear: a picture for every slot and piece */
+  .gear__columns { gap: 20px; }
+  .gear__worn, .gear__pack { gap: 12px; padding: 5px; }
+  .gear__worn { display: grid; grid-template-columns: 1fr 1fr; }
+  .gear-slot, .gear-item { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 0 10px; min-height: 62px; padding: 8px 14px; font-size: 15px; }
+  .gear-slot > *, .gear-item > * { grid-column: 2; }
+  .gear-slot { grid-template-columns: 52px 1fr; }
+  .gear-slot > .gear-pic, .gear-item > .gear-pic { grid-column: 1; grid-row: 1 / span 5; }
+  .gear-slot button { justify-self: start; }
+  .gear-item button { grid-column: 3; grid-row: 1 / span 5; }
+  .gear-slot.empty { border-image: var(--card-locked); --back: var(--card-locked-back); background: var(--back, none); box-shadow: none; color: #5b4735; }
+  .gear-slot.empty .ic { opacity: 0.5; filter: grayscale(0.7); }
+  .gear-slot__name, .gear-slot.empty .gear-slot__name { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+  .gear-slot__stat, .gear-item__stat { font-size: 14px; color: var(--ink-soft); }
+  .gear-slot__item, .gear-item__name { font-size: 16px; line-height: 1.1; }
+  .gear-item__cmp, .gear__set, .gear__bonus { font-size: 14px; }
+  .gear-pic { position: relative; display: grid; place-items: center; width: 100%; height: 52px; }
+  .gear-pic .ic { width: 46px; height: 46px; }
+  .gear-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .gear-pic img.blade { width: 66px; max-width: none; transform: rotate(-45deg); }
+  :is(.gear-slot, .gear-item)[style*='--rarity'] { background: var(--back, none); box-shadow: 0 0 0 4px var(--rarity); border-radius: 5px; padding-left: 14px; }
+  .gear__totals { display: flex; align-items: center; gap: 5px; font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--ink-soft); }
+  .gear__totals b { font-size: 21px; }
+
+  /* ---------------------------------------------------------------- the town bar: a beam with round signs */
+  .town-bar {
+    top: 7px; gap: 4px; padding: 7px 46px 8px; font-family: 'Alegreya', Georgia, serif; background: var(--back, none); border: 1px solid transparent; border-radius: 0; box-shadow: none;
+    color: var(--cream); border-image: url('/ui/wood/button.png') 56 68 fill / 50% 46px / 3px; --back: var(--button-back); filter: drop-shadow(0 4px 2px rgba(30, 14, 10, 0.4));
+  }
+  .town-bar__who b { font-family: var(--display); font-size: 23px; letter-spacing: 0; color: var(--cream); }
+  .town-bar__who small { color: #f0dcb4; }
+  .town-bar__gold { margin: 0 8px; padding: 0; gap: 3px; border: 0; background: var(--back, none); font-family: var(--display); font-size: 23px; color: #ffe2a0; }
+  .town-bar button {
+    display: flex; flex-direction: column; align-items: center; min-width: 58px; min-height: 0; padding: 0 3px; border: 0; background: var(--back, none); box-shadow: none;
+    font-family: var(--display); font-weight: 700; font-size: 14px; line-height: 1.05; letter-spacing: 0; color: var(--cream);
+  }
+  .town-bar button[hidden] { display: none; }
+  .town-bar__sign { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 1px; background: url('/ui/wood/round.png') center / 114% no-repeat; }
+  .town-bar__sign .ic { width: 32px; height: 32px; }
+
+  /* ---------------------------------------------------------------- medal boards: skills, Hall of Fame */
+  .medal-board { border-width: 4.2vh; padding: 0 1vh; gap: 0.8vh; }
+  .medal-node { --size: 6.2vh; margin-bottom: 0.7vh; }
+  .medal-grid { gap: 1vh 2vh; }
+  .counter-room .medal-panel.medal-panel { top: 1.2vh; gap: 0.8vh; }
+  .medal-board h3 { text-transform: none; }
+  .medal-board .medal-tree h4, .medal-head__score { text-transform: none; letter-spacing: 0; }
+  .medal-board .medal-tree h4 { font-size: max(13px, 2.5vh); }
+  .medal-card, .medal-node.is-locked .medal-card { border: 1px solid transparent; border-image: var(--plank); --back: var(--plank-back); background: var(--back, none); box-shadow: none; }
+  .medal-node.is-locked .medal-card { filter: saturate(0.55) brightness(1.5) opacity(0.8); }
+  .medal-node.is-done .medal-card { box-shadow: 0 0 0 0.35vh #f2c14e; }
+  .counter-room .medal-actions button { width: auto; min-width: 26vh; min-height: 5.6vh; padding: 0 4vh; background: var(--back, none); }
+  .counter-room .medal-actions button:disabled { background: var(--back, none); opacity: 0.55; filter: grayscale(0.6); color: var(--cream); }
+
+  /* ---------------------------------------------------------------- kingdom map, report, leagues, posters, the reward */
+  .kmap__panel, .report__panel { border-width: 34px; padding: 0 6px; }
+  .kmap__gold b, .kmap__info b { color: var(--red); font-family: var(--display); font-weight: 800; }
+  .kmap__info i { color: var(--ink-soft); }
+  .kmap__name { font-family: var(--display); font-weight: 700; letter-spacing: 0; }
+  .war-table__out, .report__pics { color: var(--ink); }
+  .report__note, .report__x { color: var(--ink-soft); }
+  .report__problem, .report__problem a { color: #a3261b; }
+  .report__done p { color: var(--ink); }
+  .report__kinds button, .report__pick button { min-height: 38px; background: var(--back, none); padding: 2px 20px; }
+  .report__kinds { gap: 10px; padding: 2px; }
+  .report-tag { border: 1px solid transparent; border-image: var(--card); --back: var(--card-back); background: var(--back, none); box-shadow: none; transform: none; height: 38px; font-family: var(--display); font-weight: 800; }
+  .league-stage .league-actions button, .bout-actions button { background: var(--back, none); clip-path: none; text-transform: none; border-image-width: 50% 42px; }
+  .league-stage .league-actions .league-fight:disabled { background: var(--back, none); filter: grayscale(0.8); }
+  .league-stage .league-actions .league-fight:focus-visible, .bout-actions .bout-fight:focus-visible { outline: 4px solid #fff0d0; outline-offset: 2px; }
+  .league-sheet { clip-path: none; box-sizing: border-box; border: 34px solid transparent; border-image: var(--panel); --back: var(--panel-back); background: var(--back, none); box-shadow: none; filter: drop-shadow(0 8px 3px rgba(30, 14, 10, 0.45)); }
+  .league-sheet::before, .league-sheet::after { display: none; }
+  .league-info { left: 72px; top: 186px; }
+  .league-prize { top: 526px; }
+  .league-info, .league-prize { border: 1px solid transparent; border-image: var(--card); --back: var(--card-back); background: var(--back, none); border-radius: 0; }
+  .reward button { padding: 4px 14px; }
+  .coach { border: 1px solid transparent; border-image: var(--card); --back: var(--card-back); background: var(--back, none); padding: 14px 20px; box-shadow: none; }
+
+  /* ---------------------------------------------------------------- the fight: action cards, aims */
+  .action-bar { font-family: var(--display); font-variant-numeric: lining-nums; }
+  .action-card::before { clip-path: none; box-shadow: none; background: var(--back, none); border: 1px solid transparent; border-image: var(--card); --back: var(--card-back); }
+  .action-card { font-family: var(--display); width: 74px; height: 82px; padding: 10px 4px 6px; }
+  .action-card__label { font-size: 15.5px; font-weight: 800; }
+  .action-card__cost { font-size: 12px; font-weight: 700; color: #1f4f7a; }
+  .action-card__key { top: 6px; left: 8px; font-size: 11px; }
+  .action-card--item::before { filter: hue-rotate(75deg) saturate(0.8); }
+  .action-bar__title { padding: 1px 12px 2px; border: 1px solid transparent; border-image: var(--plank); --back: var(--plank-back); background: var(--back, none); font-size: 13px; font-weight: 800; letter-spacing: 0; text-transform: none; color: #ffd987; }
+  .aim-toggle { min-width: 70px; min-height: 28px; padding: 5px 10px 5px 9px; border: 1px solid transparent; border-image: url('/ui/wood/card.png') 42 fill / 9px / 2px; --back: var(--card-back); background: var(--back, none); box-shadow: none; font-size: 13.5px; font-weight: 700; }
+  .aim-toggle[aria-checked='true'] { box-shadow: 0 0 0 3px #b5301f; border-radius: 3px; }
+
+  /* what the arena and the practice views keep in the corner */
+  #ui:not(.creator, .wardrobe) { padding: 8px 14px; border: 1px solid transparent; border-image: var(--plank); --back: var(--plank-back); background: var(--back, none); font: 600 14px 'Alegreya', Georgia, serif; }
+
+  /* ---------------------------------------------------------------- the creator and the attribute rows */
+  #ui.creator {
+    color: var(--ink); font-family: 'Alegreya', Georgia, serif; font-size: 16px; background: var(--back, none); border-radius: 0; border: 36px solid transparent; border-image: var(--panel); --back: var(--panel-back); padding: 0 6px;
+    width: min(calc(37vw / var(--text-scale, 1)), 520px); gap: 6px;
+  }
+  #ui.creator h3 { font-family: var(--display); font-weight: 800; font-size: 28px; letter-spacing: 0; color: #4a2c18; }
+  #ui.creator .section { font-family: var(--display); font-weight: 800; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--red); }
+  #ui.creator .problem, #ui.creator .warn { color: #a3261b; font-size: 15px; }
+  #ui.creator .points b, #ui.creator .attr-row .v.up, .level-up__row .v.up, .level-up__points b { color: var(--red); }
+  #ui.creator .points b.done, .level-up__points b.done, .level-up__derived i { color: var(--green); }
+  #ui.creator .attr-row { grid-template-columns: 1.8em 5.2em 2em 1.9em 2em 1fr; }
+  #ui.creator .attr-row .hint, .level-up__row .hint { font-size: 13.5px; line-height: 1.05; color: var(--ink-soft); }
+  #ui.creator .derived, #ui.creator .derived b, .level-up__derived, .level-up__derived b, .level-up__points { color: var(--ink); }
+  #ui.creator a { color: var(--red); }
+  #ui.creator .actions button { padding: 4px 12px; }
+  /* always in sight, whatever the panel's height: the rest scrolls under it */
+  #ui.creator .actions { position: sticky; bottom: 0; z-index: 1; gap: 12px; margin-top: 2px; padding: 5px 3px 3px; background: #ffe1a0; }
+  #ui.creator button:disabled { background: var(--back, none); }
+  .level-up__panel { width: min(94vw, 620px); font-size: 17px; }
+  .level-up__points { font-family: var(--display); font-weight: 800; font-size: 17px; letter-spacing: 0; text-transform: none; }
+  .level-up__row { grid-template-columns: 1.8em 5.2em 2.2em 2.4em 2.2em 1fr; }
+  .paper-tooltip { font-family: 'Alegreya', Georgia, serif; font-size: 1rem; color: var(--ink); background: #f7ead0; border: 3px solid #7c5335; border-radius: 4px; }
+  .paper-tooltip__details { color: var(--red); }
+
+  @media (max-height: 500px) {
+    .forge__panel, .level-up__panel, .leave-fight__panel, .dialogue__panel, .credits__sheet, .duel-book__panel, .kmap__panel, .report__panel { border-width: 20px; padding: 0 4px; gap: 6px; }
+    .counter__board, .counter-room :is(.forge__panel, .level-up__panel) { border-width: 20px; padding: 0 2px; top: 12vh; }
+    .counter__board { gap: 5px; }
+    .counter-room :is(.forge__panel, .level-up__panel) { max-height: 85vh; font-size: 12.5px; }
+    .counter-room:has(.counter__vendor) :is(.forge__panel, .level-up__panel) { right: 9vw; width: 55vw; }
+    .counter-room:not(:has(.counter__vendor)) .forge__panel:not(.medal-panel) { width: min(82vw, 720px); top: 5vh; max-height: 91vh; }
+    .forge h3, .level-up h3, .duel-book h3, .kmap h3 { font-size: 20px; white-space: nowrap; }
+    .forge h4, .counter-room h4, .duel-book h4 { font-size: 14px; margin: 3px 0; }
+    .forge__head > [class$='__gold'] b { font-size: 18px; }
+    .forge__actions button, .level-up__actions button, .trainer__actions button, .duel-book__actions button, .kmap__actions button, .report__actions button, .gear .forge__actions button { min-height: 34px; padding: 2px 20px; font-size: 15px; }
+    .forge-item__buttons button, .gear button[data-act='wear'], .gear button[data-act='off'], .temple__heal button, .enchanter__offer button, .tavern button.tavern__do { min-height: 30px; padding: 0 15px; font-size: 13px; }
+    .forge-item, .town-place { padding: 8px 10px; font-size: 12.5px; }
+    .forge-item__name { font-size: 14px; }
+    .forge-item__tier, .forge-item__cost, .temple .forge-item__stat { font-size: 11.5px; }
+    .forge__items, .temple__remedies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .forge__materials { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .forge-material { gap: 3px; padding: 3px 5px; font-size: 11.5px; line-height: 1; }
+    .forge-material b { font-size: 14px; }
+    .temple__heal { display: flex; align-items: center; justify-content: space-between; padding: 5px 12px; font-size: 13px; }
+    .trainer__rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 3px; }
+    .trainer__row { grid-template-columns: auto 1fr auto auto; gap: 6px; padding: 4px 10px; font-size: 13.5px; }
+    .trainer__close button, .trainer .trainer__actions button { min-height: 30px; }
+    .trainer .trainer__row { padding: 1px 10px; }
+    .trainer .trainer__actions button { font-size: 13px; white-space: nowrap; padding: 0 14px; }
+    .trainer__row b { font-size: 15px; } .trainer__row i { font-size: 11px; }
+    .enchanter [role='radio'] { padding: 5px 11px; margin: 2px; font-size: 13px; } .enchanter [role='radio'] small { font-size: 11px; }
+    .settings__label { font-size: 15px; } .settings__label small { font-size: 12px; }
+    .level-up__panel { font-size: 14px; gap: 2px; }
+
+    .ware-card { border-width: 18px; padding: 0; width: min(100%, 100vh); }
+    .ware-card__pic { min-height: 0; }
+    .ware-card__buttons button { min-height: 34px; }
+    .counter__tabs button { min-height: 34px; padding: 0 18px 0 12px; }
+    .counter__tabs button .ic { width: 24px; height: 24px; }
+    .counter__back { position: absolute; right: 4px; top: 0; min-height: 28px; padding: 0 20px; }
+    .mannequin__part { width: 34px; height: 34px; }
+    .mannequin__part .ic { width: 23px; height: 23px; }
+    /* two rows of goods in sight, the rest scrolls: a ware is told by its picture first */
+    .counter__split .counter__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .counter__grid { gap: 7px; padding: 4px; grid-auto-rows: minmax(108px, 1fr); }
+    .ware { padding: 9px 5px 7px; gap: 1px; }
+    .ware__pic { flex: 1 1 0; min-height: 46px; }
+    .ware__name { font-size: 10.5px; line-height: 1.02; }
+    .ware .ware__price, .counter--weaponsmith .ware .ware__price { font-size: 12px; line-height: 1.05; white-space: nowrap; }
+    .ware.owned .ware__price, .ware.locked .ware__price, .counter--weaponsmith .ware.locked .ware__price { font-size: 9.5px; }
+    .ware__chip { left: 7px; top: 7px; font-size: 11px; }
+    .ware__badge { display: none; }
+
+    .gear__columns { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; }
+    .gear__worn { grid-template-columns: 1fr; }
+    .gear__worn, .gear__pack { gap: 7px; }
+    .gear__totals { font-size: 13px; } .gear__totals b { font-size: 16px; }
+    .gear-slot, .gear-item { min-height: 44px; padding: 5px 10px; font-size: 12px; line-height: 1.15; grid-template-columns: 38px minmax(0, 1fr) auto; }
+    .gear-slot__item, .gear-item__name { font-size: 13.5px; } .gear-slot__name { font-size: 11px; }
+    .gear-item__stat, .gear-item__cmp { font-size: 11.5px; }
+    .gear-slot button { grid-column: 3; grid-row: 1 / span 5; }
+    .gear .gear-slot button, .gear .gear-item button { padding: 0 12px; font-size: 12px; white-space: nowrap; }
+    .gear-pic { height: 38px; } .gear-pic .ic { width: 34px; height: 34px; } .gear-pic img.blade { width: 48px; }
+
+    .town-bar { padding: 5px 34px 6px; }
+    .town-bar__sign { width: 36px; height: 36px; } .town-bar__sign .ic { width: 26px; height: 26px; }
+    .town-bar button { min-width: 48px; font-size: 12px; } .town-bar__who b, .town-bar__gold { font-size: 17px; }
+
+    /* the Report tag keeps the top right corner to itself */
+    #ui.creator { right: 58px; border-width: 20px; padding: 0; font-size: 13px; width: min(45vw, 470px); }
+    #ui.creator .actions button { min-height: 32px; font-size: 14px; }
+    .duel-book__panel { width: calc(100vw - 116px); }
+    .kmap__panel { width: min(100vw - 116px, (100vh - 112px) * 16 / 9 + 48px); gap: 4px; position: relative; }
+    .kmap__info { min-height: 0; padding-right: 120px; font-size: 12px; line-height: 1.2; } .kmap__info b { font-size: 14px; }
+    .kmap__actions { position: absolute; right: 4px; bottom: 0; }
+    .kmap__name { margin-top: 18px; padding: 0 6px; font-size: 11px; } .kmap__dot { width: 11px; height: 11px; border-width: 2px; }
+    .kmap__cart { scale: 0.6; }
+    .report__panel textarea { min-height: 48px; } .report__kinds button, .report__pick button { min-height: 30px; }
+  }
+}

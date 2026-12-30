@@ -75,7 +75,7 @@ export function openWarTable(character: SavedCharacter, save: (character: SavedC
     const busyIds = new Set(out.map((a) => a.mission));
     $('wtMissions').innerHTML = MISSIONS.filter((m) => !busyIds.has(m.id) && (open.includes(m) || !m.once))
       .map((m) => card(m, open.includes(m))).join('');
-    if (focus) backdrop.querySelector<HTMLElement>(focus)?.focus();
+    if (focus) backdrop.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
   };
 
   return new Promise((resolve) => {

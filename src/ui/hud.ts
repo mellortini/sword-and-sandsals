@@ -1,3 +1,4 @@
+import { FONT, woodFrame } from './canvasKit';
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { t } from '../i18n';
 import type { CrowdGift } from '../core/crowd';
@@ -40,13 +41,13 @@ export interface HudState {
 const PANEL_WIDTH = 382;
 const PANEL_HEIGHT = 148;
 const SIDE_MARGIN = 44;
-const BOTTOM_MARGIN = 22;
+const BOTTOM_MARGIN = 12;
 const LIQUID_HEIGHT = 71;
 const FILL_DURATION = 0.24;
 /** the crowd strip sits this far above a panel's origin */
-const CROWD_STRIP_TOP = -38;
+const CROWD_STRIP_TOP = -35;
 /** and the Rhythm strip (#294) above it */
-const RHYTHM_STRIP_TOP = -72;
+const RHYTHM_STRIP_TOP = -66;
 
 export class CombatHud extends Container {
   private readonly player = new FighterPanel();
@@ -125,7 +126,7 @@ export class CombatHud extends Container {
 
 class FighterPanel extends Container {
   private readonly nameText = new Text({
-    style: { fontFamily: 'Georgia', fontSize: 34, fontWeight: 'bold', fill: '#fff0cb' },
+    style: { fontFamily: FONT, fontSize: 34, fontWeight: 'bold', fill: '#fff0cb' },
   });
   private readonly health = new Flask(t('hud.health'), 0xcf493d, 0xff987a);
   private readonly energy = new Flask(t('hud.energy'), 0x377bb1, 0x9adcff);
@@ -143,7 +144,9 @@ class FighterPanel extends Container {
 
   constructor() {
     super();
-    const plate = new Graphics()
+    const wood = woodFrame('plank', PANEL_WIDTH, PANEL_HEIGHT - 17, 0.6);
+    if (wood) wood.y = 17;
+    const plate = wood ?? new Graphics()
       .roundRect(0, 17, PANEL_WIDTH, PANEL_HEIGHT - 17, 14)
       .fill({ color: 0x332124, alpha: 0.96 })
       .stroke({ color: 0x815a46, width: 3 });
@@ -226,7 +229,7 @@ class Flask extends Container {
   private kitLiquid: Sprite | null = null;
   private readonly maskShape = new Graphics().rect(-28, -LIQUID_HEIGHT, 56, LIQUID_HEIGHT).fill(0xffffff);
   private readonly valueText = new Text({
-    style: { fontFamily: 'Georgia', fontSize: 31, fontWeight: 'bold', fill: '#fff0d6' },
+    style: { fontFamily: FONT, fontSize: 31, fontWeight: 'bold', fill: '#fff0d6' },
   });
   private shown = 0;
   private from = 0;
@@ -251,7 +254,7 @@ class Flask extends Container {
 
     const label = new Text({
       text: name,
-      style: { fontFamily: 'Georgia', fontSize: 24, fill: '#f4d3a7', fontWeight: 'bold' },
+      style: { fontFamily: FONT, fontSize: 24, fill: '#f4d3a7', fontWeight: 'bold' },
     });
     label.position.set(38, -40);
     this.valueText.position.set(37, -7);
@@ -322,7 +325,7 @@ class ShieldBadge extends Container {
   private readonly face = new Graphics();
   private readonly crack = new Graphics().poly([-1, -24, 4, -10, -3, 0, 4, 12, 0, 26, -5, 12, -8, 0, -2, -10]).fill(0x2e1a14);
   private readonly valueText = new Text({
-    style: { fontFamily: 'Georgia', fontSize: 19, fontWeight: 'bold', fill: '#fff0d6', stroke: { color: '#2a1a16', width: 4 } },
+    style: { fontFamily: FONT, fontSize: 19, fontWeight: 'bold', fill: '#fff0d6', stroke: { color: '#2a1a16', width: 4 } },
   });
   private last = '';
 
@@ -354,7 +357,7 @@ class ShieldBadge extends Container {
 /** a small paper slip with one line, centred on its position (#306) */
 class IntentSlip extends Container {
   private readonly paper = new Graphics();
-  private readonly line = new Text({ style: { fontFamily: 'Georgia', fontSize: 24, fontStyle: 'italic', fill: '#3b2416' } });
+  private readonly line = new Text({ style: { fontFamily: FONT, fontSize: 24, fontStyle: 'italic', fill: '#3b2416' } });
 
   constructor() {
     super();

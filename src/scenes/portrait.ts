@@ -1,3 +1,4 @@
+import { woodFrame } from '../ui/canvasKit';
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { beastHead } from '../ui/beastHead';
 import type { Look } from '../rig/PaperRig';
@@ -29,13 +30,12 @@ export async function portraitCard(root: Container, { kit, app }: Pick<SceneCont
 
   const cx = x + PORTRAIT_W / 2;
   const plateY = y + PORTRAIT_H + 26;
+  const tag = woodFrame('button', PORTRAIT_W, 100, 0.85) ?? new Graphics().roundRect(0, 0, PORTRAIT_W, 100, 8).fill(0x694630);
+  tag.position.set(x, plateY - 2);
   root.addChild(
-    new Graphics()
-      .roundRect(x + 10, plateY, PORTRAIT_W - 20, 96, 8)
-      .fill(0x694630)
-      .stroke({ color: 0xb58758, width: 3 }),
-    fittedText(who.name, cx, plateY + 32, PORTRAIT_W - 60, { fontSize: 38, fontWeight: 'bold', fill: '#fff0cb' }),
-    fittedText(subtitle, cx, plateY + 72, PORTRAIT_W - 60, { fontSize: 24, fill: '#f4d3a7' }),
+    tag,
+    fittedText(who.name, cx, plateY + 32, PORTRAIT_W - 120, { fontSize: 38, fontWeight: 'bold', fill: '#fff0cb' }),
+    fittedText(subtitle, cx, plateY + 72, PORTRAIT_W - 120, { fontSize: 24, fill: '#f4d3a7' }),
   );
   return portrait;
 }

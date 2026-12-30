@@ -1,3 +1,4 @@
+import { icon } from './icons';
 import { LUDUS_ROOMS, ROOM_RULES, ludusOf, roomValue, upgradeCost, upgradeRoom } from '../core/ludus';
 import type { LudusRoom } from '../core/ludus';
 import type { SavedCharacter } from '../core/save';
@@ -37,7 +38,7 @@ export function openLudus(character: SavedCharacter, save: (character: SavedChar
       <div class="forge__head">
         <h3 id="ldTitle">Magpie’s Ludus</h3>
         <div class="forge__name" id="ldBooks"></div>
-        <div class="tavern__gold">Gold <b id="ldGold"></b></div>
+        <div class="tavern__gold">${icon('coin')}Gold <b id="ldGold"></b></div>
       </div>
       <section aria-label="Wards"><h4 id="ldWardsTitle">Wards</h4><div class="ludus__wards" id="ldWards"></div></section>
       <section aria-label="Rooms"><h4>Rooms</h4><div class="ludus__rooms" id="ldRooms"></div></section>

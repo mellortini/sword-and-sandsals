@@ -1,3 +1,5 @@
+import { FONT, loadCanvasKit } from '../ui/canvasKit';
+import { ATTRIBUTE_ICONS, icon } from '../ui/icons';
 import { Sprite, Text } from 'pixi.js';
 import { newGamePlus, peekLegacy, takeLegacy } from '../core/endings';
 import { BUILDS, DEFAULT_BUILD } from '../rig/builds';
@@ -30,13 +32,14 @@ const rnd = (n: number) => Math.floor(Math.random() * n);
  * Begin saves it (IndexedDB, #10) and opens the first bout; it replaces an existing save.
  */
 export async function showCreator({ world, bgTex, kit, ui, add }: SceneContext) {
+  await loadCanvasKit();
   const J = kit.json;
   const bg = new Sprite(bgTex);
   bg.tint = 0x8a7a70;
   world.addChild(bg);
   const heading = new Text({
     text: 'A NEW GLADIATOR',
-    style: { fontFamily: 'Georgia', fontSize: 52, fill: '#e8be4c', letterSpacing: 6 },
+    style: { fontFamily: FONT, fontSize: 52, fill: '#e8be4c', letterSpacing: 6 },
   });
   heading.anchor.set(0.5);
   heading.position.set(640, 70);
@@ -70,7 +73,7 @@ export async function showCreator({ world, bgTex, kit, ui, add }: SceneContext) 
     <div class="section">Appearance</div>
     ${looks.map((r) => `<div class="look-row"><span>${r.title}</span><button data-look="${r.key}" data-d="-1" aria-label="previous ${r.title}">◀</button><span class="v" id="look_${r.key}"></span><button data-look="${r.key}" data-d="1" aria-label="next ${r.title}">▶</button></div>`).join('')}
     <div class="section points"><span>Attributes</span><span>points left <b id="cFree"></b></span></div>
-    ${ATTRIBUTE_INFO.map((a) => `<div class="attr-row" title="${a.hint}"><span>${a.label}</span><button data-attr="${a.key}" data-d="-1" aria-label="lower ${a.label}">−</button><span class="v" id="attr_${a.key}"></span><button data-attr="${a.key}" data-d="1" aria-label="raise ${a.label}">+</button><span class="hint">${a.hint}</span></div>`).join('')}
+    ${ATTRIBUTE_INFO.map((a) => `<div class="attr-row" title="${a.hint}">${icon(ATTRIBUTE_ICONS[a.key])}<span>${a.label}</span><button data-attr="${a.key}" data-d="-1" aria-label="lower ${a.label}">−</button><span class="v" id="attr_${a.key}"></span><button data-attr="${a.key}" data-d="1" aria-label="raise ${a.label}">+</button><span class="hint">${a.hint}</span></div>`).join('')}
     <div class="derived" id="cDerived"></div>
     ${replacing ? `<div class="warn">Begin replaces your saved gladiator ${escape(replacing.name)} (level ${replacing.level}).</div>` : ''}
     ${mentor ? `<div class="warn">New Game+: ${escape(mentor)} waits in the ludus to teach you, with a purse for the road from Kamionka.</div>` : ''}

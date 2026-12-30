@@ -3,7 +3,7 @@
   position: fixed; inset: 0; z-index: 5;
   display: flex; align-items: center; justify-content: center;
   background: rgba(28, 16, 19, 0.7);
-  font-family: Georgia, serif; color: #f3e6d6;
+  font-family: 'Alegreya', Georgia, serif; color: #f3e6d6;
 }
 .kmap__panel {
   box-sizing: border-box; width: min(96vw, 1100px, calc((94vh - 150px) * 16 / 9 + 40px));

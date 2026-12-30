@@ -9,7 +9,7 @@
   padding: 0 4px 6px;
   transform: translate(-50%, -100%) scale(var(--bar-scale));
   transform-origin: 50% 100%;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: 'Alegreya', Georgia, serif;
   user-select: none;
   -webkit-user-select: none;
   transition: opacity 160ms ease-out;

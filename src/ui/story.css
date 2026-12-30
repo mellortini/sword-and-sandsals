@@ -1,7 +1,7 @@
 /* Story scenes (src/ui/storyPlayer.ts, #64): a paper diorama full screen, subtitles on a paper strip. */
 .story {
   position: fixed; inset: 0; z-index: 20; background: #0d0a0b; overflow: hidden;
-  font-family: Georgia, serif; color: #3a2418; cursor: pointer;
+  font-family: 'Alegreya', Georgia, serif; color: #3a2418; cursor: pointer;
   animation: story-in 0.4s ease-out both;
 }
 .story--out { animation: story-out 0.4s ease-in both; }

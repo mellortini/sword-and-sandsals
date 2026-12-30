@@ -1,3 +1,4 @@
+import { FONT, woodFrame } from './canvasKit';
 import { Container, Graphics, Text } from 'pixi.js';
 import type { TextStyleOptions } from 'pixi.js';
 import type { StatRow } from './statRows';
@@ -20,7 +21,7 @@ export class StatPanel extends Container {
     this.panelWidth = width;
     this.panelHeight = HEADER_HEIGHT + PAD * 2 + rows.length * ROW_HEIGHT;
 
-    const plate = new Graphics()
+    const plate = woodFrame('plank', width, this.panelHeight, 0.8) ?? new Graphics()
       .roundRect(0, 0, width, this.panelHeight, 16)
       .fill({ color: 0x332124, alpha: 0.94 })
       .stroke({ color: 0x815a46, width: 3 });
@@ -29,7 +30,7 @@ export class StatPanel extends Container {
     rows.forEach((row, i) => {
       const y = PAD + HEADER_HEIGHT + i * ROW_HEIGHT;
       if (i % 2 === 0) {
-        this.addChild(new Graphics().roundRect(14, y, width - 28, ROW_HEIGHT, 6).fill({ color: 0x4a3030, alpha: 0.55 }));
+        this.addChild(new Graphics().roundRect(14, y, width - 28, ROW_HEIGHT, 6).fill({ color: 0x2a160f, alpha: 0.45 }));
       }
       const cy = y + ROW_HEIGHT / 2;
       this.addChild(
@@ -50,7 +51,7 @@ function valueStyle(better: boolean, even: boolean): TextStyleOptions {
 }
 
 function text(s: string, x: number, y: number, anchorX: number, style: TextStyleOptions) {
-  const t = new Text({ text: s, style: { fontFamily: 'Georgia', ...style } });
+  const t = new Text({ text: s, style: { fontFamily: FONT, ...style } });
   t.anchor.set(anchorX, 0.5);
   t.position.set(x, y);
   return t;

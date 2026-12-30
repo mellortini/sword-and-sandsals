@@ -1,3 +1,4 @@
+import { FONT } from './canvasKit';
 import { Container, Graphics, Text } from 'pixi.js';
 import type { XpSweep } from './levelUpRules';
 
@@ -31,12 +32,12 @@ export class XpBar extends Container {
     const first = this.sweeps[0];
     this.levelText = new Text({
       text: caption(first.level),
-      style: { fontFamily: 'Georgia', fontSize: 26, fontWeight: 'bold', fill: '#f4d3a7', letterSpacing: 2 },
+      style: { fontFamily: FONT, fontSize: 26, fontWeight: 'bold', fill: '#f4d3a7', letterSpacing: 2 },
     });
     this.levelText.position.set(0, 0);
     const gain = new Text({
       text: earned > 0 ? `+${earned} XP` : 'No XP',
-      style: { fontFamily: 'Georgia', fontSize: 26, fontWeight: 'bold', fill: earned > 0 ? '#f2c14e' : '#a8907e' },
+      style: { fontFamily: FONT, fontSize: 26, fontWeight: 'bold', fill: earned > 0 ? '#f2c14e' : '#a8907e' },
     });
     gain.anchor.set(1, 0);
     gain.position.set(barWidth, 0);
@@ -49,7 +50,7 @@ export class XpBar extends Container {
     this.glow.position.set(0, y);
     this.flash = new Text({
       text: 'LEVEL UP',
-      style: { fontFamily: 'Georgia', fontSize: 44, fontWeight: 'bold', fill: '#ffe28a', letterSpacing: 6, stroke: { color: '#3a1a10', width: 6 } },
+      style: { fontFamily: FONT, fontSize: 44, fontWeight: 'bold', fill: '#ffe28a', letterSpacing: 6, stroke: { color: '#3a1a10', width: 6 } },
     });
     this.flash.anchor.set(0.5);
     this.flash.position.set(barWidth / 2, y + BAR_H / 2);

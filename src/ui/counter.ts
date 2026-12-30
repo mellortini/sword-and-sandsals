@@ -3,8 +3,9 @@
  * The vendor's counter (#267): one frame for every building's screen. The room (#35) fills the screen, the vendor's bust
  * (#33) stands big at the bottom left and talks in a speech bubble at the top left, the goods are on a paper board on the
  * right with tabs above it, the gold is on a plaque in the corner and a round door button leaves. The gladiator is not
- * shown. Headings in Cinzel (Roman capitals), text in Alegreya (assets/fonts, OFL).
+ * shown. The look of the frames and buttons is in wood.css.
  */
+import { icon, type IconName } from './icons';
 import { GREETING } from '../data/greetings';
 import { speakLine } from '../audio/voiceLines';
 import { VENDOR_AT, loadNpcs, mouthOpen, npcUrl } from './npcs';
@@ -19,16 +20,14 @@ export function addFonts() {
   const dir = `${import.meta.env.BASE_URL}fonts/`;
   const style = document.createElement('style');
   style.textContent = `
-    @font-face { font-family: 'Cinzel'; src: url('${dir}Cinzel.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
-    @font-face { font-family: 'Alegreya'; src: url('${dir}Alegreya.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
-    @font-face { font-family: 'Alegreya'; src: url('${dir}Alegreya-Italic.woff2') format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }`;
+    @font-face { font-family: 'Cinzel'; src: url('${dir}Cinzel.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }`;
   document.head.append(style);
 }
 
 /** seconds a line keeps the vendor's mouth moving: a little per letter, never too short or long */
 const talkTime = (text: string) => Math.min(3, Math.max(0.8, text.length * 0.035));
 
-export interface CounterTab { id: string; label: string }
+export interface CounterTab { id: string; label: string; icon?: IconName }
 
 export interface CounterOptions {
   /** town building id (src/ui/town.ts BUILDINGS): picks the room and the vendor */
@@ -40,9 +39,6 @@ export interface CounterOptions {
   tabs?: readonly CounterTab[];
 }
 
-const DOOR_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 58V24a18 18 0 0 1 36 0v34z" fill="#5c3a24"/>
-  <path d="M19 58V25a13 13 0 0 1 26 0v33z" fill="#f1d9a4"/><path d="M19 58V40l26-6v24z" fill="#e8b66f"/>
-  <path d="M24 58V27a8 8 0 0 1 8-8l6 2v37z" fill="#8a5a34"/><circle cx="34" cy="41" r="2" fill="#e2b64a"/></svg>`;
 
 export class Counter {
   readonly root: HTMLElement;
@@ -67,10 +63,10 @@ export class Counter {
     this.root.innerHTML = `
       <div class="counter__vendor" aria-hidden="true"><img class="counter__face" alt=""><img class="counter__face counter__face--talk" alt=""></div>
       <div class="counter__bubble" role="status"><p class="counter__say"></p><div class="counter__who"></div></div>
-      ${o.tabs?.length ? `<div class="counter__tabs" role="tablist">${o.tabs.map((t) => `<button type="button" role="tab" data-tab="${t.id}" aria-selected="false">${t.label}</button>`).join('')}</div>` : ''}
+      ${o.tabs?.length ? `<div class="counter__tabs" role="tablist">${o.tabs.map((t) => `<button type="button" role="tab" data-tab="${t.id}" aria-selected="false">${t.icon ? icon(t.icon) : ''}${t.label}</button>`).join('')}</div>` : ''}
       <section class="counter__board"><h2 class="counter__title">${o.title}</h2><div class="counter__goods"></div></section>
-      ${o.gold === undefined ? '' : '<div class="counter__gold"><span class="counter__coins" aria-hidden="true"><i></i><i></i><i></i></span><b></b><span class="sr">gold</span></div>'}
-      <button type="button" class="counter__exit" data-act="exit" title="Leave (Esc)" aria-label="Leave">${DOOR_SVG}</button>`;
+      ${o.gold === undefined ? '' : `<div class="counter__gold">${icon('coin')}<b></b><span class="sr">gold</span></div>`}
+      <button type="button" class="counter__exit" data-act="exit" title="Leave (Esc)" aria-label="Leave">${icon('exit')}</button>`;
     document.body.append(this.root);
     this.board = this.root.querySelector<HTMLElement>('.counter__goods')!;
     this.bubble = this.root.querySelector<HTMLElement>('.counter__say')!;
@@ -137,7 +133,7 @@ export function dressRoom(backdrop: HTMLElement, building: string) {
   parts.className = 'counter-room__parts';
   parts.innerHTML = `${vendor ? `<div class="counter__vendor" aria-hidden="true"><img class="counter__face" alt=""><img class="counter__face counter__face--talk" alt=""></div>
     <div class="counter__bubble" role="status"><p class="counter__say">${GREETING[building] ?? ''}</p><div class="counter__who"></div></div>` : ''}
-    <button type="button" class="counter__exit" title="Leave (Esc)" aria-label="Leave">${DOOR_SVG}</button>`;
+    <button type="button" class="counter__exit" title="Leave (Esc)" aria-label="Leave">${icon('exit')}</button>`;
   backdrop.prepend(parts);
   if (vendor) {
     void loadNpcs().then((npcs) => {

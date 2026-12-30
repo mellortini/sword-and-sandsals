@@ -2071,3 +2071,10 @@ Głosy NPC przez ComfyUI (#74):
 - Render: `python -I tools/blender.py blender/town.py -- 128` (ok. 1,5 min), podgląd bez gry: `tools/town_preview.py`.
 - `town.json` ma nowe pola: `front` (nabrzeże i plac, przed statkiem), `ship`, `flags` + `flagSprites`, `gull`, `folk`. Ruch: `src/scenes/townLife.ts`; trasy przechodniów w `LANES` (nie wchodzą na gracza ani w fontannę).
 - Id i nazwy budynków bez zmian. Scena przycięta do kadru (chmury nie wychodzą na pasy na telefonie), dymek budynku nie wchodzi pod pasek miasta.
+
+### 2026-12-30 21:34 · Claude Code (Mateusz) · #418 / 418-wood-interface
+
+- Nowy interfejs „drewno i żelazo” (decyzja Mateusza) na wszystkich ekranach: panele, przyciski, karty towarów, pasek miasta, kreator, mapa, ligi, pasek walki i HUD. Gałąź stoi na #416 (PR #417), więc merge dopiero po nim.
+- Wygląd jest w jednym miejscu: `src/ui/wood.css` (podwójne `:root`, żeby wygrywał z plikami ekranów). Pliki ekranów dalej ustawiają układ. Nowy przycisk lub panel: dopisz selektor do listy w `wood.css`, nie rób własnych kolorów.
+- Ikony: `icon('coin')` z `src/ui/icons.ts` (40 papierowych ikon, jeden arkusz). Płótno: `FONT`, `woodFrame()` i `loadCanvasKit()` z `src/ui/canvasKit.ts`; nowa scena woła `await loadCanvasKit()` przed pierwszym tekstem.
+- Render ramek i ikon: `python -I tools/blender.py blender/wood_ui.py -- 96`. Krój pisma w menu to Alegreya, Cinzel został w logo i w cyfrach na płótnie.

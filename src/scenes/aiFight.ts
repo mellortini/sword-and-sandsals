@@ -1,3 +1,4 @@
+import { loadCanvasKit } from '../ui/canvasKit';
 import { Container, Sprite } from 'pixi.js';
 import { chooseAction } from '../core/ai';
 import type { AiProfile } from '../core/ai';
@@ -49,6 +50,7 @@ const profileParam = (v: string | null): AiProfile | undefined => (v === 'aggres
  * Press, Hold back or Yield (keys P, H, Y). The result goes to the save like an automatic bout; then the town.
  */
 export async function showAiFight(context: SceneContext): Promise<SceneUpdate> {
+  await loadCanvasKit();
   const { world, params, ui, add, addBeast, rigs } = context;
   // a beast from the menagerie as the opponent (#60): `&beast=lion|bear`
   const beast = isBeastKind(params.get('beast')) ? params.get('beast') as BeastKind : undefined;

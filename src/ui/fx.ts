@@ -4,6 +4,7 @@
  * Readability over the busy crowd (#148): every pop sits on a soft dark halo, drifts up a little and fades out after
  * ~1.6 s, so an old number never sits next to a new one.
  */
+import { FONT } from './canvasKit';
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { PaperScraps } from './scraps';
 import { StatusFx } from './statusFx';
@@ -80,16 +81,16 @@ export class DamageSplat extends Pop {
     star(g, 34, 56, 9, 7, crit ? 0xd8452c : 0xb8302a);
     const inner = new Graphics();
     star(inner, 22, 36, 9, 3, crit ? 0xe8683e : 0xc93a30);
-    const num = new Text({ text: String(value), style: { fill: '#fbf3e6', fontSize: 46, fontFamily: 'Georgia', fontWeight: 'bold', stroke: { color: '#3a0e0b', width: 6 } } });
+    const num = new Text({ text: String(value), style: { fill: '#fbf3e6', fontSize: 46, fontFamily: FONT, fontWeight: 'bold', stroke: { color: '#3a0e0b', width: 6 } } });
     num.anchor.set(0.5);
     this.burst.addChild(sh, g, inner, num);
     if (crit) {
-      const c = new Text({ text: 'CRITICAL!', style: { fill: '#f2c14e', fontSize: 28, fontFamily: 'Georgia', fontWeight: 'bold', letterSpacing: 2, stroke: { color: '#2a1008', width: 6 } } });
+      const c = new Text({ text: 'CRITICAL!', style: { fill: '#f2c14e', fontSize: 28, fontFamily: FONT, fontWeight: 'bold', letterSpacing: 2, stroke: { color: '#2a1008', width: 6 } } });
       c.anchor.set(0.5);
       c.position.set(0, -64);
       this.burst.addChild(c);
     }
-    this.small = new Text({ text: String(value), style: { fill: '#d9d2c6', fontSize: 30, fontFamily: 'Georgia', fontWeight: 'bold' } });
+    this.small = new Text({ text: String(value), style: { fill: '#d9d2c6', fontSize: 30, fontFamily: FONT, fontWeight: 'bold' } });
     this.small.anchor.set(0.5);
     this.burst.scale.set(0);
     this.addChild(this.burst, this.small);
@@ -124,7 +125,7 @@ export class BlockShield extends Pop {
     sh.alpha = 0.45;
     g.poly(shape).fill(broken ? 0xa5543c : 0xb9bec6);
     const inner = new Graphics().poly([-18, -17, 18, -17, 19, 2, 0, 24, -19, 2]).fill(broken ? 0x7d3626 : 0x8d939b);
-    const tx = new Text({ text: broken ? 'BROKEN' : 'BLOCK', style: { fill: '#f3e6d6', fontSize: broken ? 11 : 13, fontFamily: 'Georgia', fontWeight: 'bold', stroke: { color: '#3b3a38', width: 3 } } });
+    const tx = new Text({ text: broken ? 'BROKEN' : 'BLOCK', style: { fill: '#f3e6d6', fontSize: broken ? 11 : 13, fontFamily: FONT, fontWeight: 'bold', stroke: { color: '#3b3a38', width: 3 } } });
     tx.anchor.set(0.5);
     tx.position.set(0, -3);
     this.icon.addChild(halo(62), sh, g, inner, tx);
@@ -133,7 +134,7 @@ export class BlockShield extends Pop {
       this.icon.addChild(new Graphics().poly([-2, -24, 4, -10, -3, 2, 5, 14, 0, 34, -5, 14, -9, 2, -2, -10]).fill(0x2e1a14));
     }
     if (shield && shield.lost > 0) {
-      const slip = new Text({ text: `−${shield.lost}`, style: { fill: '#fbf3e6', fontSize: 18, fontFamily: 'Georgia', fontWeight: 'bold', stroke: { color: '#5a1612', width: 4 } } });
+      const slip = new Text({ text: `−${shield.lost}`, style: { fill: '#fbf3e6', fontSize: 18, fontFamily: FONT, fontWeight: 'bold', stroke: { color: '#5a1612', width: 4 } } });
       slip.anchor.set(0.5);
       slip.position.set(0, 46);
       this.icon.addChild(slip);
@@ -163,7 +164,7 @@ export class MissText extends Pop {
     sh.alpha = 0.45;
     const paper = new Graphics().poly(shape).fill(0xd9d4ca);
     const fold = new Graphics().poly([-62, -22, 58, -26, 59, -18, -61, -14]).fill(0xeae6dd);
-    const word = new Text({ text: 'MISS', style: { fill: '#3b3436', fontSize: 34, fontFamily: 'Georgia', fontWeight: 'bold', letterSpacing: 4 } });
+    const word = new Text({ text: 'MISS', style: { fill: '#3b3436', fontSize: 34, fontFamily: FONT, fontWeight: 'bold', letterSpacing: 4 } });
     word.anchor.set(0.5);
     word.position.set(1, 1);
     this.slip.addChild(halo(78, 0.5), sh, paper, fold, word);
@@ -188,7 +189,7 @@ export class TechniqueText extends Pop {
   private slip = new Container();
   constructor(name: string) {
     super();
-    const word = new Text({ text: name.toUpperCase(), style: { fill: '#3a2410', fontSize: 26, fontFamily: 'Georgia', fontWeight: 'bold', letterSpacing: 3 } });
+    const word = new Text({ text: name.toUpperCase(), style: { fill: '#3a2410', fontSize: 26, fontFamily: FONT, fontWeight: 'bold', letterSpacing: 3 } });
     word.anchor.set(0.5);
     const w = word.width / 2 + 22;
     const shape = [-w, -20, w - 4, -24, w + 4, 18, -w + 6, 22];

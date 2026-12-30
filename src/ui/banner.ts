@@ -1,3 +1,4 @@
+import { FONT } from './canvasKit';
 import { Container, Graphics, Text } from 'pixi.js';
 import type { Ticker } from 'pixi.js';
 
@@ -49,7 +50,7 @@ function bannerLine(text: string, paper: number, edge: number, ink: string, font
   const line = new Container();
   const t = new Text({
     text: text.toUpperCase(),
-    style: { fontFamily: 'Georgia', fontSize, fontWeight: 'bold', fill: ink, letterSpacing: fontSize * 0.12 },
+    style: { fontFamily: FONT, fontSize, fontWeight: 'bold', fill: ink, letterSpacing: fontSize * 0.12 },
   });
   t.anchor.set(0.5);
   line.addChild(paperStrip(t.width + fontSize * 1.4, fontSize * 1.45, paper, edge, seed), t);

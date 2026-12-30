@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { icon } from './icons';
 import { t } from '../i18n';
 import { openKingdomMap } from './kingdomMap';
 import { whereabouts } from '../core/travel';
@@ -256,7 +257,7 @@ export function openTown(character: SavedCharacter, save: Save, onChange?: (c: S
       <div class="forge__head">
         <h3 id="twTitle">Brackwater</h3>
         <div class="forge__name">${escapeHtml(character.name)} · level ${character.level}</div>
-        <div class="town__gold">${t('town.gold')} <b id="twGold"></b></div>
+        <div class="town__gold">${icon('coin')}${t('town.gold')} <b id="twGold"></b></div>
       </div>
       <div class="town__places" id="twPlaces"></div>
       <div class="forge__actions town__leave"><button type="button" data-act="leave">${t('town.leave')}</button></div>
